@@ -2722,7 +2722,7 @@ public partial class FormEBSD : FormBase
     {
         if (skipViewEvent || expPbmp == null) return;
         UpdateExpImageValues();
-        InvalidateIndexingResults(); //260920Cl 追加 (/simplify2): 平坦化で参照画像が変わるので、前の画像で求めた方位候補・較正結果を失効させる
+        //InvalidateIndexingResults(); //260920Cl 追加 (/simplify2): 平坦化で参照画像が変わるので、前の画像で求めた方位候補・較正結果を失効させる // 270102Cl 変更前: 平坦化は探索・較正の入力に影響しなくなった (SnapshotMatchingContext)
         TrackBarAdvancedExpIntensity_ValueChanged(sender, 0);
     }
 
@@ -5407,7 +5407,7 @@ public partial class FormEBSD : FormBase
         buttonFindOrientation.Enabled = buttonCalibrateGeometry.Enabled = false; //260724Cl: 廃止 2 ボタンを除去
         //260920Cl 追加 (/simplify2): 実測画像の平坦化はワーカーが読んでいる配列 (SnapshotMatchingContext の DisplayReference) を
         //  その場で書き換えるので、探索・較正の実行中は触らせない。MasterPattern 構築中に源深さ・層厚を止めているのと同じ流儀
-        flowLayoutPanelExpFlatten.Enabled = false;
+        //flowLayoutPanelExpFlatten.Enabled = false; // 270102Cl 変更前: 探索・較正は表示とは別の配列 (背景で割った像) を読むようになったので、止めなくてよい
         return true;
     }
 
@@ -5417,7 +5417,7 @@ public partial class FormEBSD : FormBase
         indexingCts = null;
         indexingBusy = false;
         buttonFindOrientation.Enabled = buttonCalibrateGeometry.Enabled = true; //260724Cl: 廃止 2 ボタンを除去
-        if (expPbmp != null) flowLayoutPanelExpFlatten.Enabled = true; //260920Cl 追加
+        //if (expPbmp != null) flowLayoutPanelExpFlatten.Enabled = true; //260920Cl 追加 // 270102Cl 変更前
         var tcs = calibrationDoneForHarness; calibrationDoneForHarness = null; tcs?.TrySetResult(); // 260920Cl 追加: ハーネスの待ち合わせ
     }
 
@@ -5742,7 +5742,8 @@ public partial class FormEBSD : FormBase
             //動力学 MasterPattern が生成済みなら ZNCC 複合ランクを自動連結 (旧 Optimize orientation ボタン相当。260724Cl 作者指示)。
             //複合ランクの設計根拠 (生 ZNCC 再ランクが有害な理由・証拠飽和 cap・トップのみ精密化) は EbsdOrientationSearch のクラスコメント参照
             bool refineByZncc = MasterPattern != null;
-            var ctx = refineByZncc ? SnapshotMatchingContext() : null;
+            //var ctx = refineByZncc ? SnapshotMatchingContext() : null; // 270102Cl 変更前
+            var snapshot = refineByZncc ? SnapshotMatchingContext() : null;
             //260725Cl: UI スレッドで結晶状態をスナップショット。FZ 除外は proper 回転 1 個 (monoclinic C2) のみ実測検証済みなので、
             //cubic/hex 等の高対称系は pruning on/off の候補一致を検証するまで安全側で無効化する (Codex 裁定 260725。実測パターンが揃ったら解除)
             var properSyms = useDictionary && EbsdDictionaryIndexer.GetProperRotations(crystal) is { Length: 1 } syms ? syms : null;
@@ -5751,9 +5752,16 @@ public partial class FormEBSD : FormBase
             //260726Cl: 探索本体は Crystallography/EBSD/EbsdOrientationSearch.cs へ分離 (旧はこの Task.Run の中に直書きしていた)
             //var searchOptions = SearchOptions; //260922Cl 追加: UI スレッドで捕捉 // 261231Cl 変更前
             var searchOptions = searchGeometry ? EbsdSearchOptions.GeometryRobust : SearchOptions; // 261231Cl 変更
-            var candidates = await Task.Run(() => EbsdOrientationSearch.Run(values, iw, ih, geom, reflections, wl, useDictionary, ctx,
-                //properSymmetries: properSyms, maxCandidates: 10, cancel: cancel, progress: Report), cancel); //260725Ch //260922Cl 変更前
-                properSymmetries: properSyms, maxCandidates: 10, cancel: cancel, progress: Report, options: searchOptions), cancel);
+            //var candidates = await Task.Run(() => EbsdOrientationSearch.Run(values, iw, ih, geom, reflections, wl, useDictionary, ctx,
+            //    //properSymmetries: properSyms, maxCandidates: 10, cancel: cancel, progress: Report), cancel); //260725Ch //260922Cl 変更前
+            //    properSymmetries: properSyms, maxCandidates: 10, cancel: cancel, progress: Report, options: searchOptions), cancel); // 270102Cl 変更前
+            var candidates = await Task.Run(() =>
+            {
+                var ctx = snapshot?.Invoke();
+                var image = ctx?.DisplayReference ?? EbsdPatternResidual.Flatten(values, iw, ih); // 270102Cl 変更: 滑らかな背景で割った像で探す (理由は SnapshotMatchingContext)
+                return EbsdOrientationSearch.Run(image, iw, ih, geom, reflections, wl, useDictionary, ctx,
+                    properSymmetries: properSyms, maxCandidates: 10, cancel: cancel, progress: Report, options: searchOptions);
+            }, cancel);
             sw.Stop();
 
             //260725Cl 追加: 探索中に実測画像の差し替えや検出器幾何の変更があった場合、この結果は既に失効しているので適用しない
@@ -5902,11 +5910,14 @@ public partial class FormEBSD : FormBase
 
     /// <summary>ZNCC 系操作に必要な状態を UI スレッド上でスナップショットする (ワーカーからコントロールを読まないため)。260724Cl 追加</summary>
     //260726Cl 戻り値変更: 匿名タプル → EbsdMatchingContext (Crystallography 側の record。探索・較正の両方へそのまま渡せる)
-    private EbsdMatchingContext SnapshotMatchingContext()
+    //private EbsdMatchingContext SnapshotMatchingContext() // 270102Cl 旧シグネチャ
+    /// <returns>270102Cl 変更: 残りの重い計算 (実測の像を背景で割る) をして context を作る関数。ワーカーで 1 回だけ呼ぶ</returns>
+    private Func<EbsdMatchingContext> SnapshotMatchingContext()
     {
         var geom = BuildDetectorGeometry(expPbmp.Width, expPbmp.Height);
         var mp = MasterPattern;
         float[] pos, neg;
+        EbsdMonteCarloDistribution distribution = null; // 270102Cl 追加: 背景の形の計算に使う電子の分布
         //260724Cl 改訂 (作者指示「エネルギー 1 点はまずい」): MC 分布があれば全ビン平均重みの微分合成パターン
         //(実稼働の表示合成 model 2 のグローバル近似) を ZNCC 比較に使う。単一スライスより実測との相関が上がることをハーネスで実証。
         //MC 未実行 (通常は MasterPattern build 前段で必ず走る) 時のみ旧来の trackBar 選択単一スライスへフォールバック
@@ -5930,6 +5941,7 @@ public partial class FormEBSD : FormBase
                 composedPatternCache = (mp, mcDistribution, ecForMatching, geomKey, p, n);
             }
             (pos, neg) = (composedPatternCache.Pos, composedPatternCache.Neg);
+            distribution = mcDistribution; // 270102Cl 追加
         }
         else
         {
@@ -5941,16 +5953,28 @@ public partial class FormEBSD : FormBase
         // var (refData, rw, rh) = EbsdPatternScorer.PrepareReference(expPbmp.SrcValuesGray, expPbmp.Width, expPbmp.Height, 160); // 260920Cl 変更前
         //260920Cl 変更: SrcValuesGray は表示用 (Flatten background が ON なら平坦化後) なので、表示設定で指数付け・較正の入力が変わってしまう。
         //  PrepareReference 自身が広域ガウシアン背景で除算するため二重処理にもなる。生値を渡して表示から切り離す
-        var (refData, rw, rh) = EbsdPatternScorer.PrepareReference(expImageRaw.Length == expPbmp.Width * expPbmp.Height ? expImageRaw : expPbmp.SrcValuesGray, expPbmp.Width, expPbmp.Height, 160);
+        //var (refData, rw, rh) = EbsdPatternScorer.PrepareReference(expImageRaw.Length == expPbmp.Width * expPbmp.Height ? expImageRaw : expPbmp.SrcValuesGray, expPbmp.Width, expPbmp.Height, 160); // 270102Cl 変更前
+        // 270102Cl 変更: 実測の像は、滑らかな背景で割ってから探索・較正に渡す。背景を補正していないカメラの像のままだと、中央の明るさや縁を帯と取り違えて Radon の探索がほとんど失敗し、
+        //  較正も背景の明暗に引かれて検出器の位置がずれていた (実測の Si で確認)。電子の分布があれば計算した背景の形も使い (急な山形の背景は多項式だけでは表せない)、無ければ多項式だけで割る
+        var raw = expImageRaw.Length == expPbmp.Width * expPbmp.Height ? expImageRaw : expPbmp.SrcValuesGray;
+        int width = expPbmp.Width, height = expPbmp.Height;
+        var rotation = new Matrix3D(Crystal.RotationMatrix);
         //260920Cl 追加 (作者指示): 幾何較正は縮小せず表示中の値で比べる。平坦化するかどうかはユーザーの選択に委ねるので、
         //  実測側は表示値 (expPbmp.SrcValuesGray = 平坦化 ON なら平坦化後) をそのまま渡し、
         //  シミュレーション側には「シミュレーションの平坦化チェックが ON のとき」だけ同じ半値幅の高域通過を掛けさせる。
         //  両側の設定がそろっていないと ZNCC が背景の食い違いに引かれるので、docs/ツールチップでそろえるよう案内している
         //260920Cl (/simplify2): FlattenBackgroundFwhmPx は**検出器 px**、較正側の基準は**実測画像 px** (DisplayWidth)。
         //  実測画像を読むと検出器の画素数は画像サイズへ合わせられるので通常は一致するが、後から検出器の画素数だけ変えるとずれる。ここで換算しておく
-        return new EbsdMatchingContext(geom, mp, pos, neg, refData, rw, rh, new Matrix3D(Crystal.RotationMatrix),
-            expPbmp.SrcValuesGray, expPbmp.Width, expPbmp.Height,
-            FlattenBackground ? FlattenBackgroundFwhmPx * expPbmp.Width / DetPixelWidth : 0);
+        // 270102Cl 変更: 「背景を平坦化」の設定は表示だけに効く。両側の設定がそろっていないと較正が背景の食い違いに引かれ、両方オフで生の像だと検出器の位置が 1〜4 mm ずれた。割った像なら、シミュレーション側 (背景を含まない) とそのまま比べられる
+        //return new EbsdMatchingContext(geom, mp, pos, neg, refData, rw, rh, new Matrix3D(Crystal.RotationMatrix),
+        //    expPbmp.SrcValuesGray, expPbmp.Width, expPbmp.Height,
+        //    FlattenBackground ? FlattenBackgroundFwhmPx * expPbmp.Width / DetPixelWidth : 0); // 270102Cl 変更前
+        return () =>
+        {
+            var image = EbsdPatternResidual.Flatten(raw, width, height, distribution == null ? null : EbsdPatternComposer.SmoothBackground(mp, distribution, geom));
+            var (refData, rw, rh) = EbsdPatternScorer.PrepareReference(image, width, height, 160);
+            return new EbsdMatchingContext(geom, mp, pos, neg, refData, rw, rh, rotation, image, width, height);
+        };
     }
 
     private bool CheckMatchingPrerequisites(string title)
@@ -6020,16 +6044,21 @@ public partial class FormEBSD : FormBase
         var sw = Stopwatch.StartNew(); //260725Cl: 中止・失敗時にも経過時間を出すので try の外で開始する
         try
         {
-            var ctx = SnapshotMatchingContext();
-            var (footU0, footV0) = ctx.Geometry.PatternCenterMm; //260724Cl (/simplify): PC 式の手書き重複 (-DetX, -(DetY cosδ+DetZ sinδ)) を幾何オブジェクトへ一元化
-            double dd0 = ctx.Geometry.CameraLength;
+            //var ctx = SnapshotMatchingContext(); // 270102Cl 変更前
+            var snapshot = SnapshotMatchingContext();
+            var geom = BuildDetectorGeometry(expPbmp.Width, expPbmp.Height); // 270102Cl 追加: snapshot の中の幾何と同じもの
+            //var (footU0, footV0) = ctx.Geometry.PatternCenterMm; //260724Cl (/simplify): PC 式の手書き重複 (-DetX, -(DetY cosδ+DetZ sinδ)) を幾何オブジェクトへ一元化 // 270102Cl 変更前
+            //double dd0 = ctx.Geometry.CameraLength; // 270102Cl 変更前
+            var (footU0, footV0) = geom.PatternCenterMm;
+            double dd0 = geom.CameraLength;
             double physW = DetHalfWidth * 2, physH = DetHalfHeight * 2;
             //if (dd0 < 1E-3) { toolStripStatusLabelSummary.Text = "Invalid camera length"; EndIndexing(); return; } //260725Ch 変更前: finally でも二重に EndIndexing していた
             if (dd0 < 1E-3) { toolStripStatusLabelSummary.Text = "Invalid camera length"; return; } //260725Ch
 
             void Report(double r, string stage) => ReportIndexingProgress(r, sw, stage); //260726Cl: 多点開始の段名も受ける
             //260726Cl: 較正本体は Crystallography/EBSD/EbsdGeometryCalibrator.cs へ分離 (旧はこの Task.Run の中に直書きしていた)
-            var result = await Task.Run(() => EbsdGeometryCalibrator.Run(ctx, physW, physH, cancel, Report), cancel); //260725Ch
+            //var result = await Task.Run(() => EbsdGeometryCalibrator.Run(ctx, physW, physH, cancel, Report), cancel); //260725Ch // 270102Cl 変更前
+            var result = await Task.Run(() => EbsdGeometryCalibrator.Run(snapshot(), physW, physH, cancel, Report), cancel);
             sw.Stop();
 
             //260725Cl 追加: 較正中に実測画像の差し替えや幾何の変更があった場合、この結果は失効しているので書き戻さない
@@ -6045,7 +6074,8 @@ public partial class FormEBSD : FormBase
             //  ZNCC は 0.361 → 0.358 と下がり、傾斜の広がりも ±3.4° だった。設計正本 §7.2 の「傾斜は較正しない」を維持する
             // var (detX, detY, detZ) = EbsdDetectorGeometry.FromPatternCenter(result.PatternCenterU, result.PatternCenterV, result.CameraLength, ctx.Geometry.DetTilt); // 261105Cl 変更前
             // 261105Cl 変更 (監査 F13): 検出器を +Y 側 (標準と反対) に置いて較正すると、結果が −Y 側へ反転して書き戻されていた。元の幾何と同じ側へ戻す
-            var (detX, detY, detZ) = EbsdDetectorGeometry.FromPatternCenter(result.PatternCenterU, result.PatternCenterV, result.CameraLength, ctx.Geometry.DetTilt, ctx.Geometry.SignedCameraLength);
+            //var (detX, detY, detZ) = EbsdDetectorGeometry.FromPatternCenter(result.PatternCenterU, result.PatternCenterV, result.CameraLength, ctx.Geometry.DetTilt, ctx.Geometry.SignedCameraLength); // 270102Cl 変更前
+            var (detX, detY, detZ) = EbsdDetectorGeometry.FromPatternCenter(result.PatternCenterU, result.PatternCenterV, result.CameraLength, geom.DetTilt, geom.SignedCameraLength);
             skipDetectorGeometryEvent = true;
             try
             {
