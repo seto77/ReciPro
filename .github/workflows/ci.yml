@@ -95,7 +95,7 @@ jobs:
   test-crystallography:
     name: Test (Crystallography.Tests)
     runs-on: windows-2025-vs2026
-    timeout-minutes: 20
+    timeout-minutes: 30 # 270101Cl 変更前: 20 (STEM の試験が増えて、遅い機械では 20 分を超える)
     steps:
       - name: Checkout
         uses: actions/checkout@v5
