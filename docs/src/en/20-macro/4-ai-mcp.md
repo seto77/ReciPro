@@ -79,6 +79,7 @@ The d-spacing is about 3.34 Å and the AMCSD number is 0006362. The AI assistant
 | STEM images | Compute HAADF and BF images of silicon [110] at 200 kV, with a convergence semi-angle of 25 mrad, for thicknesses from 10 to 40 nm in steps of 10 nm. |
 | HRTEM images | Show HRTEM images of silicon [110], 20 nm thick, at 200 kV for defocus values from −80 to −40 nm in steps of 10 nm. |
 | EBSD patterns | Compute the EBSD pattern of silicon at 20 kV and a specimen tilt of 70° toward the detector, with (001) as the surface and [100] pointing down the slope. |
+| Orientation from a measured EBSD pattern | Find the orientation of silicon in the EBSD pattern C:\Users\me\Desktop\si.tif. 20 kV, specimen tilt 70°, 0.05 mm per pixel, pattern center 50% from the left and 30% from the top, distance to the detector 15 mm. ([Details](#ebsd-image)) |
 | Penetration of electrons in an SEM | How deep do electrons go when a 15 kV beam hits the surface of quartz at normal incidence? |
 | Continue in the ReciPro windows | Open ReciPro’s STEM simulator with the settings used for that STEM image. |
 
@@ -148,7 +149,7 @@ If you want the figures to appear in the chat, or want to return less, create a 
 | `all` | Each tool can return its full response, including atomic coordinates, structure factors, figures, intensities and the original CIF file path where applicable. For NumPy arrays and `manifest.json`, `job_result` provides file paths only. |
 
 !!! warning "`all` also applies to earlier results"
-    The setting applies to all AI assistants and chats of the same Windows user, including previously imported crystals and earlier results. Results for standard crystals and the bundled AMCSD records remain available even under `strict`. Changing it back does not take back what has already been sent.
+    The setting applies to all AI assistants and chats of the same Windows user, including previously imported crystals and earlier results. Results for standard crystals and the bundled AMCSD records remain available even under `strict`, except [orientations from measured EBSD patterns](#ebsd-image). Changing it back does not take back what has already been sent.
 
 ??? info "How to create the settings file"
 
@@ -165,6 +166,31 @@ If you want the figures to appear in the chat, or want to return less, create a 
     ReciPro uses `by_origin` if the file is absent or contains only `{}`. If the file cannot be read, or if `return_policy` is misspelled or its value is not valid, ReciPro uses `strict` to be on the safe side.
 
 The setting decides only what ReciPro returns. An AI assistant that can open files on your PC can also read the CIF file and the results directly. File paths that you write in the chat are sent as they are: check that they do not contain a user name or specimen name that you want to keep private.
+
+---
+
+## Orientation from a measured EBSD pattern {#ebsd-image}
+
+ReciPro compares a measured EBSD pattern with calculated patterns and finds the crystal orientation that fits best. Give the full path of the image and the measurement conditions:
+
+- crystal phase, accelerating voltage and specimen tilt
+- pixel size on the detector (detector width ÷ image width)
+- pattern center (from the left and top edges of the image) and distance from the specimen to the detector. EBSD programs define these values in different ways, so also give the name of the program
+- detector tilt, if the screen is not vertical (measured from the horizontal: 90° = vertical, less than 90° if the screen faces slightly upward)
+- whether the image is mirrored left to right compared with the view from the detector toward the specimen
+
+Use a grayscale image of a single grain: TIFF (8, 16 or 32 bits), PNG, BMP or JPEG (8 bits), 64–2048 pixels on each side, up to 32 MB. The background does not need to be removed. The detector position is refined together with the orientation, by up to 4 mm sideways and in distance and 13 mm vertically.
+
+| Result | Meaning |
+|------|----------|
+| `found` | One orientation fits clearly better than the others. |
+| `ambiguous` | The orientation is not settled. Another one fits almost as well (compare `comparison.png`, `comparison_2.png` and so on), the detector position reached the end of its range (check the pattern center, the distance and the pixel size), or the image shows too few bands (use a larger part of it, or check in `indexed.png` that the zone axes lie where the bands cross). |
+| `not_found` | No orientation fits clearly. Check the phase, the conditions and the image quality. If only a small part of the image is used, use a larger part. |
+
+!!! warning "Wrong conditions can also give `found`"
+    A single pattern may not reveal a wrong phase (especially one with a similar structure), a wrong tilt or a mirrored image. Confirm these conditions separately. If you are not sure of the phase, ask for the orientation with each candidate phase on the same image and compare the misfit (RMSE): it is normally lowest for the right phase, although the difference can be small.
+
+With the default setting, the AI assistant receives only the verdict above, the best orientation with its misfit (RMSE) and detector position, the image size and the number of pixels used, and the calculation settings and notes. Under `strict` it does not receive even these. This applies to standard crystals and AMCSD records too, because the image is yours. To compare the images, open `comparison.png` and `indexed.png` in the [results folder](#files). The folder also keeps the pixel values of your image.
 
 ---
 
@@ -193,6 +219,8 @@ Stereonets, Kikuchi maps and electron trajectory plots are not saved to files. F
     | `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: the images with independent gray scales (when both thickness and defocus vary, rows are thickness and columns are defocus; otherwise from left to right and top to bottom), the images as numbers (NumPy array [thickness, defocus, row, column]), and the mean, minimum, maximum and contrast (max − min)/(max + min) of each image |
     | `pattern.png`, `pattern_flattened.png` (for several orientations `pattern_1.png`, `pattern_1_flattened.png`, etc., plus `overview.png` and `overview_flattened.png`. Only the overviews are returned by default; ask for individual patterns by orientation number) | EBSD: the calculated pattern, and the pattern with the background corrected |
     | `patterns.npy`, `zone_axes.csv` | EBSD: the intensities before the background correction (NumPy array [orientation, row, column]), and the positions of the zone axes in each pattern |
+    | `comparison.png`, `indexed.png` (`comparison_2.png` and so on for further candidates) | Orientation from an EBSD pattern: the measured and the fitted image side by side, and the measured image with the zone axes |
+    | `candidates.csv`, `measured.npy`, `fitted.npy`, `mask.npy` | Orientation from an EBSD pattern: table of the candidates, the measured image, the fitted images (NumPy array [candidate, row, column]) and the pixels used (1) |
     | `macro.mcr`, `macro_request.json`, `output.txt`, `stderr.txt`, `macro_error.txt`, `work\` | Macro: the macro that was run, its arguments, the output of `print()`, the error messages, and the files that the macro saved |
     | `show_*.cif`, `show_*.mcr` | The crystal and the macro used to open the result in ReciPro |
     | `manifest.json` | Record of the calculation: the version of ReciPro, the conditions requested and used, the definitions of quantities such as the intensity, and the hashes of the files |
@@ -362,6 +390,7 @@ The ReciPro tools that the AI assistant uses, with their default values and rang
     | `simulate_stem` | STEM images (elastic + thermal diffuse scattering), one detector at a time | 200 kV, HAADF, convergence semi-angle 25 mrad, automatic angular resolution, no aberrations, thickness 20 nm, field 2 nm, pixel size 0.01 nm. Specify either `detector`, BF (0–5 mrad), ABF (12–24 mrad), LAADF (26–60 mrad) or HAADF (80–250 mrad), or `detector_mrad` with custom angles (0 ≤ inner < outer ≤ 1000 mrad). The [calculation method](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods) is set by `method` (default `auto`). `per_direction` also takes `beams` (default 80, range 8–1000). Up to 21 thicknesses and 21 defocus values, 64 images in total. For EDX maps, use the STEM window or a macro. |
     | `simulate_hrtem` | HRTEM images. Also returns the point resolution and the information limit | 200 kV, Cs 1 mm, Cc 1.4 mm, energy spread 0.8 eV, objective aperture 12 mrad, Scherzer defocus, 80 beams (8–1000), thickness 20 nm, field of view 2 nm, pixel size 0.01 nm. The default is the linear image model (`coherence_model` can be `linear` or `tcc`). Up to 21 thicknesses and 21 defocus values, 64 images in total |
     | `simulate_ebsd` | EBSD patterns (same method as the [EBSD simulator](../12-ebsd-simulation.md)). Give each orientation as the plane parallel to the specimen surface and the direction that points down the slope | 20 kV, specimen tilt −70° (same sign as in the EBSD simulator; it corresponds to +70° in `electron_trajectory`), 32 beams per direction in the master pattern (16–128), master pattern of 256 × 256 points (128, 256, 384 or 512; the EBSD simulator uses 384), detector of 400 × 400 pixels, 2 million incident electrons. Up to 12 orientations at a time |
+    | `fit_ebsd_orientation` | [Crystal orientation from a measured EBSD pattern](#ebsd-image) | 20 kV, specimen tilt −70°, detector tilt 90° (vertical screen), detector position refined (`refine_detector`), 32 beams per direction in the master pattern (16–128), master pattern of 384 × 384 points (128, 256, 384 or 512), 2 million incident electrons. `mask_circle` limits the fit to a circle in the image |
     | `run_saved_macro` | Runs a [macro that you have allowed](#own-macros) (listed by `list_saved_macros`) | Time limit 10 minutes (`timeout_minutes` 0.1–60) |
 
     Calculations run one at a time in each of three groups: (1) SAED and HRTEM, (2) CBED, STEM and EBSD, and (3) macros. The groups run in parallel. Up to 32 calculations can be waiting or running.

@@ -79,6 +79,7 @@ Der Netzebenenabstand beträgt etwa 3,34 Å, die AMCSD-Nummer lautet 0006362. De
 | STEM-Bilder berechnen | Berechne HAADF- und BF-Bilder von Silicium entlang [110] bei 200 kV und einem Konvergenzhalbwinkel von 25 mrad für Dicken von 10 bis 40 nm in Schritten von 10 nm. |
 | HRTEM-Bilder berechnen | Zeige HRTEM-Bilder einer 20 nm dicken Siliciumprobe entlang [110] bei 200 kV. Variiere den Defokus von −80 bis −40 nm in Schritten von 10 nm. |
 | EBSD-Muster berechnen | Berechne das EBSD-Muster von Silicium bei 20 kV. Die Probe ist um 70° zum Detektor gekippt. Die Oberfläche ist (001), und [100] zeigt in Richtung des Gefälles. |
+| Orientierung aus einem gemessenen EBSD-Muster bestimmen | Bestimme die Orientierung von Silicium im EBSD-Muster C:\Users\me\Desktop\si.tif. 20 kV, Probenkippung 70°, 0,05 mm pro Pixel, Musterzentrum 50 % von links und 30 % von oben, Detektorabstand 15 mm. ([Details](#ebsd-image)) |
 | Eindringtiefe von Elektronen im REM bestimmen | Wie tief dringen Elektronen bei 15 kV und senkrechtem Einfall in Quarz ein? |
 | In ReciPro weiterarbeiten | Öffne den STEM-Simulator von ReciPro mit den Einstellungen, die du für dieses STEM-Bild verwendet hast. |
 
@@ -148,7 +149,7 @@ Wenn Sie Abbildungen im Chat sehen oder die weitergegebenen Daten stärker einsc
 | `all` | Jedes Werkzeug kann seine vollständige Antwort liefern, gegebenenfalls mit Atomkoordinaten, Strukturfaktoren, Abbildungen, Intensitäten und dem ursprünglichen Pfad der CIF-Datei. Für NumPy-Arrays und `manifest.json` liefert `job_result` nur die Dateipfade. |
 
 !!! warning "`all` gilt auch für frühere Ergebnisse"
-    Die Einstellung gilt für alle KI-Assistenten und Chats desselben Windows-Benutzers, auch für früher importierte Kristalle und ältere Ergebnisse. Ergebnisse für Standardkristalle und die mitgelieferten AMCSD-Datensätze bleiben selbst unter `strict` verfügbar. Bereits übermittelte Daten lassen sich durch Zurücksetzen der Einstellung nicht zurückholen.
+    Die Einstellung gilt für alle KI-Assistenten und Chats desselben Windows-Benutzers, auch für früher importierte Kristalle und ältere Ergebnisse. Ergebnisse für Standardkristalle und die mitgelieferten AMCSD-Datensätze bleiben selbst unter `strict` verfügbar, ausgenommen [Orientierungen aus gemessenen EBSD-Mustern](#ebsd-image). Bereits übermittelte Daten lassen sich durch Zurücksetzen der Einstellung nicht zurückholen.
 
 ??? info "Konfigurationsdatei anlegen"
 
@@ -165,6 +166,31 @@ Wenn Sie Abbildungen im Chat sehen oder die weitergegebenen Daten stärker einsc
     Fehlt die Datei oder enthält sie nur `{}`, verwendet ReciPro `by_origin`. Ist die Datei unlesbar oder `return_policy` falsch geschrieben oder sein Wert ungültig, verwendet ReciPro vorsichtshalber `strict`.
 
 Diese Einstellung regelt nur die Datenweitergabe durch ReciPro. Ein KI-Assistent mit Zugriff auf Dateien auf Ihrem PC kann die CIF-Datei und die Ergebnisse auch direkt lesen. Im Chat angegebene Dateipfade werden unverändert übermittelt: Prüfen Sie, dass sie keine vertraulichen Angaben wie einen Benutzer- oder Probennamen enthalten.
+
+---
+
+## Orientierung aus einem gemessenen EBSD-Muster {#ebsd-image}
+
+ReciPro vergleicht ein gemessenes EBSD-Muster mit berechneten Mustern und bestimmt die Kristallorientierung mit der besten Übereinstimmung. Geben Sie den vollständigen Pfad des Bildes und die Messbedingungen an:
+
+- Kristallphase, Beschleunigungsspannung und Probenkippung
+- Größe eines Pixels auf dem Detektor (Detektorbreite ÷ Bildbreite)
+- Musterzentrum (vom linken und oberen Bildrand aus) und Abstand zwischen Probe und Detektor. EBSD-Programme definieren diese Werte unterschiedlich, nennen Sie daher auch das Programm
+- Detektorneigung, falls der Schirm nicht senkrecht steht (von der Waagerechten aus gemessen: 90° = senkrecht, unter 90°, wenn der Schirm leicht nach oben zeigt)
+- ob das Bild gegenüber der Ansicht vom Detektor zur Probe seitenverkehrt ist
+
+Verwenden Sie ein Graustufenbild eines einzelnen Korns als TIFF (8, 16 oder 32 Bit), PNG, BMP oder JPEG (8 Bit) mit 64–2048 Pixeln je Seite und höchstens 32 MB. Der Untergrund muss nicht entfernt werden. Die Detektorposition wird zusammen mit der Orientierung angepasst, und zwar seitlich und im Abstand um bis zu 4 mm, in der Höhe um bis zu 13 mm.
+
+| Ergebnis | Bedeutung |
+|------|----------|
+| `found` | Eine Orientierung passt deutlich besser als die anderen. |
+| `ambiguous` | Die Orientierung ist nicht gesichert. Eine andere passt fast ebenso gut (vergleichen Sie `comparison.png`, `comparison_2.png` usw.), die Detektorposition hat die Grenze ihres Bereichs erreicht (prüfen Sie Musterzentrum, Abstand und Pixelgröße), oder das Bild zeigt zu wenige Bänder (verwenden Sie einen größeren Bildausschnitt, oder prüfen Sie in `indexed.png`, ob die Zonenachsen auf den Kreuzungen der Bänder liegen). |
+| `not_found` | Keine Orientierung passt eindeutig. Prüfen Sie Phase, Messbedingungen und Bildqualität. Wird nur ein kleiner Teil des Bildes verwendet, vergrößern Sie ihn. |
+
+!!! warning "Auch falsche Bedingungen können `found` ergeben"
+    Eine falsche Phase (vor allem eine mit ähnlicher Struktur), eine falsche Kippung oder ein seitenverkehrtes Bild lassen sich an einem einzelnen Muster nicht immer erkennen. Prüfen Sie diese Angaben gesondert. Wenn die Phase nicht sicher ist, lassen Sie die Orientierung für jede infrage kommende Phase am selben Bild bestimmen und vergleichen Sie die Abweichung (RMSE): Sie ist normalerweise bei der richtigen Phase am kleinsten, auch wenn der Unterschied gering sein kann.
+
+In der Standardeinstellung erhält der KI-Assistent nur das obige Ergebnis, die beste Orientierung mit Abweichung (RMSE) und Detektorposition, die Bildgröße in Pixeln und die Anzahl der verwendeten Pixel sowie die Berechnungseinstellungen und Hinweise, mit `strict` auch diese Angaben nicht. Das gilt auch für Standardkristalle und AMCSD-Datensätze, denn das Bild stammt von Ihnen. Zum Vergleich der Bilder öffnen Sie `comparison.png` und `indexed.png` im [Ergebnisordner](#files). Dort bleiben auch die Pixelwerte Ihres Bildes gespeichert.
 
 ---
 
@@ -193,6 +219,8 @@ Stereonetze, Kikuchi-Karten und Diagramme der Elektronenbahnen werden nicht als 
     | `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: Bilder mit unabhängigen Grauskalen (variieren Dicke und Defokus, entsprechen die Zeilen den Dicken und die Spalten den Defokuswerten; andernfalls von links nach rechts und von oben nach unten), Bilder als Zahlen (NumPy-Array [Dicke, Defokus, Zeile, Spalte]) sowie Mittelwert, Minimum, Maximum und Kontrast (max − min)/(max + min) jedes Bildes |
     | `pattern.png`, `pattern_flattened.png` (bei mehreren Orientierungen `pattern_1.png`, `pattern_1_flattened.png` usw. sowie `overview.png` und `overview_flattened.png`. Standardmäßig werden nur die Übersichten geliefert; fordern Sie einzelne Muster über die Nummer der Orientierung an) | EBSD: berechnetes Muster und Muster mit Untergrundkorrektur |
     | `patterns.npy`, `zone_axes.csv` | EBSD – Intensitäten vor der Untergrundkorrektur (NumPy-Array [Orientierung, Zeile, Spalte]) und Positionen der Zonenachsen in jedem Muster |
+    | `comparison.png`, `indexed.png` (weitere Kandidaten als `comparison_2.png` usw.) | Orientierung aus einem EBSD-Muster – gemessenes und angepasstes Bild im Vergleich sowie gemessenes Bild mit den Zonenachsen |
+    | `candidates.csv`, `measured.npy`, `fitted.npy`, `mask.npy` | Orientierung aus einem EBSD-Muster – Tabelle der Kandidaten, gemessenes Bild, angepasste Bilder (NumPy-Array [Kandidat, Zeile, Spalte]) und verwendete Pixel (1) |
     | `macro.mcr`, `macro_request.json`, `output.txt`, `stderr.txt`, `macro_error.txt`, `work\` | Makro – ausgeführtes Makro, Argumente, Ausgabe von `print()`, Fehlermeldungen und vom Makro gespeicherte Dateien |
     | `show_*.cif`, `show_*.mcr` | Kristall und Makro zum Öffnen des Ergebnisses in ReciPro |
     | `manifest.json` | Protokoll der Berechnung mit ReciPro-Version, angeforderten und tatsächlich verwendeten Bedingungen, Definitionen von Größen wie der Intensität und Hashwerten der Dateien |
@@ -362,6 +390,7 @@ Die ReciPro-Werkzeuge, die der KI-Assistent verwendet, mit ihren Standardwerten 
     | `simulate_stem` | STEM-Bilder (elastische und thermisch diffuse Streuung) für jeweils einen Detektor | 200 kV, HAADF, Konvergenzhalbwinkel 25 mrad, automatische Winkelauflösung, keine Aberrationen, Dicke 20 nm, Bildfeld 2 nm, Pixelgröße 0,01 nm. Geben Sie entweder `detector` mit BF (0–5 mrad), ABF (12–24 mrad), LAADF (26–60 mrad) oder HAADF (80–250 mrad) an oder `detector_mrad` mit eigenen Winkeln (0 ≤ Innenwinkel < Außenwinkel ≤ 1000 mrad). `method` legt die [Berechnungsmethode](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods) fest (Standard `auto`). `per_direction` akzeptiert auch `beams` (Standard 80, Bereich 8–1000). Bis zu 21 Dicken und 21 Defokuswerte, insgesamt höchstens 64 Bilder. Für EDX-Karten das STEM-Fenster oder ein Makro verwenden. |
     | `simulate_hrtem` | HRTEM-Bilder, zusätzlich Punktauflösung und Informationsgrenze | 200 kV, Cs 1 mm, Cc 1,4 mm, Energiebreite 0,8 eV, Objektivblende 12 mrad, Scherzer-Defokus, 80 Strahlen (8–1000), Dicke 20 nm, Bildfeld 2 nm, Pixelgröße 0,01 nm. Standard ist das lineare Abbildungsmodell (`coherence_model` kann `linear` oder `tcc` sein). Bis zu 21 Dicken und 21 Defokuswerte, insgesamt höchstens 64 Bilder. |
     | `simulate_ebsd` | EBSD-Muster mit demselben Verfahren wie im [EBSD-Simulator](../12-ebsd-simulation.md). Geben Sie für jede Orientierung die zur Probenoberfläche parallele Ebene und die Richtung des Gefälles an. | 20 kV, Probenkippung −70° (Vorzeichen wie im EBSD-Simulator, entspricht +70° in `electron_trajectory`), 32 Strahlen je Richtung im Master-Pattern (16–128), Master-Pattern mit 256 × 256 Punkten (128, 256, 384 oder 512; im EBSD-Simulator 384), Detektor mit 400 × 400 Pixeln, 2 Millionen einfallende Elektronen. Bis zu 12 Orientierungen je Aufruf. |
+    | `fit_ebsd_orientation` | [Kristallorientierung aus einem gemessenen EBSD-Muster](#ebsd-image). | 20 kV, Probenkippung −70°, Detektorneigung 90° (senkrechter Schirm), Anpassung der Detektorposition (`refine_detector`), 32 Strahlen je Richtung im Master-Pattern (16–128), Master-Pattern mit 384 × 384 Punkten (128, 256, 384 oder 512), 2 Millionen einfallende Elektronen. `mask_circle` beschränkt die Anpassung auf einen Kreis im Bild. |
     | `run_saved_macro` | Führt ein [freigegebenes Makro](#own-macros) aus (Liste über `list_saved_macros`) | Zeitlimit 10 Minuten (`timeout_minutes` 0,1–60) |
 
     Die Berechnungen laufen in jeder von drei Gruppen nacheinander – (1) SAED und HRTEM, (2) CBED, STEM und EBSD sowie (3) Makros. Die Gruppen laufen parallel. Insgesamt können bis zu 32 Berechnungen warten oder laufen.

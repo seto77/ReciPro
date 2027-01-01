@@ -605,13 +605,14 @@ internal static class SaedCalculation
 
     internal static byte[] Png(Bitmap bmp) { using var ms = new MemoryStream(); bmp.Save(ms, ImageFormat.Png); return ms.ToArray(); }
 
-    internal static Graphics Begin(Bitmap bmp)
+    // internal static Graphics Begin(Bitmap bmp) // 270101Cl 変更前
+    internal static Graphics Begin(Bitmap bmp, float scale = Scale) // 270101Cl 変更: 倍率を選べるように (fit_ebsd_orientation)
     {
         var g = Graphics.FromImage(bmp);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         g.Clear(Color.White);
-        g.ScaleTransform(Scale, Scale);
+        g.ScaleTransform(scale, scale); // 270101Cl 変更前: (Scale, Scale)
         return g;
     }
 

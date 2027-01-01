@@ -80,6 +80,7 @@ La distanza è di circa 3,34 Å e il numero AMCSD è 0006362. L’assistente IA 
 | Immagini STEM | Calcola le immagini HAADF e BF del silicio [110] a 200 kV con semiangolo di convergenza di 25 mrad per spessori da 10 a 40 nm a passi di 10 nm. |
 | Immagini HRTEM | Mostrami le immagini HRTEM del silicio [110] di spessore 20 nm a 200 kV per valori di defocus da −80 a −40 nm a passi di 10 nm. |
 | Pattern EBSD | Calcola il pattern EBSD del silicio a 20 kV con il campione inclinato di 70° verso il rivelatore, il piano (001) parallelo alla superficie e [100] lungo la direzione di massima pendenza verso il basso. |
+| Orientazione da un pattern EBSD misurato | Trova l’orientazione del silicio nel pattern EBSD C:\Users\me\Desktop\si.tif. 20 kV, campione inclinato di 70°, 0,05 mm per pixel, centro del pattern al 50% da sinistra e al 30% dall’alto, distanza dal rivelatore 15 mm. ([Dettagli](#ebsd-image)) |
 | Penetrazione degli elettroni al SEM | A che profondità arrivano gli elettroni di un fascio a 15 kV che incide perpendicolarmente sulla superficie del quarzo? |
 | Proseguire nelle finestre di ReciPro | Apri il simulatore STEM di ReciPro con le impostazioni usate per quell’immagine STEM. |
 
@@ -149,7 +150,7 @@ Se vuoi vedere le figure nella chat o limitare i dati trasmessi, crea un file di
 | `all` | Ogni strumento può restituire la risposta completa, incluse, ove pertinenti, le coordinate atomiche, i fattori di struttura, le figure, le intensità e il percorso del file CIF originale. Per gli array NumPy e `manifest.json`, `job_result` fornisce solo i percorsi dei file. |
 
 !!! warning "`all` vale anche per i risultati precedenti"
-    L’impostazione vale per tutti gli assistenti IA e le chat dello stesso utente Windows, compresi i cristalli già importati e i risultati precedenti. I risultati dei cristalli standard e delle schede AMCSD incluse restano disponibili anche con `strict`. Ripristinare l’impostazione precedente non consente di ritirare i dati già inviati.
+    L’impostazione vale per tutti gli assistenti IA e le chat dello stesso utente Windows, compresi i cristalli già importati e i risultati precedenti. I risultati dei cristalli standard e delle schede AMCSD incluse restano disponibili anche con `strict`, tranne le [orientazioni ricavate da pattern EBSD misurati](#ebsd-image). Ripristinare l’impostazione precedente non consente di ritirare i dati già inviati.
 
 ??? info "Come creare il file di configurazione"
 
@@ -166,6 +167,31 @@ Se vuoi vedere le figure nella chat o limitare i dati trasmessi, crea un file di
     ReciPro usa `by_origin` se il file manca o contiene solo `{}`. Se il file è illeggibile, o se `return_policy` è scritto male o il suo valore non è valido, per precauzione ReciPro usa `strict`.
 
 L’impostazione regola solo le risposte di ReciPro. Un assistente IA che può aprire i file sul PC può anche leggere direttamente il file CIF e i risultati. I percorsi che scrivi nella chat vengono inviati così come sono: verifica che non contengano nomi di utenti o di campioni che vuoi tenere riservati.
+
+---
+
+## Orientazione da un pattern EBSD misurato {#ebsd-image}
+
+ReciPro confronta un pattern EBSD misurato con pattern calcolati e trova l’orientazione cristallina che si adatta meglio. Indica il percorso completo dell’immagine e le condizioni di misura:
+
+- fase cristallina, tensione di accelerazione e inclinazione del campione
+- dimensione di un pixel sul rivelatore (larghezza del rivelatore ÷ larghezza dell’immagine)
+- centro del pattern (dai bordi sinistro e superiore dell’immagine) e distanza tra campione e rivelatore. I programmi EBSD definiscono questi valori in modi diversi, quindi indica anche il nome del programma
+- inclinazione del rivelatore, se lo schermo non è verticale (misurata dall’orizzontale: 90° = verticale, meno di 90° se lo schermo è rivolto leggermente verso l’alto)
+- eventuale inversione destra-sinistra dell’immagine rispetto alla vista dal rivelatore verso il campione
+
+Usa un’immagine in scala di grigi di un solo grano in formato TIFF (8, 16 o 32 bit), PNG, BMP o JPEG (8 bit), con 64–2048 pixel per lato e al massimo 32 MB. Non serve rimuovere il fondo. La posizione del rivelatore viene affinata insieme all’orientazione, fino a 4 mm lateralmente e in distanza e fino a 13 mm in verticale.
+
+| Risultato | Significato |
+|------|----------|
+| `found` | Un’orientazione si adatta nettamente meglio delle altre. |
+| `ambiguous` | L’orientazione non è accertata. Un’altra si adatta quasi altrettanto bene (confronta `comparison.png`, `comparison_2.png` ecc.), la posizione del rivelatore ha raggiunto il limite dell’intervallo (controlla il centro del pattern, la distanza e la dimensione del pixel) oppure l’immagine mostra troppo poche bande (usa una parte più ampia dell’immagine o controlla in `indexed.png` che gli assi di zona cadano sugli incroci delle bande). |
+| `not_found` | Nessuna orientazione si adatta in modo netto. Controlla la fase, le condizioni e la qualità dell’immagine. Se usi solo una piccola parte dell’immagine, ampliala. |
+
+!!! warning "Anche condizioni errate possono dare `found`"
+    Un solo pattern non permette sempre di riconoscere una fase sbagliata (soprattutto se di struttura simile), un’inclinazione errata o un’inversione destra-sinistra dell’immagine. Verifica questi dati separatamente. Se non sei sicuro della fase, chiedi l’orientazione con ciascuna fase possibile sulla stessa immagine e confronta lo scarto (RMSE): di norma è più basso con la fase corretta, anche se la differenza può essere piccola.
+
+Con l’impostazione predefinita l’assistente IA riceve solo l’esito della tabella precedente, l’orientazione migliore con il suo scarto (RMSE) e la posizione del rivelatore, le dimensioni dell’immagine in pixel e il numero di pixel usati, e le impostazioni e le note del calcolo; con `strict` nemmeno questi dati. Lo stesso vale per i cristalli standard e le schede AMCSD, perché l’immagine è tua. Per confrontare le immagini apri `comparison.png` e `indexed.png` nella [cartella dei risultati](#files). La cartella conserva anche i valori dei pixel della tua immagine.
 
 ---
 
@@ -194,6 +220,8 @@ Gli stereogrammi, le mappe di Kikuchi e i grafici delle traiettorie elettroniche
     | `hrtem.png`, `hrtem.npy`, `images.csv` | HRTEM: le immagini con scale di grigi indipendenti (se variano sia lo spessore sia il defocus, le righe corrispondono allo spessore e le colonne al defocus; altrimenti da sinistra a destra e dall’alto in basso), i valori numerici delle immagini (array NumPy [spessore, defocus, riga, colonna]) e media, minimo, massimo e contrasto (max − min)/(max + min) di ciascuna immagine |
     | `pattern.png`, `pattern_flattened.png` (per più orientazioni, `pattern_1.png`, `pattern_1_flattened.png` ecc., oltre a `overview.png` e `overview_flattened.png`. Per impostazione predefinita si ricevono solo le viste d’insieme; per i singoli pattern indica il numero dell’orientazione) | Pattern EBSD calcolato e versione con correzione del fondo |
     | `patterns.npy`, `zone_axes.csv` | Intensità EBSD prima della correzione del fondo (array NumPy [orientazione, riga, colonna]) e posizioni degli assi di zona in ciascun pattern |
+    | `comparison.png`, `indexed.png` (`comparison_2.png` ecc. per gli altri candidati) | Orientazione da un pattern EBSD, con l’immagine misurata accanto a quella adattata e l’immagine misurata con gli assi di zona |
+    | `candidates.csv`, `measured.npy`, `fitted.npy`, `mask.npy` | Orientazione da un pattern EBSD, con la tabella dei candidati, l’immagine misurata, le immagini adattate (array NumPy [candidato, riga, colonna]) e i pixel usati (1) |
     | `macro.mcr`, `macro_request.json`, `output.txt`, `stderr.txt`, `macro_error.txt`, `work\` | Macro eseguita, argomenti, output di `print()`, messaggi di errore e file salvati dalla macro |
     | `show_*.cif`, `show_*.mcr` | Cristallo e macro usati per aprire il risultato in ReciPro |
     | `manifest.json` | Resoconto del calcolo con versione di ReciPro, condizioni richieste ed effettive, definizioni delle grandezze come l’intensità e hash dei file |
@@ -363,6 +391,7 @@ Gli strumenti di ReciPro usati dall’assistente IA, con i valori predefiniti e 
     | `simulate_stem` | Immagini STEM (diffusione elastica e TDS) per un rivelatore alla volta | 200 kV, HAADF, semiangolo di convergenza 25 mrad, risoluzione angolare automatica, nessuna aberrazione, spessore 20 nm, campo 2 nm, pixel di 0,01 nm. Specifica `detector`, BF (0–5 mrad), ABF (12–24 mrad), LAADF (26–60 mrad) o HAADF (80–250 mrad), oppure `detector_mrad` con angoli personalizzati (0 ≤ angolo interno < angolo esterno ≤ 1000 mrad). `method` imposta il [metodo di calcolo](../9-hrtem-stem-simulator/2-stem-simulation.md#calculation-methods) (valore predefinito `auto`). `per_direction` accetta anche `beams` (valore predefinito 80, intervallo 8–1000). Fino a 21 spessori e 21 valori di defocus, per un massimo di 64 immagini in totale. Per le mappe EDX usa la finestra STEM o una macro. |
     | `simulate_hrtem` | Immagini HRTEM, risoluzione puntuale e limite di informazione | 200 kV, Cs 1 mm, Cc 1,4 mm, dispersione di energia 0,8 eV, diaframma dell’obiettivo 12 mrad, defocus di Scherzer, 80 fasci (8–1000), spessore 20 nm, campo visivo 2 nm, pixel di 0,01 nm. Il modello predefinito è quello lineare (`coherence_model` può valere `linear` o `tcc`). Fino a 21 spessori e 21 valori di defocus, per un massimo di 64 immagini in totale |
     | `simulate_ebsd` | Pattern EBSD con lo stesso metodo del [simulatore EBSD](../12-ebsd-simulation.md). Per ogni orientazione indica il piano parallelo alla superficie del campione e la direzione di massima pendenza verso il basso | 20 kV, inclinazione del campione −70° (stesso segno del simulatore EBSD, equivalente a +70° in `electron_trajectory`), 32 fasci per direzione nel master pattern (16–128), master pattern di 256 × 256 punti (128, 256, 384 o 512; 384 nel simulatore EBSD), rivelatore da 400 × 400 pixel, 2 milioni di elettroni incidenti. Fino a 12 orientazioni alla volta |
+    | `fit_ebsd_orientation` | [Orientazione cristallina da un pattern EBSD misurato](#ebsd-image) | 20 kV, inclinazione del campione −70°, inclinazione del rivelatore 90° (schermo verticale), affinamento della posizione del rivelatore (`refine_detector`), 32 fasci per direzione nel master pattern (16–128), master pattern di 384 × 384 punti (128, 256, 384 o 512), 2 milioni di elettroni incidenti. `mask_circle` limita il confronto a un cerchio dell’immagine |
     | `run_saved_macro` | Esegue una [macro autorizzata](#own-macros) fra quelle elencate da `list_saved_macros` | Limite di tempo di 10 minuti (`timeout_minutes` 0,1–60) |
 
     I calcoli vengono eseguiti uno alla volta in ciascuno di tre gruppi: (1) SAED e HRTEM, (2) CBED, STEM ed EBSD e (3) le macro. I gruppi procedono in parallelo. Possono esserci al massimo 32 calcoli fra quelli in attesa e quelli in esecuzione.

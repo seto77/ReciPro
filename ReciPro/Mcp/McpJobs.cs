@@ -67,9 +67,9 @@ internal static class McpJobs
     // public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null) // 261220Cl 変更前 (2 行)
     //     => JobWorker.Start(tool, crystal, work, arguments);
     // public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null, string macroSha = null) // 261220Cl 変更 変更前
-    public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null, string macroSha = null, CancellationToken requestToken = default) // 261220Ch
+    public static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, Output> work, JsonNode arguments = null, string macroSha = null, CancellationToken requestToken = default, string imageSha = null) // 261220Ch。270101Cl imageSha を追加
         // => JobWorker.Start(tool, crystal, work, arguments, macroSha); 変更前
-        => JobWorker.Start(tool, crystal, work, arguments, macroSha, requestToken); // 261220Ch
+        => JobWorker.Start(tool, crystal, work, arguments, macroSha, requestToken, imageSha); // 261220Ch
 
     /// <summary>261211Cl 追加: 失敗を記録する。全文 (field・expected・suggestion も) を仕事のフォルダーの error.json に書く (私有の結果では外へ返さない文面を、利用者がローカルで読めるように)</summary>
     // static void Failed(McpJob job, McpError e) // 261212Ch 変更前
@@ -98,7 +98,8 @@ internal static class McpJobs
     // 261212Ch 変更前: public static void CancelAll() { foreach (var j in jobs.Values) j.RequestCancel(); }
 
     /// <summary>261211Cl 追加: 1 つの仕事が使う並列の本数の上限 (設計 §4 の初期案 max(1, min(4, 論理 CPU 数 / 2)))。
-    /// 環境変数 RECIPRO_MCP_THREADS (正の整数) で変えられる。作者は複数の計算を並行して走らせるので、既定は控えめにする</summary>
+    /// 環境変数 RECIPRO_MCP_THREADS (正の整数) で変えられる。作者は複数の計算を並行して走らせるので、既定は控えめにする。
+    /// 効かない段もある (270101Cl 追記): CBED の円盤の組み立て、fit_ebsd_orientation の方位の探索と当てはめ。優先度 Idle のまま全部の CPU を使う</summary>
     // public static int ThreadCap => int.TryParse(Environment.GetEnvironmentVariable("RECIPRO_MCP_THREADS"), out var n) && n > 0 ? n // 261211Cl 変更前 (codex2 査読 #8: 513 で STEM の PLINQ が落ちる)
     //     : Math.Max(1, Math.Min(4, Environment.ProcessorCount / 2));
     public static int ThreadCap => int.TryParse(Environment.GetEnvironmentVariable("RECIPRO_MCP_THREADS"), out var n) && n > 0 ? Math.Min(n, Environment.ProcessorCount) // 261211Cl 変更: 論理 CPU の数まで
@@ -144,7 +145,7 @@ internal static class McpJobs
         McpTools.MakeTool("job_status", "Job status",
             // "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed.", // 261212Cl 変更前
             // "Progress of a calculation started by a simulate_* tool: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed. " + // 261220Cl 変更前
-            "Progress of a job started by a simulate_* tool or run_saved_macro: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed. " + // 261220Cl 変更
+            "Progress of a job started by a simulate_* tool, fit_ebsd_orientation or run_saved_macro: state (queued, running, cancelling, succeeded, failed, cancelled), stage, completed/total (total is null when unknown), elapsed_s, and error when it failed. " + // 270101Cl 変更: fit_ebsd_orientation を足した
             "Waits until the job ends, but no longer than wait_s (10 s by default), so there is no need to sleep between calls; wait_s = 0 answers at once. " + // 261220Cl 追加
             "For a queued job, waiting_for lists jobs in the same queue that appear to be running or finishing, including those stopping after cancellation. It may be empty.", // 261212Ch
             // JobIdSchema, readOnly: true, idempotent: true), // 261220Cl 変更前
@@ -352,6 +353,7 @@ internal static class McpJobs
         "sample_tilt_deg", "detector_geometry", "pattern_center", "shadowed_fraction", "master_grid", "incident_electrons", "orientation_count",
         // 261220Cl 追加 (codex2 a32 §3-6): 入力か、入力だけから決まる条件 (HRTEM の光学・運動学の SAED の範囲・CBED の実際の刻み)
         "g_max_nm_inv", "direction_spacing_mrad", "energy_spread_ev", "beta_mrad", "aperture_mrad", "coherence_model", "thickness_nm", "optics", "wavelength_pm",
+        "status", "best_orientation", "pixel_count", "refine_detector", // 270101Cl 追加 (作者の決定): fit_ebsd_orientation は、最もよく合う方位 1 つと RMSE・画素数まで返す
         "method", "method_requested", // 261219Cl 追加: STEM の計算の方法。angular_step_mrad_used は逆格子の間隔の整数分の 1 で、格子の形で決まるので返さない (codex2 a27 §2。261225Cl 変更)
     ];
 

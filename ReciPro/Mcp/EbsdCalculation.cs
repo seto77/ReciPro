@@ -63,7 +63,7 @@ internal static class EbsdCalculation
                   "type": "object",
                   "description": "Detector geometry as in ReciPro's EBSD window. The origin is the beam spot on the specimen; z runs along the electron beam (positive = beyond the specimen) and the tilted surface faces negative y.",
                   "properties": {
-                    "tilt_deg": { "type": "number", "minimum": 0, "maximum": 180, "default": 90, "description": "90: the detector plane is parallel to the beam." },
+                    "tilt_deg": { "type": "number", "minimum": 0, "maximum": 180, "default": 90, "description": "Angle of the detector plane from the horizontal: 90 is vertical (parallel to the beam), less than 90 if the screen faces slightly upward." },
                     "x_mm": { "type": "number", "minimum": -1000, "maximum": 1000, "default": 0, "description": "Detector center." },
                     "y_mm": { "type": "number", "minimum": -1000, "maximum": 1000, "default": -35 },
                     "z_mm": { "type": "number", "minimum": -1000, "maximum": 1000, "default": 30 },
@@ -92,7 +92,7 @@ internal static class EbsdCalculation
 
     sealed record Request(ResolvedCrystal Crystal, Orientation[] Orientations, EbsdSimulationConditions Conditions, double SampleTiltDeg, double DetectorTiltDeg, double ShadowedFraction, bool Hex, bool Labels, JsonObject RawArguments);
 
-    static McpToolException Bad(string field, string message, string suggestion = null) => new(new McpError("INVALID_ARGUMENT", message, field, Suggestion: suggestion));
+    internal static McpToolException Bad(string field, string message, string suggestion = null) => new(new McpError("INVALID_ARGUMENT", message, field, Suggestion: suggestion));
 
     /// <summary>入力を確かめ、既定を補って、仕事を始める</summary>
     // static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args) 変更前
@@ -102,6 +102,28 @@ internal static class EbsdCalculation
         var crystal = resolved.CreateCrystal();
         var hex = CrystalGeometry.IsHexagonalAxes(crystal);
 
+        var notes = AdpNotes(resolved, crystal); // 270101Cl 変更: 同上
+        var defaults = new List<(string En, string Ja)>();
+        void addDefault(string en, string ja) { if (!defaults.Contains((en, ja))) defaults.Add((en, ja)); } // 方位ごとに同じ既定が続くので 1 回だけ
+        var orientations = ReadOrientations(args, crystal, hex, hex && resolved.Origin == "public", addDefault); // 私有の結晶では、六方の軸であることを既定の注記に出さない
+        var c = ReadConditions(args, crystal, addDefault, notes); // 270101Cl 変更: fit_ebsd_orientation と共用するので、関数へ移した
+        if (args.Has("labels") && args.Raw("labels").ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw Bad("/labels", "labels is true or false.");
+        var labels = !args.Has("labels") || args.Raw("labels").ValueKind == JsonValueKind.True;
+
+        if (defaults.Count > 0)
+            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".",
+                "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
+
+        var request = new Request(resolved, orientations, c.Conditions, c.SampleTiltDeg, c.DetectorTiltDeg, c.ShadowedFraction, hex, labels, args.ToJson());
+        // var job = McpJobs.Start("simulate_ebsd", resolved, (job, ct) => Run(request, notes, job, ct), request.RawArguments); 変更前
+        var job = McpJobs.Start("simulate_ebsd", resolved, (job, ct) => Run(request, notes, job, ct), request.RawArguments, requestToken: requestToken); // 261220Ch
+        return McpJobs.Started(job, new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["orientation_count"] = orientations.Length },
+            $"Started job {job.Id} (EBSD, {orientations.Length} orientation(s)). Call job_status, which waits for the end, then job_result.");
+    }
+
+    /// <summary>270101Cl 追加 (Start から移した): 結晶の注記</summary>
+    internal static List<McpNote> AdpNotes(ResolvedCrystal resolved, Crystal crystal)
+    {
         // 原子変位の無い席は、計算の中で B = 0.5 Å² にする (EBSD の画面と同じ)。「B = 0 で計算する」という結晶の注記は EBSD では正しくないので差し替える
         var notes = new List<McpNote>(resolved.Notes.Where(n => n.Code is not ("ADP_MISSING" or "ADP_PARTIAL")));
         var (missing, sites) = (crystal.Atoms.Count(a => DiffuseScatteringFactor.IsMissing(a.Dsf)), crystal.Atoms.Length); // 計算の中の補い方 (Crystal.FillMissingB) と同じ判定
@@ -109,31 +131,33 @@ internal static class EbsdCalculation
             notes.Add(new McpNote("EBSD_ADP_ASSUMED",
                 $"{(missing == sites ? "None" : $"{missing}")} of the {sites} atom sites {(missing == sites ? "has" : "have no")} atomic displacement parameters (Debye–Waller factors); an isotropic B = 0.5 Å² is assumed {(missing == sites ? "for all of them" : "for these")}, as in ReciPro's EBSD window. It affects the contrast of the bands.",
                 $"原子サイト {sites} 個のうち {missing} 個には有効な原子変位パラメータがありません。EBSD シミュレータと同様に、該当するサイトには等方性の B = 0.5 Å² を仮定します。菊池バンドのコントラストに影響することがあります。"));
+        return notes;
+    }
 
-        var defaults = new List<(string En, string Ja)>();
-        void addDefault(string en, string ja) { if (!defaults.Contains((en, ja))) defaults.Add((en, ja)); } // 方位ごとに同じ既定が続くので 1 回だけ
+    /// <summary>270101Cl 追加 (Start から移した): 電圧・試料の傾斜・検出器・マスターパターンの条件を読み、試料の陰とメモリを確かめる</summary>
+    /// <param name="image">実測の像の大きさ (fit_ebsd_orientation)。null なら検出器の画素の数も引数から</param>
+    internal static (EbsdSimulationConditions Conditions, double SampleTiltDeg, double DetectorTiltDeg, double ShadowedFraction) ReadConditions(
+        McpArgs args, Crystal crystal, Action<string, string> addDefault, List<McpNote> notes, (int Width, int Height)? image = null, int defaultGrid = DefaultGrid)
+    {
         double number(string name, double min, double max, double def, string en, string ja)
         {
             if (args.Has(name)) return args.Number(name, min, max, def);
             addDefault(en, ja);
             return def;
         }
-        var orientations = ReadOrientations(args, crystal, hex, hex && resolved.Origin == "public", addDefault); // 私有の結晶では、六方の軸であることを既定の注記に出さない
         var voltage = number("voltage_kv", 5, 30, DefaultVoltageKv, $"accelerating voltage {DefaultVoltageKv} kV", $"加速電圧 {DefaultVoltageKv} kV");
         if (args.Has("sample_tilt_deg") && args.Raw("sample_tilt_deg") is { ValueKind: JsonValueKind.Number } st && st.GetDouble() > 0)
             throw Bad("/sample_tilt_deg", "sample_tilt_deg is negative or 0: it has the sign of ReciPro's EBSD window.", "For the usual 70 degree tilt towards the detector, use -70.");
         var sampleTilt = number("sample_tilt_deg", -80, 0, DefaultSampleTiltDeg, $"sample tilt {DefaultSampleTiltDeg}°", $"試料傾斜角 {DefaultSampleTiltDeg}°");
-        var (detector, detectorTilt) = ReadDetector(args, sampleTilt, addDefault);
+        var (detector, detectorTilt) = ReadDetector(args, sampleTilt, addDefault, image);
         var beams = args.Int("beams", 16, 128, -1);
         if (beams < 0) { beams = DefaultBeams; addDefault($"{DefaultBeams} beams (Bloch waves)", $"回折波の数 {DefaultBeams}"); }
         var grid = args.Int("master_grid", 128, 512, -1);
-        if (grid < 0) { grid = DefaultGrid; addDefault($"master pattern of {DefaultGrid} x {DefaultGrid} points", $"マスターパターン {DefaultGrid} × {DefaultGrid} 点"); }
+        if (grid < 0) { grid = defaultGrid; addDefault($"master pattern of {defaultGrid} x {defaultGrid} points", $"マスターパターン {defaultGrid} × {defaultGrid} 点"); }
         // if (grid is not (128 or 256 or 512)) throw new McpToolException(new McpError("INVALID_ARGUMENT", "Argument 'master_grid' is invalid.", "/master_grid", Expected: "128, 256 or 512")); // 261223Cl 変更前
         if (grid is not (128 or 256 or 384 or 512)) throw new McpToolException(new McpError("INVALID_ARGUMENT", "Argument 'master_grid' is invalid.", "/master_grid", Expected: "128, 256, 384 or 512")); // 261223Cl 変更: 画面の既定の 384 も選べる
         var electrons = args.Int("incident_electrons", 100_000, 20_000_000, -1);
         if (electrons < 0) { electrons = DefaultElectrons; addDefault($"{DefaultElectrons / 1_000_000} million incident electrons (Monte Carlo)", $"モンテカルロ計算の入射電子数 {DefaultElectrons / 10_000} 万個"); }
-        if (args.Has("labels") && args.Raw("labels").ValueKind is not (JsonValueKind.True or JsonValueKind.False)) throw Bad("/labels", "labels is true or false.");
-        var labels = !args.Has("labels") || args.Raw("labels").ValueKind == JsonValueKind.True;
 
         // 試料の陰に入らない画素があること
         int shadowed = 0, pixels = detector.WidthPx * detector.HeightPx;
@@ -167,17 +191,7 @@ internal static class EbsdCalculation
             throw new McpToolException(new McpError("TOO_LARGE", $"Up to about {total / (1 << 20):#,0} MiB of memory is needed for a {grid} x {grid} master pattern; this computer has {available / (1 << 20):#,0} MiB.",
                 // "/master_grid", Suggestion: "Use master_grid 128 or 256.")); // 261223Cl 変更前
                 "/master_grid", Suggestion: grid > 128 ? "Use a smaller master_grid." : "Use fewer beams.")); // 261223Cl 変更
-
-        if (defaults.Count > 0)
-            notes.Add(new McpNote("DEFAULT_APPLIED", "Defaults used: " + string.Join(", ", defaults.Select(d => d.En)) + ".",
-                "次の項目には既定値を使用しました: " + string.Join("、", defaults.Select(d => d.Ja)) + "。"));
-
-        var conditions = new EbsdSimulationConditions { Detector = detector, VoltageKeV = voltage, Beams = beams, GridSize = grid, IncidentElectrons = electrons };
-        var request = new Request(resolved, orientations, conditions, sampleTilt, detectorTilt, (double)shadowed / pixels, hex, labels, args.ToJson());
-        // var job = McpJobs.Start("simulate_ebsd", resolved, (job, ct) => Run(request, notes, job, ct), request.RawArguments); 変更前
-        var job = McpJobs.Start("simulate_ebsd", resolved, (job, ct) => Run(request, notes, job, ct), request.RawArguments, requestToken: requestToken); // 261220Ch
-        return McpJobs.Started(job, new JsonObject { ["job_id"] = job.Id, ["state"] = job.State, ["orientation_count"] = orientations.Length },
-            $"Started job {job.Id} (EBSD, {orientations.Length} orientation(s)). Call job_status, which waits for the end, then job_result.");
+        return (new EbsdSimulationConditions { Detector = detector, VoltageKeV = voltage, Beams = beams, GridSize = grid, IncidentElectrons = electrons }, sampleTilt, detectorTilt, (double)shadowed / pixels);
     }
 
     static Orientation[] ReadOrientations(McpArgs args, Crystal crystal, bool hex, bool fourIndexNote, Action<string, string> addDefault)
@@ -235,11 +249,15 @@ internal static class EbsdCalculation
         return new Matrix3D(rx.X, ry.X, rz.X, rx.Y, ry.Y, rz.Y, rx.Z, ry.Z, rz.Z); // 引数は列の順
     }
 
-    static (EbsdDetectorGeometry Geometry, double TiltDeg) ReadDetector(McpArgs args, double sampleTiltDeg, Action<string, string> addDefault)
+    // static (EbsdDetectorGeometry Geometry, double TiltDeg) ReadDetector(McpArgs args, double sampleTiltDeg, Action<string, string> addDefault) // 270101Cl 旧シグネチャ
+    /// <param name="image">270101Cl 追加: 実測の像の大きさ。渡すと画素の数は引数で受けず、検出器の位置を必ず求める (中心の座標か、パターン中心で)</param>
+    static (EbsdDetectorGeometry Geometry, double TiltDeg) ReadDetector(McpArgs args, double sampleTiltDeg, Action<string, string> addDefault, (int Width, int Height)? image = null)
     {
         var o = args.Has("detector") ? args.Raw("detector") : default;
         if (o.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Object)) throw Bad("/detector", "detector is an object.");
-        string[] names = ["tilt_deg", "x_mm", "y_mm", "z_mm", "pixel_mm", "width_px", "height_px", "flip_left_right"];
+        // string[] names = ["tilt_deg", "x_mm", "y_mm", "z_mm", "pixel_mm", "width_px", "height_px", "flip_left_right"]; // 270101Cl 変更前
+        string[] names = image == null ? ["tilt_deg", "x_mm", "y_mm", "z_mm", "pixel_mm", "width_px", "height_px", "flip_left_right"]
+            : ["tilt_deg", "x_mm", "y_mm", "z_mm", "pattern_center", "pixel_mm", "flip_left_right"]; // 270101Cl 変更
         if (o.ValueKind == JsonValueKind.Object)
             foreach (var p in o.EnumerateObject())
                 if (!names.Contains(p.Name)) throw new McpToolException(new McpError("UNKNOWN_ARGUMENT", $"Unknown argument '{p.Name}'.", "/detector/" + p.Name, Expected: "one of: " + string.Join(", ", names)));
@@ -255,11 +273,41 @@ internal static class EbsdCalculation
             var v = number(name, MinPixels, MaxPixels, 400);
             return v == Math.Floor(v) ? (int)v : throw Bad("/detector/" + name, $"{name} is an integer from {MinPixels} to {MaxPixels}.");
         }
-        double tilt = number("tilt_deg", 0, 180, 90), x = number("x_mm", -1000, 1000, 0), y = number("y_mm", -1000, 1000, -35), z = number("z_mm", -1000, 1000, 30), pixel = number("pixel_mm", 0, 10, 0.1, positive: true);
-        int width = pixels("width_px"), height = pixels("height_px");
+        // 270101Cl 追加: 実測の像では、検出器の位置と画素の大きさを既定値で補わない (違う位置で計算すると、違う方位が合う)
+        var center = default(JsonElement);
+        if (image != null)
+        {
+            bool has(string name) => o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out _);
+            var position = new[] { "x_mm", "y_mm", "z_mm" }.Count(has);
+            if (has("pattern_center")) center = o.GetProperty("pattern_center");
+            if (!has("pixel_mm") || (has("pattern_center") ? position != 0 : position != 3))
+                throw Bad("/detector", "For a measured pattern, detector needs pixel_mm and the position: either x_mm, y_mm and z_mm, or pattern_center.", "Ask the user for the pattern center and the detector distance (from the EBSD software), or for the values in ReciPro's EBSD window.");
+            if (has("pattern_center") && center.ValueKind != JsonValueKind.Object) throw Bad("/detector/pattern_center", "pattern_center is an object with x_fraction, y_fraction and distance_mm.");
+        }
+        double tilt = number("tilt_deg", 0, 180, 90), x, y, z, pixel;
+        int width, height;
+        if (center.ValueKind == JsonValueKind.Object)
+        {
+            string[] parts = ["x_fraction", "y_fraction", "distance_mm"];
+            foreach (var p in center.EnumerateObject())
+                if (!parts.Contains(p.Name)) throw new McpToolException(new McpError("UNKNOWN_ARGUMENT", $"Unknown argument '{p.Name}'.", "/detector/pattern_center/" + p.Name, Expected: "x_fraction, y_fraction and distance_mm"));
+            double part(string name, double min, double max, bool positive = false) => center.TryGetProperty(name, out var v) ? McpArgs.NumberOf(v, "detector/pattern_center/" + name, min, max, positive)
+                : throw Bad("/detector/pattern_center/" + name, "pattern_center needs x_fraction, y_fraction and distance_mm.");
+            pixel = number("pixel_mm", 0, 10, 0.1, positive: true);
+            (width, height) = image!.Value;
+            double u = (part("x_fraction", -5, 6) - 0.5) * width * pixel, v = (part("y_fraction", -5, 6) - 0.5) * height * pixel;
+            if (!(o.TryGetProperty("flip_left_right", out var mirrored) && mirrored.ValueKind == JsonValueKind.True)) u = -u; // 反転しない像は、検出器の側から見た左右 (EbsdDetectorGeometry.GetPatternCenter の逆)
+            (x, y, z) = EbsdDetectorGeometry.FromPatternCenter(u, v, part("distance_mm", 0, 1000, positive: true), tilt * Math.PI / 180);
+        }
+        else
+        {
+            x = number("x_mm", -1000, 1000, 0); y = number("y_mm", -1000, 1000, -35); z = number("z_mm", -1000, 1000, 30); pixel = number("pixel_mm", 0, 10, 0.1, positive: true);
+            (width, height) = image ?? (pixels("width_px"), pixels("height_px"));
+        }
         var flip = false;
         if (o.ValueKind == JsonValueKind.Object && o.TryGetProperty("flip_left_right", out var f))
             flip = f.ValueKind is JsonValueKind.True or JsonValueKind.False ? f.GetBoolean() : throw Bad("/detector/flip_left_right", "flip_left_right is true or false.");
+        else if (image != null) used.Add("flip_left_right false"); // 270101Cl 追加: 実測の像では、反転の取り違えが方位の誤りになるので知らせる
         if (Math.Abs(y * Math.Sin(tilt * Math.PI / 180) - z * Math.Cos(tilt * Math.PI / 180)) < pixel) // ビームの当たる点から検出器の面までの距離
             throw Bad("/detector", "The detector plane passes through the beam spot on the specimen.", "Check tilt_deg, y_mm and z_mm; ReciPro's defaults are tilt 90, y -35, z 30.");
         if (used.Count > 0) addDefault("detector " + string.Join(", ", used), "検出器 " + string.Join("、", used));
@@ -431,9 +479,10 @@ internal static class EbsdCalculation
 
     #region 図
     /// <summary>検出器の画素の値を灰色の画像に。電子の届く画素 (NaN でない) の 0.5 % 点から 99.5 % 点までを線形に</summary>
-    static Bitmap Gray(ReadOnlySpan<float> v, int w, int h)
+    /// <param name="range">270101Cl 追加: 濃淡の範囲を決める値 (null なら v 自身)</param>
+    internal static Bitmap Gray(ReadOnlySpan<float> v, int w, int h, float[] range = null)
     {
-        var sorted = v.ToArray().Where(x => !float.IsNaN(x)).Order().ToArray();
+        var sorted = (range ?? v.ToArray()).Where(x => !float.IsNaN(x)).Order().ToArray();
         float lo = sorted.Length > 0 ? sorted[(int)(0.005 * (sorted.Length - 1))] : 0, hi = sorted.Length > 0 ? sorted[(int)(0.995 * (sorted.Length - 1))] : 1;
         var px = new int[w * h];
         for (int i = 0; i < px.Length; i++)
@@ -449,7 +498,7 @@ internal static class EbsdCalculation
     }
 
     /// <summary>画像を枠いっぱいに置く (画素の中心が枠の対応する位置に来る)</summary>
-    static void DrawInto(Graphics g, Bitmap image, RectangleF to)
+    internal static void DrawInto(Graphics g, Bitmap image, RectangleF to)
     {
         using var attributes = new ImageAttributes();
         attributes.SetWrapMode(WrapMode.TileFlipXY); // 縁の画素が白と混ざらないように
@@ -460,13 +509,13 @@ internal static class EbsdCalculation
     }
 
     /// <summary>パターン 1 枚 (長い辺が論理 300)。晶帯軸に丸と指数、パターン中心に十字</summary>
-    static byte[] DrawPattern(ReadOnlySpan<float> v, int w, int h, EbsdDetectorGeometry d, List<((int U, int V, int W) Index, double Col, double Row)> axes, Func<(int U, int V, int W), string> label, bool labels, string title, string caption)
+    internal static byte[] DrawPattern(ReadOnlySpan<float> v, int w, int h, EbsdDetectorGeometry d, List<((int U, int V, int W) Index, double Col, double Row)> axes, Func<(int U, int V, int W), string> label, bool labels, string title, string caption, float scale = SaedCalculation.Scale) // 270101Cl 変更: scale を追加
     {
         const float size = 300, left = 10, top = 32, W = 320;
         float k = size / Math.Max(w, h), pw = w * k, ph = h * k, H = top + ph + 16, x0 = left + (size - pw) / 2;
-        var S = SaedCalculation.Scale;
-        using var bmp = new Bitmap((int)(W * S), (int)(H * S), PixelFormat.Format32bppArgb);
-        using var g = SaedCalculation.Begin(bmp);
+        // var S = SaedCalculation.Scale; // 270101Cl 変更前
+        using var bmp = new Bitmap((int)(W * scale), (int)(H * scale), PixelFormat.Format32bppArgb);
+        using var g = SaedCalculation.Begin(bmp, scale);
         using var font = new Font("Segoe UI", 7.5f, GraphicsUnit.Point);
         using var small = new Font("Segoe UI", 6f, GraphicsUnit.Point);
         using var ink = new SolidBrush(SaedCalculation.Ink);

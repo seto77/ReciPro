@@ -2333,4 +2333,281 @@ public class McpServerTests
             }
         }
     }
+
+    /// <summary>270101Cl 追加: fit_ebsd_orientation。入力の誤り (計算を始めない)、simulate_ebsd の像に背景と雑音を足した画像から元の方位と検出器の位置が戻る、
+    /// 残した配列から RMSE を計算し直せる、結晶の像でなければ確定しない、画像のパスを一覧に出さない、開示は利用者の画像の結果として扱う (公開の結晶でも)</summary>
+    [Fact]
+    public void EbsdFit()
+    {
+        using var s = new McpServerProcess();
+        s.Initialize();
+        var si = s.ResolveId("silicon");
+        const int W = 160, H = 120;
+        const double Pixel = 0.25;
+        static bool HasNote(JsonNode r, string code) => r["notes"]!.AsArray().Any(n => (string)n!["code"] == code);
+        static JsonObject Detector(double x = 1, double y = -30, double z = 18) => new() { ["pixel_mm"] = Pixel, ["tilt_deg"] = 80, ["x_mm"] = x, ["y_mm"] = y, ["z_mm"] = z };
+        JsonObject Quick(string image, JsonObject detector, JsonObject more = null)
+        {
+            var a = new JsonObject { ["crystal_id"] = si, ["image_path"] = image, ["detector"] = detector, ["beams"] = 16, ["master_grid"] = 128, ["incident_electrons"] = 300000 }; // 小さい条件
+            if (more != null) foreach (var kv in more) a[kv.Key] = kv.Value?.DeepClone();
+            return a;
+        }
+        var random = new Random(4);
+        double Gauss() => Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble());
+        string Tiff(string name, double[] v, int change = 0, int to = 0, int next = 0, int cut = 0) // 16 ビット・無圧縮の TIFF。change の項目を to に変える、次のページを示す、末尾を切る
+        {
+            var path = Path.Combine(s.Home, name);
+            using var w = new BinaryWriter(File.Create(path));
+            w.Write((ushort)0x4949); w.Write((ushort)42); w.Write(8);
+            (int Tag, int Value)[] tags = [(256, W), (257, H), (258, 16), (259, 1), (262, 1), (273, 8 + 2 + 10 * 12 + 4), (274, 1), (277, 1), (278, H), (279, 2 * W * H)];
+            w.Write((ushort)tags.Length);
+            foreach (var (tag, value) in tags) { w.Write((ushort)tag); w.Write((ushort)4); w.Write(1); w.Write(tag == change ? to : value); }
+            w.Write(next);
+            foreach (var x in v) w.Write((ushort)Math.Clamp(Math.Round(x), 0, 65535));
+            w.Flush();
+            w.BaseStream.SetLength(w.BaseStream.Length - cut);
+            return path;
+        }
+        double[] grains = [.. Enumerable.Range(0, W * H).Select(_ => 20000 + 500 * Gauss())];
+        var noise = Tiff("noise.tif", grains);
+
+        // 誤り: どれも仕事を始めない
+        var text = Path.Combine(s.Home, "text.png");
+        File.WriteAllText(text, "not an image");
+        var tiny = Path.Combine(s.Home, "tiny.png");
+        using (var b = new System.Drawing.Bitmap(40, 41)) b.Save(tiny);
+        string clear = Path.Combine(s.Home, "clear.png"), cutPng = Path.Combine(s.Home, "cut.png"), cutJpg = Path.Combine(s.Home, "cut.jpg"), cutBmp = Path.Combine(s.Home, "cut.bmp");
+        using (var b = new System.Drawing.Bitmap(W, H))
+        {
+            for (int i = 0; i < W * H; i++) { var v = (int)Math.Clamp(grains[i] / 200, 0, 255); b.SetPixel(i % W, i / W, System.Drawing.Color.FromArgb(v, v, v)); }
+            b.Save(cutPng); b.Save(cutJpg, System.Drawing.Imaging.ImageFormat.Jpeg); b.Save(cutBmp, System.Drawing.Imaging.ImageFormat.Bmp);
+            b.SetPixel(3, 5, System.Drawing.Color.FromArgb(128, 90, 90, 90));
+            b.Save(clear);
+        }
+        foreach (var f in new[] { cutPng, cutJpg, cutBmp }) { using var open = File.OpenWrite(f); open.SetLength(open.Length / 2); }
+        string damaged = Path.Combine(s.Home, "damaged.png"), falseColor = Path.Combine(s.Home, "false_color.png"), lines = Path.Combine(s.Home, "lines.jpg"), turnedJpg = Path.Combine(s.Home, "turned.jpg"), deepPng = Path.Combine(s.Home, "deep.png"), colorTif = Path.Combine(s.Home, "color.tif");
+        using (var b = new System.Drawing.Bitmap(W, H))
+        {
+            for (int i = 0; i < W * H; i++) { var v = (int)Math.Clamp(grains[i] / 200, 0, 255); b.SetPixel(i % W, i / W, System.Drawing.Color.FromArgb(v, v, v)); }
+            b.Save(damaged);
+            var bytes = File.ReadAllBytes(damaged);
+            bytes[bytes.Length / 2] ^= 4; // 画素の途中の 1 ビット。終わりの印は残る
+            File.WriteAllBytes(damaged, bytes);
+            bytes[24] = 16; // 16 ビットと名乗る PNG
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(bytes.AsSpan(29), Crystallography.MasterPatternFile.Crc32(bytes.AsSpan(12, 17)));
+            File.WriteAllBytes(deepPng, bytes);
+            var orientation = (System.Drawing.Imaging.PropertyItem)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(System.Drawing.Imaging.PropertyItem));
+            (orientation.Id, orientation.Type, orientation.Len, orientation.Value) = (0x0112, 3, 2, [6, 0]); // EXIF の向き: 90° 回して見せる
+            b.SetPropertyItem(orientation);
+            b.Save(turnedJpg, System.Drawing.Imaging.ImageFormat.Jpeg);
+            b.RemovePropertyItem(0x0112);
+            for (int x = 0; x < W; x++) b.SetPixel(x, x * H / W, System.Drawing.Color.Red); // 帯の線を描き込んだ像
+            b.Save(lines, System.Drawing.Imaging.ImageFormat.Jpeg);
+            for (int i = 0; i < W * H; i++) { var v = (int)Math.Clamp(grains[i] / 200, 0, 255); b.SetPixel(i % W, i / W, System.Drawing.Color.FromArgb(v, 0, 255 - v)); }
+            b.Save(falseColor);
+        }
+        string Patch(string file, int at, int value) { var b = File.ReadAllBytes(file); BitConverter.GetBytes(value).CopyTo(b, at); File.WriteAllBytes(file, b); return file; }
+        string PaletteTiff(string path, Func<int, System.Drawing.Color> color) // 色表を持つ 8 ビットの TIFF
+        {
+            using var b = new System.Drawing.Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format8bppIndexed);
+            var palette = b.Palette;
+            for (int i = 0; i < 256; i++) palette.Entries[i] = color(i);
+            b.Palette = palette;
+            var bits = b.LockBits(new System.Drawing.Rectangle(0, 0, W, H), System.Drawing.Imaging.ImageLockMode.WriteOnly, b.PixelFormat);
+            System.Runtime.InteropServices.Marshal.Copy(Array.ConvertAll(grains, v => (byte)Math.Clamp(v / 200, 0, 255)), 0, bits.Scan0, W * H); // 幅が 4 の倍数なので、行の間に隙間が無い
+            b.UnlockBits(bits);
+            b.Save(path, System.Drawing.Imaging.ImageFormat.Tiff);
+            return path;
+        }
+        PaletteTiff(colorTif, i => System.Drawing.Color.FromArgb(i, 0, 255 - i));
+        JsonObject without = Detector(), half = Detector(), sized = Detector(), both = Detector();
+        without.Remove("pixel_mm"); half.Remove("z_mm"); sized["width_px"] = W;
+        both["pattern_center"] = new JsonObject { ["x_fraction"] = 0.5, ["y_fraction"] = 0.4, ["distance_mm"] = 33 };
+        foreach (var (args, code, field) in new (JsonObject, string, string)[]
+        {
+            (Quick(Path.Combine(s.Home, "none.tif"), Detector()), "INPUT_NOT_FOUND", "/image_path"),
+            (Quick("noise.tif", Detector()), "INPUT_NOT_ALLOWED", "/image_path"), // 相対パス
+            (Quick(text, Detector()), "IMAGE_UNREADABLE", "/image_path"),
+            (Quick(tiny, Detector()), "IMAGE_SIZE", "/image_path"),
+            (Quick(Tiff("huge.tif", [], 256, 100000), Detector()), "IMAGE_SIZE", "/image_path"), // 画素を展開する前に断る
+            (Quick(Tiff("cut.tif", grains, cut: 64), Detector()), "IMAGE_UNREADABLE", "/image_path"), // 途中で切れたファイル
+            (Quick(cutPng, Detector()), "IMAGE_UNREADABLE", "/image_path"),
+            (Quick(cutJpg, Detector()), "IMAGE_UNREADABLE", "/image_path"),
+            (Quick(cutBmp, Detector()), "IMAGE_UNREADABLE", "/image_path"),
+            (Quick(Tiff("pages.tif", grains, next: 8), Detector()), "IMAGE_FORMAT", "/image_path"), // 次のページが自分自身
+            (Quick(Tiff("white.tif", grains, 262, 0), Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(Tiff("turned.tif", grains, 274, 2), Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(clear, Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(falseColor, Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(lines, Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(turnedJpg, Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(damaged, Detector()), "IMAGE_UNREADABLE", "/image_path"),
+            (Quick(Tiff("bits12.tif", grains, 258, 12), Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(Patch(Tiff("width2.tif", [.. grains[..13], W, 0, .. grains[15..]]), 14, 2), Detector()), "IMAGE_UNREADABLE", "/image_path"), // 幅の値が 2 個 (下見と本読みで別の所を読む。位置 160 の画素にも 160 を置き、個数の検査が無ければ通る形)
+            (Quick(Patch(Tiff("long.tif", grains), 122, (1 << 20) + 1), Detector()), "IMAGE_FORMAT", "/image_path"), // 付加情報が多すぎる
+            (Quick(deepPng, Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(colorTif, Detector()), "IMAGE_FORMAT", "/image_path"),
+            (Quick(noise, without), "INVALID_ARGUMENT", "/detector"),
+            (Quick(noise, half), "INVALID_ARGUMENT", "/detector"),
+            (Quick(noise, sized), "UNKNOWN_ARGUMENT", "/detector/width_px"),
+            (Quick(noise, both), "INVALID_ARGUMENT", "/detector"),
+            (Quick(noise, Detector(), new() { ["refine_detector"] = "no" }), "INVALID_ARGUMENT", "/refine_detector"),
+            (Quick(noise, Detector(), new() { ["mask_circle"] = new JsonObject { ["col_px"] = 80, ["row_px"] = 60 } }), "INVALID_ARGUMENT", "/mask_circle/radius_px"),
+            (Quick(noise, Detector(), new() { ["mask_circle"] = new JsonObject { ["col_px"] = 80, ["row_px"] = 60, ["radius_px"] = 5 } }), "INVALID_ARGUMENT", "/mask_circle"),
+            (Quick(noise, Detector(), new() { ["orientations"] = new JsonArray() }), "UNKNOWN_ARGUMENT", "/orientations"),
+        })
+        {
+            var e = s.Call("fit_ebsd_orientation", args)["structuredContent"]!["error"]!;
+            Assert.True((code, field) == ((string)e["code"], (string)e["field"]), $"{args["image_path"]}: {e}");
+            Assert.DoesNotContain("41", (string)e["message"]); // 利用者の画像の大きさは返さない
+        }
+        Assert.Empty(s.CallOk("job_list", new())["jobs"]!.AsArray());
+
+        // 「実測の像」: simulate_ebsd の像に、中央の明るい背景と雑音を足す。方位は [123] のまわりの 20°
+        // (等価な方位のうち回転角が一番小さいもの。マスターパターンの格子が粗いと、等価な方位でも像が少し違うので、返る書き方とそろえる)
+        JsonObject simulated = Detector(2, -31, 19.5);
+        (simulated["width_px"], simulated["height_px"]) = (W, H);
+        var job = (string)s.CallOk("simulate_ebsd", new()
+        {
+            ["crystal_id"] = si, ["beams"] = 16, ["master_grid"] = 128, ["incident_electrons"] = 300000, ["detector"] = simulated,
+            ["orientations"] = new JsonArray(new JsonObject { ["rotation_row_major"] = new JsonArray(0.94400029, -0.26561084, 0.19574047, 0.28284152, 0.95692330, -0.06556271, -0.16989445, 0.11725475, 0.97846165) }),
+        })["job_id"];
+        // その計算を待つ間に画像が置き換わったら、置き換わった画像で計算しない。初めの画像は、灰色の色表を持つ TIFF (Windows のソフトが 8 ビットの灰色を保存するときの形)
+        var swapped = PaletteTiff(Path.Combine(s.Home, "swapped.tif"), i => System.Drawing.Color.FromArgb(i, i, i));
+        var swap = (string)s.CallOk("fit_ebsd_orientation", Quick(swapped, Detector()))["job_id"];
+        File.Copy(noise, swapped, true);
+        Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
+        var failed = s.Wait(swap);
+        Assert.Equal(("failed", "IMAGE_CHANGED"), ((string)failed["state"], (string)failed["error"]!["code"]));
+
+        static T[] Npy<T>(string path, int count) where T : unmanaged
+        {
+            var b = File.ReadAllBytes(path);
+            int bytes = System.Runtime.InteropServices.Marshal.SizeOf<T>() * count;
+            Assert.Equal(10 + BitConverter.ToUInt16(b, 8) + bytes, b.Length);
+            return System.Runtime.InteropServices.MemoryMarshal.Cast<byte, T>(b.AsSpan(b.Length - bytes)).ToArray();
+        }
+        var result = s.Call("job_result", new JsonObject { ["job_id"] = job })["structuredContent"]!;
+        var pattern = Npy<float>(Path.Combine((string)result["result_directory"], "patterns.npy"), W * H);
+        double[] truth = [.. result["summary"]!["orientations"]![0]!["rotation_row_major"]!.AsArray().Select(x => (double)x!)];
+        var mean = pattern.Average();
+        double[] camera = [.. pattern.Select((v, i) => 20000 * v / mean * Math.Exp(-Math.Pow((i % W - 70) / 130.0, 2) - Math.Pow((i / W - 50) / 110.0, 2)) + 3000 + 100 * Gauss())];
+
+        // 結晶の対称 (立方晶の 24 個の回転) で等価なものを除いた、方位の違い [°]
+        double Misorientation(JsonNode got)
+        {
+            double[] r = [.. got.AsArray().Select(x => (double)x!)];
+            double best = 180;
+            int[][] orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+            for (int k = 0; k < 6; k++)
+                for (int sign = 0; sign < 8; sign++)
+                {
+                    var odd = k is 1 or 2 or 5; // 互換
+                    if ((System.Numerics.BitOperations.PopCount((uint)sign) % 2 == 1) != odd) continue; // 行列式 +1 だけ
+                    double trace = 0; // tr(truthᵀ·r·S)
+                    for (int row = 0; row < 3; row++)
+                        for (int col = 0; col < 3; col++) trace += truth[3 * row + col] * r[3 * row + orders[k][col]] * ((sign >> col & 1) == 1 ? -1 : 1);
+                    best = Math.Min(best, Math.Acos(Math.Clamp((trace - 1) / 2, -1, 1)) * 180 / Math.PI);
+                }
+            return best;
+        }
+
+        // ① 検出器の位置が正しく、動かさない。TIFF 16 ビット。既定の開示では最良の方位と残差だけ
+        var tif = Tiff("secret_sample.tif", camera);
+        job = (string)s.CallOk("fit_ebsd_orientation", Quick(tif, Detector(2, -31, 19.5), new() { ["refine_detector"] = false }))["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
+        Assert.DoesNotContain("secret_sample", s.CallOk("job_list", new()).ToJsonString());
+        JsonObject Result(string policy, string id)
+        {
+            File.WriteAllText(Path.Combine(s.Home, "settings.json"), $"{{\"return_policy\":\"{policy}\"}}");
+            return s.Call("job_result", new JsonObject { ["job_id"] = id });
+        }
+        var limited = Result("by_origin", job);
+        Assert.DoesNotContain(limited["content"]!.AsArray(), c => (string)c!["type"] == "image");
+        var summary = limited["structuredContent"]!["summary"]!.AsObject();
+        Assert.Equal("found", (string)summary["status"]);
+        Assert.InRange(Misorientation(summary["best_orientation"]!["rotation_row_major"]), 0, 0.1);
+        Assert.Equal(W * H, (int)summary["pixel_count"]!);
+        Assert.DoesNotContain("candidates", summary.Select(kv => kv.Key));
+        Assert.DoesNotContain("background_rmse", summary.Select(kv => kv.Key));
+        Assert.Contains(limited["structuredContent"]!["notes"]!.AsArray(), x => (string)x!["code"] == "DEFAULT_APPLIED" && ((string)x["message"]).Contains("flip_left_right false"));
+        Assert.Equal(new[] { "detector", "down_tilt_uvw", "rmse", "rotation_row_major", "surface_normal_hkl" }, summary["best_orientation"]!.AsObject().Select(kv => kv.Key).Order());
+        Assert.DoesNotContain("secret_sample", limited.ToJsonString());
+        Assert.Equal(new[] { "crystal_id", "elapsed_s" }, Result("strict", job)["structuredContent"]!["summary"]!.AsObject().Select(kv => kv.Key).Order());
+
+        var all = Result("all", job);
+        Assert.Single(all["content"]!.AsArray(), c => (string)c!["type"] == "image"); // 最良の方位の比較の図だけ
+        var r = all["structuredContent"]!;
+        int n = r["summary"]!["candidates"]!.AsArray().Count;
+        var dir = (string)r["result_directory"];
+        Assert.Equal(2 * n + 5, r["artifacts"]!.AsArray().Count); // 図 2 枚ずつ・npy 3 つ・csv・manifest
+        double[] measured = Npy<double>(Path.Combine(dir, "measured.npy"), W * H), fitted = Npy<double>(Path.Combine(dir, "fitted.npy"), n * W * H);
+        var mask = Npy<float>(Path.Combine(dir, "mask.npy"), W * H);
+        Assert.All(measured.Zip(camera), x => Assert.Equal(x.Second, x.First, 0.51)); // ビット数を落とさずに読めている
+        for (int k = 0; k < n; k++)
+        {
+            double sum = 0;
+            for (int i = 0; i < W * H; i++) if (mask[i] == 1) sum += Math.Pow(measured[i] - fitted[k * W * H + i], 2);
+            var rmse = (double)r["summary"]!["candidates"]![k]!["rmse"]!;
+            Assert.Equal(Math.Sqrt(sum / mask.Sum()), rmse, 1e-9 * rmse);
+        }
+        // 面と方向の指数は、方位の行列の 3 行目・2 行目 (立方晶なので比が同じ)
+        var bestOne = r["summary"]!["best_orientation"]!;
+        double[] m9 = [.. bestOne["rotation_row_major"]!.AsArray().Select(x => (double)x!)];
+        foreach (var (key, row) in new[] { ("surface_normal_hkl", 2), ("down_tilt_uvw", 1) })
+        {
+            double[] v = [.. bestOne[key]!.AsArray().Select(x => (double)x!)], want = m9[(3 * row)..(3 * row + 3)];
+            var scale = want.Max(Math.Abs);
+            Assert.Equal(1, v.Max(Math.Abs), 9);
+            for (int i = 0; i < 3; i++) Assert.Equal(want[i] / scale, v[i], 6);
+        }
+        var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "manifest.json")))!;
+        Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(tif))), (string)manifest["inputs"]!["image_sha256"]);
+        Assert.Equal(tif, (string)manifest["inputs"]!["image_file"]);
+        // 記録が「公開の結晶の結果」に書き換わっていたら、中身を返さない
+        manifest["provenance"]!["origin"] = "public";
+        foreach (var f in new[] { "job.json", "manifest.json" })
+        {
+            var (path, old) = (Path.Combine(dir, f), File.ReadAllText(Path.Combine(dir, f)));
+            File.WriteAllText(path, f == "manifest.json" ? manifest.ToJsonString() : old.Replace("\"user\"", "\"public\""));
+            Assert.NotEqual(old, File.ReadAllText(path));
+        }
+        Assert.Equal("RESULT_INVALID", (string)Result("strict", job)["structuredContent"]!["error"]!["code"]);
+
+        // ② PNG (8 ビット)、円の外を使わない、位置を少し間違えて渡し (パターン中心で)、合わせ直す
+        var png = Path.Combine(s.Home, "pattern.png");
+        using (var b = new System.Drawing.Bitmap(W, H))
+        {
+            for (int i = 0; i < camera.Length; i++) { var v = Math.Pow(i % W - 79.5, 2) + Math.Pow(i / W - 59.5, 2) > 70 * 70 ? 0 : (int)Math.Clamp(camera[i] / 110, 0, 255); b.SetPixel(i % W, i / W, System.Drawing.Color.FromArgb(v, v, v)); }
+            b.Save(png);
+        }
+        var center = r["summary"]!["best_orientation"]!["detector"]!["pattern_center"]!; // ① では渡した位置のまま
+        var moved = new JsonObject
+        {
+            ["pixel_mm"] = Pixel, ["tilt_deg"] = 80,
+            ["pattern_center"] = new JsonObject { ["x_fraction"] = (double)center["x_fraction"]! + 1 / (W * Pixel), ["y_fraction"] = (double)center["y_fraction"]! - 2 / (H * Pixel), ["distance_mm"] = (double)center["distance_mm"]! - 1.5 },
+        };
+        job = (string)s.CallOk("fit_ebsd_orientation", Quick(png, moved, new() { ["mask_circle"] = new JsonObject { ["col_px"] = 79.5, ["row_px"] = 59.5, ["radius_px"] = 69 } }))["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(job, 900)["state"]); // CPU の少ない CI では数分かかる
+        r = Result("all", job)["structuredContent"]!;
+        Assert.Equal("found", (string)r["summary"]!["status"]);
+        bestOne = r["summary"]!["best_orientation"]!;
+        Assert.InRange(Misorientation(bestOne["rotation_row_major"]), 0, 0.3);
+        Assert.InRange(Math.Abs((double)bestOne["detector"]!["x_mm"]! - 2), 0, 0.25);
+        Assert.InRange(Math.Abs((double)bestOne["detector"]!["pattern_center"]!["y_fraction"]! - (double)center["y_fraction"]!) * H * Pixel, 0, 0.25);
+        Assert.InRange(Math.Abs((double)bestOne["detector"]!["pattern_center"]!["distance_mm"]! - (double)center["distance_mm"]!), 0, 0.25);
+        Assert.Equal(Enumerable.Range(0, W * H).Count(i => Math.Pow(i % W - 79.5, 2) + Math.Pow(i / W - 59.5, 2) <= 69 * 69), (int)r["summary"]!["pixel_count"]!);
+
+        // ③ 結晶の像でないもの・一様な像
+        job = (string)s.CallOk("fit_ebsd_orientation", Quick(noise, Detector(), new() { ["refine_detector"] = false }))["job_id"];
+        Assert.Equal("succeeded", (string)s.Wait(job)["state"]);
+        r = Result("all", job)["structuredContent"]!;
+        Assert.Equal("not_found", (string)r["summary"]!["status"]);
+        Assert.Null(r["summary"]!["best_orientation"]);
+        Assert.True(HasNote(r, "EBSD_ORIENTATION_NOT_FOUND"));
+        Assert.False(HasNote(r, "IMAGE_SATURATED"));
+        job = (string)s.CallOk("fit_ebsd_orientation", Quick(Tiff("flat.tif", new double[W * H]), Detector()))["job_id"];
+        failed = s.Wait(job);
+        Assert.Equal(("failed", "IMAGE_WITHOUT_PATTERN"), ((string)failed["state"], (string)failed["error"]!["code"]));
+    }
 }

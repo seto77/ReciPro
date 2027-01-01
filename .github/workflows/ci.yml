@@ -137,7 +137,7 @@ jobs:
   test-recipro:
     name: Test (ReciPro.Tests)
     runs-on: windows-2025-vs2026
-    timeout-minutes: 20
+    timeout-minutes: 30 # 270101Cl 変更前: 20 (EBSD の方位の当てはめの試験が CPU の少ない機械で 3 分ほどかかる)
     steps:
       - name: Checkout
         uses: actions/checkout@v5

@@ -180,7 +180,8 @@ internal sealed partial class McpJob
                 // if ((string)m["job_id"] != id || (string)m["state"] != "succeeded" || cid == null || // 261220Cl 変更前
                 if ((string)m["job_id"] != id || (string)m["state"] != "succeeded" || (cid == null) != (origin == "macro") || // 261220Cl 変更: マクロの仕事は結晶を持たない
                     origin != "macro" && (origin == "public" ? !(cid.StartsWith("builtin:", StringComparison.Ordinal) || cid.StartsWith("amcsd:", StringComparison.Ordinal))
-                                        : origin != "user" || !cid.StartsWith("user:", StringComparison.Ordinal))) throw Broken();
+                                        // : origin != "user" || !cid.StartsWith("user:", StringComparison.Ordinal))) throw Broken(); // 270101Cl 変更前
+                                        : origin != "user" || !cid.StartsWith("user:", StringComparison.Ordinal) && (string)m["tool"] != EbsdFitCalculation.ToolName)) throw Broken(); // 270101Cl 変更: 利用者の画像から求めた結果は、公開の結晶でも user
                 s ??= new Snapshot(id, (string)m["tool"], origin, 0, 0, "succeeded", "done", 0, null, 0, null);
                 // if (s.Tool != (string)m["tool"] || s.Origin != origin || s.State is not ("running" or "succeeded") || s.Error != null) throw Broken(); // 261212Ch 変更前
                 if (s.Tool != (string)m["tool"] || s.Origin != origin || s.State is not ("queued" or "running" or "succeeded") || s.Error != null) throw Broken(); // 261212Ch: 進捗を一度も保存できなかった場合
@@ -192,7 +193,8 @@ internal sealed partial class McpJob
             if (s.Id != id || s.Origin is not ("user" or "public" or "macro") || (s.Origin == "macro") != (s.Tool == SavedMacroTools.RunName) || // 261220Cl 変更
                 // s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_haadf") || // 261218Cl 変更前
                 // s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_stem" or "simulate_haadf") || // 261218Cl 変更: simulate_stem (旧名 simulate_haadf の仕事も読む) // 261220Cl 変更前
-                s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_stem" or "simulate_haadf" or "simulate_ebsd" or SavedMacroTools.RunName) || // 261220Cl 変更: simulate_ebsd・run_saved_macro
+                s.Tool is not ("simulate_saed" or "simulate_cbed" or "simulate_hrtem" or "simulate_stem" or "simulate_haadf" or "simulate_ebsd" or EbsdFitCalculation.ToolName or SavedMacroTools.RunName) || // 261220Cl 変更: simulate_ebsd・run_saved_macro。270101Cl fit_ebsd_orientation を追加
+                s.Tool == EbsdFitCalculation.ToolName && s.Origin != "user" || // 270101Cl 追加: 利用者の画像の結果が公開のものとして返らないように
                 s.State is not ("queued" or "running" or "cancelling" or "cancelled" or "failed" or "succeeded") ||
                 s.State == "succeeded" && m == null || (s.State == "failed") != (s.Error != null)) throw Broken();
             var job = new McpJob { Id = id, Origin = s.Origin, Tool = s.Tool, State = s.State, Stage = s.Stage,

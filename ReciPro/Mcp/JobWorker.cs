@@ -16,10 +16,13 @@ namespace ReciPro.Mcp;
 internal static class JobWorker
 {
     // 261212Ch 追加
-    sealed record Request(Dictionary<string, JsonElement> Args, string Block, int BlockNumber, string Source, string Sha, McpNote[] Notes);
+    // sealed record Request(Dictionary<string, JsonElement> Args, string Block, int BlockNumber, string Source, string Sha, McpNote[] Notes); // 270101Cl 変更前
+    sealed record Request(Dictionary<string, JsonElement> Args, string Block, int BlockNumber, string Source, string Sha, McpNote[] Notes, string ImageSha = null); // 270101Cl 変更
     static McpJob current;
     /// <summary>261220Cl 追加: ワーカーの側で、run_saved_macro を受け付けたときのマクロの本文の SHA-256 (ほかの仕事とサーバーの側では null)</summary>
     internal static string MacroSha { get; private set; }
+    /// <summary>270101Cl 追加: ワーカーの側で、fit_ebsd_orientation を受け付けたときの画像ファイルの SHA-256 (ほかの仕事とサーバーの側では null)</summary>
+    internal static string ImageSha { get; private set; }
     static Func<McpJob, CancellationToken, McpJobs.Output> calculate;
 
     /// <summary>261220Cl 追加: 待機中と実行中の仕事の数の上限 (保存先ごと)</summary>
@@ -28,10 +31,11 @@ internal static class JobWorker
     // 261212Ch 追加
     // internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments) // 261220Cl 変更前
     // internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments, string macroSha = null) // 261220Cl 変更 変更前
-    internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments, string macroSha = null, CancellationToken requestToken = default) // 261220Ch
+    internal static McpJob Start(string tool, ResolvedCrystal crystal, Func<McpJob, CancellationToken, McpJobs.Output> work, JsonNode arguments, string macroSha = null, CancellationToken requestToken = default, string imageSha = null) // 261220Ch。270101Cl imageSha を追加
     {
         requestToken.ThrowIfCancellationRequested(); // 261220Ch
-        var origin = crystal?.Origin ?? "macro"; // 261220Cl 追加: 結晶を持たない仕事は、利用者のマクロの実行 (run_saved_macro) だけ
+        // var origin = crystal?.Origin ?? "macro"; // 261220Cl 追加: 結晶を持たない仕事は、利用者のマクロの実行 (run_saved_macro) だけ // 270101Cl 変更前
+        var origin = imageSha != null ? "user" : crystal?.Origin ?? "macro"; // 270101Cl 変更: 利用者の画像から求めた結果は、結晶が公開のものでも利用者のデータとして扱う
         if (current != null)
         {
             // if (current.Tool != tool || current.Origin != crystal.Origin) throw new InvalidDataException(); // 261220Cl 変更前
@@ -40,10 +44,12 @@ internal static class JobWorker
             return current;
         }
 
+        var record = arguments as JsonObject;
+        if (imageSha != null) { record = (JsonObject)record.DeepClone(); record.Remove("image_path"); } // 270101Cl 追加: 利用者のファイルの場所は、ほかの接続からも読める記録 (job_list) に残さない
         var job = new McpJob
         {
             Id = "job_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), Tool = tool, Origin = origin, // 261220Cl 変更: 旧 crystal.Origin
-            Arguments = arguments as JsonObject, CrystalName = origin == "public" ? crystal.Record.name : null // 261212Cl 追加 (job_list)
+            Arguments = record, CrystalName = origin == "public" ? crystal.Record.name : null // 261212Cl 追加 (job_list)
         };
         Process child = null; // 261220Ch: 引き渡す前に失敗した場合だけ、ここで起動したワーカーを終了させる。
         var created = false; // 261212Cl 追加
@@ -98,7 +104,7 @@ internal static class JobWorker
             requestToken.ThrowIfCancellationRequested(); // 261220Ch
             JsonSerializer.SerializeAsync(pipe, new Request(arguments.Deserialize<Dictionary<string, JsonElement>>(),
                 // crystal.InputBlock, crystal.BlockNumber, crystal.Source, crystal.SourceSha256, crystal.Origin == "user" ? crystal.Notes : null), cancellationToken: deadline.Token).GetAwaiter().GetResult(); // 261220Cl 変更前
-                crystal?.InputBlock, crystal?.BlockNumber ?? 0, crystal?.Source, crystal?.SourceSha256 ?? macroSha, origin == "user" ? crystal.Notes : null), cancellationToken: deadline.Token).GetAwaiter().GetResult(); // 261220Cl 変更
+                crystal?.InputBlock, crystal?.BlockNumber ?? 0, crystal?.Source, crystal?.SourceSha256 ?? macroSha, crystal?.Origin == "user" ? crystal.Notes : null, imageSha), cancellationToken: deadline.Token).GetAwaiter().GetResult(); // 261220Cl 変更。270101Cl 変更: 旧 origin == "user"、imageSha を追加
             return job;
         }
         catch (McpToolException) when (!created) { throw; } // 261220Ch 追加: 上限の断り (まだ何も作っていない)
@@ -306,7 +312,9 @@ internal static class JobWorker
         {
             MathNetProviderManager.Initialize();
             if (job.Origin == "macro") MacroSha = request.Sha; // 261220Cl 追加
-            if (job.Origin == "user")
+            ImageSha = request.ImageSha; // 270101Cl 追加
+            // if (job.Origin == "user") // 270101Cl 変更前 (公開の結晶と利用者の画像の仕事もある)
+            if (request.Block != null)
             {
                 var (record, crystal) = InputImport.ParseBlock(request.Block, []);
                 var resolved = CrystalCatalog.RegisterUser(record, crystal, request.Source, request.Sha, request.BlockNumber, [], request.Block, request.Notes);
