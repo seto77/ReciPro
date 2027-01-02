@@ -2557,7 +2557,8 @@ public partial class FormImageSimulator : FormBase
         if (FormDiffractionSpotInfo.Visible) // 261212Cl 変更
         {
             // ThicknessArray と同じ値。ただし入力の途中でも呼ばれるので、リストが不正でもメッセージは出さない
-            double[] thicknesses = radioButtonSingleMode.Checked || !checkBoxSerialThickness.Checked ? [numericBoxThickness.Value] : SerialImageThicknessList;
+            //double[] thicknesses = radioButtonSingleMode.Checked || !checkBoxSerialThickness.Checked ? [numericBoxThickness.Value] : SerialImageThicknessList; // 270102Cl 変更前
+            double[] thicknesses = ImageMode == ImageModes.POTENTIAL || radioButtonSingleMode.Checked || !checkBoxSerialThickness.Checked ? [numericBoxThickness.Value] : SerialImageThicknessList; // 270102Cl 変更: ポテンシャルでは、厚さのリストは隠れている
             if (thicknesses is { Length: > 0 })
             {
                 Beams = bethe.GetDifractedBeamAmpriltudes(BlochNum, AccVol, FormMain.Crystal.RotationMatrix, thicknesses[0]);

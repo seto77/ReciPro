@@ -18,6 +18,12 @@ public class CurrentConditionsTests
         def field(o, name): return o.GetType().GetField(name, flags).GetValue(o)
         def prop(o, name): return o.GetType().GetProperty(name, flags).GetValue(o)
         def call(o, name, *args): return o.GetType().GetMethod(name, flags).Invoke(o, Array[Object](args))
+        def standard():
+            # 保存された画面の設定に依らないように
+            d = ReciPro.DifSim; win = main.FormDiffractionSimulator
+            d.TauInDeg = d.PhiInDeg = 0; win.FormDiffractionSimulatorGeometry.ShowDetectorArea = win.IsCenterFixed = False
+            field(win, "checkBoxFlipHorizontally").Checked = field(win, "checkBoxFlipVertically").Checked = False
+            win.Resolution = 0.05; d.ImageSize(800, 700); d.Foot(0, 0)
         c = ReciPro.Crystal
         def crystal(name, a, group=225):
             c.BeginCreate(name); c.SetSpaceGroupByNumber(group)
@@ -33,7 +39,7 @@ public class CurrentConditionsTests
         crystal("test", 5.43)
         ReciPro.Dir.SetRotationMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1)
         d = ReciPro.DifSim; d.Source_Electron(); d.Energy = 200; d.CameraLength2 = 1000
-        win = main.FormDiffractionSimulator
+        win = main.FormDiffractionSimulator; standard()
         d.SetCBED(4, 1, 10, 20); d.SimulateCBED()
         cbed = win.FormDiffractionSimulatorCBED
         g = [Vector3DBase(*[float(v) for v in r.split(",")[5:8]]) for r in d.CBEDDiskInfo().strip().split("\n")[1:]]
@@ -188,12 +194,6 @@ public class CurrentConditionsTests
         bad = []
         def check(name, ok, *info):
             if not ok: bad.append((name,) + info)
-        def standard():
-            # 保存された画面の設定に依らないように
-            d = ReciPro.DifSim; win = main.FormDiffractionSimulator
-            d.TauInDeg = d.PhiInDeg = 0; win.FormDiffractionSimulatorGeometry.ShowDetectorArea = win.IsCenterFixed = False
-            field(win, "checkBoxFlipHorizontally").Checked = field(win, "checkBoxFlipVertically").Checked = False
-            win.Resolution = 0.05; d.ImageSize(800, 700); d.Foot(0, 0)
         def want(name, text, yes=(), no=()):
             for p in yes: check(name, p in text, "missing: " + p, text)
             for p in no: check(name, p not in text, "should not be there: " + p, text)
@@ -269,6 +269,7 @@ public class CurrentConditionsTests
         d.Source_Electron(); d.Energy = 200; d.CameraLength2 = 1000; d.Calc_Kinematical(); d.ExcitationError = 0.5
         d.ImageSize(400, 400); d.ImageSize(800, 700); a = len(main.Crystal.VectorOfG); win.SetVector(); b = len(main.Crystal.VectorOfG); check("size", a == b, a, b)
 
+        spots.Checked = False; d.ImageSize(1000, 900); a = len(main.Crystal.VectorOfG); win.SetVector(); b = len(main.Crystal.VectorOfG); check("size, nothing drawn", a == b, a, b); spots.Checked = True; d.ImageSize(800, 700)
         win.SkipDrawing = True; d.ImageSize(1200, 950); win.SkipDrawing = False; d.RunInfo(); a = len(main.Crystal.VectorOfG); win.SetVector(); b = len(main.Crystal.VectorOfG); check("size while the drawing is suspended", a == b, a, b)
         d.ImageSize(800, 700)
 
@@ -290,6 +291,10 @@ public class CurrentConditionsTests
         found = field(win, "kikuchiLines"); assert found.Count >= 100
         for change in (lambda: setattr(win, "Resolution", 0.2), lambda: setattr(win, "Resolution", 0.004), lambda: d.ImageSize(700, 700), lambda: d.Foot(30, 0)):
             change(); check("kikuchi candidates", Object.ReferenceEquals(found, field(win, "kikuchiLines")), win.Resolution)
+        # 禁制反射だけが残る範囲でも、強度は 0
+        field(win, "radioButtonKikuchiThresholdOfLength").Checked = True; field(win, "numericBoxKikuchiThresholdOfLength").Value = 2
+        found = field(win, "kikuchiLines"); check("forbidden Kikuchi lines", found.Count == 6 and max(g.RelativeIntensity for g in found) == 0, found.Count); field(win, "radioButtonKikuchiThresholdOfStructureFactor").Checked = True
+        win.Resolution = 7 / math.hypot(box.Width / 2.0, box.Height / 2.0); d.Foot(0, 0); found = list(main.Crystal.VectorOfG); check("forbidden spots", len(found) > 0 and max(g.RelativeIntensity for g in found) == 0, len(found))
         win.Resolution = 0.05; kikuchi.Checked = False; spots.Checked = True; d.Foot(0, 0)
 
         # CBED の像に重ねたデバイ環は、像の隅まで。画面の範囲が円盤の 1 画素より小さくても保存できる
@@ -300,12 +305,16 @@ public class CurrentConditionsTests
             call(win, "SaveOrCopyDetector", True, True, False, True, path)
             return Bitmap(path)
         d.SetCBED(4, 1, 10, 20); d.SimulateCBED(); win.Resolution = 0.0005; one = copy(False); check("tiny", one.Width == one.Height == 1, one.Width, one.Height); one.Dispose()
+        d.SetCBED(30, 20, 10, 20); d.SimulateCBED(); win.Resolution = 0.2; one = copy(False); check("coarse", (one.Width, one.Height) == (int(box.Width * (0.2 / 10)), int(box.Height * (0.2 / 10))), one.Width, one.Height, box.Size); one.Dispose() # 円盤の画素は 20 mm、解像度の上限は 10 mm
         win.Resolution = 0.08; d.SetCBED(4, 0.02, 10, 20); d.SimulateCBED()
         on, off = copy(True), copy(False)
         w, h = on.Width, on.Height
         reach = max([0] + [math.hypot(x - w / 2.0, y - h / 2.0) for x in range(0, w, 7) for y in range(0, h, 7) if on.GetPixel(x, y).ToArgb() != off.GetPixel(x, y).ToArgb()])
         check("rings", reach > 0.8 * math.hypot(w, h) / 2, reach, w, h)
-        on.Dispose(); off.Dispose(); ring.Checked = False; spots.Checked = True
+        on.Dispose(); off.Dispose(); spots.Checked = True
+        # 一覧で何も選んでいないときも、広げた範囲のデバイ環を描く
+        d.Beam_Parallel(); d.Calc_Kinematical(); win.Resolution = 0.02; d.ImageSize(800, 700); ring.Checked = True; main.listBox.ClearSelected()
+        d.ImageSize(1200, 950); a = len(main.Crystal.Plane); win.SetVector(); b = len(main.Crystal.Plane); check("rings, no selection", a == b > 0, a, b); ring.Checked = False
         d.Close()
         assert not bad, "\n".join(str(b) for b in bad)
         """);
@@ -333,7 +342,7 @@ public class CurrentConditionsTests
         field(cbed, "trackBarGamma").Value = 0; call(win, "SaveCbedDisks", folder + "d", False)
         want("disk", tif(next(f for f in Directory.GetFiles(folder) if f.endswith("_0_0_0).tif")))[0], ["equally spaced by", "direction cosines", "thickness 10 nm"])
         for f in Directory.GetFiles(folder): File.Delete(f)
-        field(cbed, "radioButtonLACBED").Checked = True; d.SimulateCBED(); want("LACBED", head(), ["LACBED"], ["(CBED)"]); field(cbed, "radioButtonCBED").Checked = True
+        field(cbed, "radioButtonLACBED").Checked = True; d.SimulateCBED(); want("LACBED", head(), ["LACBED"], ["(CBED)"]); want("LACBED circles", d.RunInfo(), ["guide circles: semi-angle 4 mrad at 0 0 0, crosses at the other reflections (", " reflections in the calculation)"]); field(cbed, "radioButtonCBED").Checked = True
         d.SimulateCBED()
 
         # 状態の欄からコピーする文: 欄の値と、表示中の円盤の条件
@@ -374,15 +383,15 @@ public class CurrentConditionsTests
         field(win, "comboBoxKikuchiMode").SelectedIndex = 0
         spots.Checked = False
         L = ReciPro.CrystalList
-        crystal("other", 4.05); L.Add(); crystal("another", 4.05); L.Add()
+        crystal("test other", 4.05); L.Add(); crystal("test another", 4.05); L.Add()
         from System.Windows.Forms import SelectionMode
         main.listBox.SelectionMode = SelectionMode.MultiExtended
         main.listBox.ClearSelected()
-        for i in [i for i, x in enumerate(main.listBox.Items) if x.Name in ("other", "another")]: main.listBox.SetSelected(i, True)
+        for i in [i for i, x in enumerate(main.listBox.Items) if x.Name in ("test other", "test another")]: main.listBox.SetSelected(i, True)
         check("two crystals", len(main.Crystals) == 2, len(main.Crystals))
         field(win, "toolStripButtonDebyeRing").Checked = True
-        text = d.RunInfo(); check("main crystal only", ("other (" in text) != ("another (" in text), text)
-        spots.Checked = True; text = d.RunInfo(); check("all crystals", "other (" in text and "another (" in text, text)
+        text = d.RunInfo(); check("main crystal only", ("test other (" in text) != ("test another (" in text), text)
+        spots.Checked = True; text = d.RunInfo(); check("all crystals", "test other (" in text and "test another (" in text, text)
         name = main.Crystal.Name.strip(); want("main crystal", text, ["Kikuchi lines of " + name + ":", "Debye rings of " + name]); field(win, "toolStripButtonDebyeRing").Checked = False
         for save in (d.SaveAsPng, d.SaveAsTif, d.SaveAsEmf):
             try: save(folder + "none\\a"); check("no folder", False, save)
@@ -392,7 +401,7 @@ public class CurrentConditionsTests
         # 像の画面の反射の表の対物絞り。ASCII でない名前
         main.listBox.SelectionMode = SelectionMode.One
         crystal(u"\u77f3\u82f1", 5.43)
-        w = ReciPro.HRTEM; w.AccVol = 200; w.NumberOfDiffractedWaves = 20; w.ImageSize(16, 16); w.ImageResolution = 0.02; w.Open(); w.SingleImageMode()
+        w = ReciPro.HRTEM; w.AccVol = 200; w.NumberOfDiffractedWaves = 20; w.ImageSize(16, 16); w.ImageResolution = 0.02; w.ApertureShiftX = w.ApertureShiftY = 0; w.ApertureSemiangle = 0.01; w.OpenAperture = True; w.Open(); w.SingleImageMode()
         img = main.FormImageSimulator; w.Simulate()
         call(img, "ButtonDetailsOfSpots_Click", None, EventArgs.Empty)
         text = "\n".join(l for l in call(field(img, "FormDiffractionSpotInfo") if img.GetType().GetField("FormDiffractionSpotInfo", flags) else prop(img, "FormDiffractionSpotInfo"), "BuildTableText", False).split("\r\n") if l.startswith("#"))
@@ -401,7 +410,8 @@ public class CurrentConditionsTests
         sheet = img.FormDiffractionSpotInfo; w.ApertureSemiangle = 0.01; w.OpenAperture = False; inside = sheet.Beams.Length
         want("aperture circle", d.RunInfo(), ["circle of the objective aperture: semi-angle 10 mrad"])
         ReciPro.STEM.Open(); text = call(sheet, "BuildTableText", False); check("STEM table", sheet.Beams.Length > inside and "objective_aperture" not in text and "Image simulator STEM" in text, inside, sheet.Beams.Length, text[:1500])
-        w.Open(); w.Simulate()
+        w.Open(); w.Thickness = 30; w.SerialImageMode(True, False); w.SerialImageThicknessStart = 10; w.SerialImageThicknessStep = 10; w.SerialImageThicknessNum = 2; ReciPro.Potential.Open(); want("potential table", call(sheet, "BuildTableText", False), ["thickness_nm: 30", "Image simulator POTENTIAL"], ["objective_aperture"])
+        w.Open(); w.SingleImageMode(); w.Simulate()
         w.SaveImageAsTif(folder + "q.tif"); want("name", tif(folder + "q.tif")[0], ["\\u77f3\\u82f1"])
         w.Close()
         assert not bad, "\n".join(str(b) for b in bad)

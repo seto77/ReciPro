@@ -656,7 +656,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
                     if (v == 0) return 0;
                     var d = completedDirections[n];
                     double x = k * d.X + g.X, y = k * d.Y + g.Y, z = k * d.Z + g.Z;
-                    return v * Math.Exp(Math.Atan2(Math.Sqrt(x * x + y * y), -z) * 1000 * gamma);
+                    return v * Math.Exp(Math.Min(600, Math.Atan2(Math.Sqrt(x * x + y * y), -z) * 1000 * gamma)); // 無限大にしない (無限大は最も暗い色になる)
                 }).ToArray();
             }
         });

@@ -203,6 +203,9 @@ public class AuthorDecisions261231Tests
                 text = during(swap, message)
                 assert text and "replaced" in text and main.Crystal.Name.strip() == "Al" and all(x.Enabled for x in parts), (text, main.Crystal.Name)
                 assert other.RotationMatrix.E12 == turned and abs(main.Crystal.RotationMatrix.E12 - base.E12) < 1e-12, (other.RotationMatrix.E12, main.Crystal.RotationMatrix.E12) # 替わった先の結晶の方位は、そのまま
+                start = main.SelectedCrystalIndex; assert start >= 0
+                def pick(): main.SelectedCrystalIndex = (start + 1) % main.CrystalCount
+                text = during(pick, message); assert text and "replaced" in text and main.SelectedCrystalIndex == start and main.Crystal.Name.strip() == "Al", (text, main.SelectedCrystalIndex, main.Crystal.Name) # 一覧の選択も戻る
                 # 270102Cl 追加: 途中で線源が変わったときも
                 def slower(): d.Energy = 100
                 text = during(slower, message); assert text and "radiation" in text, text

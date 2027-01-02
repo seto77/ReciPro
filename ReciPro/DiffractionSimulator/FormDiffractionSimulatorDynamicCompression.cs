@@ -147,6 +147,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         if (graphControl.Profile == null)
             return;
         setParameter();
+        var main = FormDiffractionSimulator.formMain; // 270102Cl 追加
+        int selected = main.SelectedCrystalIndex; // 270102Cl 追加
         //まず、初期状態の結晶の軸ベクトルなどをセット
         SetCrystal();
 
@@ -193,6 +195,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             buttonSimulate.Enabled = trackBarAdvancedTime.Enabled = AllowDrop = true; // 261231Cl 追加
             setInputs(true); // 270102Cl 追加
             //FormDiffractionSimulator.formMain.Crystal.RotationMatrix = initialRot; // 270102Cl 変更前: 途中で結晶が替わっていると、その結晶の方位を書き換えた
+            if (main.SelectedCrystalIndex != selected && selected < main.CrystalCount) main.SelectedCrystalIndex = selected; // 270102Cl 追加: 一覧の選択も戻す (ずれたままだと「置換」で別の行を上書きする)
             OriginalCrystal.RotationMatrix = initialRot; // 270102Cl 変更
             RevertCrystal();
             FormDiffractionSimulator.SkipDrawing = FormDiffractionSimulator.formMain.SkipDrawing = false;
