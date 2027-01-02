@@ -227,6 +227,7 @@ Sans `filename`, une boîte de dialogue s'ouvre.
 | `SaveAsTif(filename)` | Enregistrer le cliché au format TIFF, avec les superpositions et les couleurs affichées |
 | `SaveAsEmf(filename)` | Enregistrer le cliché et les superpositions au format EMF (SVG ou PDF si le nom de fichier se termine par `.svg` ou `.pdf`) |
 | `SaveAsPng(filename)` | Enregistrer le diagramme actuel au format PNG |
+| `RunInfo()` | Renvoie sous forme de texte en anglais les conditions du cliché actuel : cristal, tension ou longueur d'onde, épaisseur, nombre de faisceaux, orientation du cristal, modèles et géométrie du détecteur. `SaveAsPng` et `SaveAsTif` écrivent le même texte dans le fichier. En mode CBED, ce sont les conditions des disques calculés |
 | `SpotInfo()` | Obtenir les données des taches sous forme de chaîne CSV. En SAED dynamique, φ est l’amplitude complexe à la sortie. En PED, `φ_re` est la racine carrée de l’intensité moyennée sur les orientations et `φ_im` est nul |
 
 Exemple : enregistrer des images TIFF à 10, 20 et 30 nm pour le cristal actif.

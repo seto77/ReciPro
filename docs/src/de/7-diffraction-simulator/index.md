@@ -74,9 +74,9 @@ Die Zeile **Mausposition:** über dem Muster zeigt für die Cursorposition *d* u
 
 | Menüpunkt | Beschreibung |
 |-----------|-------------|
-| **Bild speichern** | Das angezeigte Beugungsmuster mit **Als Bild (PNG-Format)...** oder **Als Metadatei (EMF/SVG/PDF)...** speichern. Der Dateityp im Speicherdialog bestimmt das Format der Metadatei. Reflexe, Indizes und Beschriftungen bleiben als Vektoren erhalten; bei PDF kann ein Teil des Textes in Konturen umgewandelt werden. |
+| **Bild speichern** | Das angezeigte Beugungsmuster mit **Als Bild (PNG-Format)...** oder **Als Metadatei (EMF/SVG/PDF)...** speichern. Der Dateityp im Speicherdialog bestimmt das Format der Metadatei. Reflexe, Indizes und Beschriftungen bleiben als Vektoren erhalten; bei PDF kann ein Teil des Textes in Konturen umgewandelt werden. PNG-Dateien enthalten außerdem die Berechnungsbedingungen als englischen Text (*Description*). |
 | **Detektorbereich speichern** | Nur den Detektorbereich speichern (PNG / EMF / SVG / PDF), auf dem Pixelraster des Detektors. Wird nur angezeigt, solange der Detektorbereich dargestellt ist. Ist ein überlagertes Bild geladen, wird gefragt, ob es einbezogen werden soll. |
-| **CBED-Scheiben speichern** | Nur im CBED-Modus verfügbar. Wählen Sie **Als Einzelbilder (PNG-Format)...**, **Als Einzelbilder (TIFF-Format)...**, **als Sammelbild (PNG-Format)** oder **als Sammelbild (TIFF-Format)**. Gespeichert werden stets die berechneten CBED-Scheiben, auch wenn der Detektorbereich angezeigt wird. |
+| **CBED-Scheiben speichern** | Nur im CBED-Modus verfügbar. Wählen Sie **Als Einzelbilder (PNG-Format)...**, **Als Einzelbilder (TIFF-Format)...**, **als Sammelbild (PNG-Format)** oder **als Sammelbild (TIFF-Format)**. Gespeichert werden stets die berechneten CBED-Scheiben, auch wenn der Detektorbereich angezeigt wird. TIFF enthält die berechnete Intensität (einfallender Strahl = 1), unabhängig von Helligkeit und γ; PNG enthält die angezeigten Farben. Beide enthalten die Berechnungsbedingungen als englischen Text. |
 | **Kopieren** | Das angezeigte Bild in die Zwischenablage kopieren (**als Bild** / **als Metadatei (EMF)**). |
 | **Detektorbereich kopieren** | Denselben Bereich wie bei **Detektorbereich speichern** in die Zwischenablage kopieren. |
 | **CBED-Scheiben kopieren** | Nur im CBED-Modus: die Scheiben **als Sammelbild** kopieren. |

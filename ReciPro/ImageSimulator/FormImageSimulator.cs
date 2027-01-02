@@ -1922,7 +1922,8 @@ public partial class FormImageSimulator : FormBase
 
     #region ポテンシャルシミュレーション
     /// <summary>261105Cl 追加: 最後に計算したポテンシャル像と、その計算条件 (表示の切替で、計算し直さずに描き直すため)</summary>
-    private (double[][] Images, bool MagAndPhase, Matrix3D Mat, Size Size, double Resolution)? potentialResult;
+    //private (double[][] Images, bool MagAndPhase, Matrix3D Mat, Size Size, double Resolution)? potentialResult; // 270102Cl 変更前
+    private (double[][] Images, bool MagAndPhase, Matrix3D Mat, Size Size, double Resolution, RunInfo Run)? potentialResult; // 270102Cl 変更: 計算の記録も
 
     //private void simulatePotential(bool realtimeMode = false) // 261105Cl 変更前
     /// <param name="redrawOnly">261105Cl 追加: true なら前回の計算結果 (potentialResult) を今の表示の選択で描き直すだけ</param>
@@ -1953,10 +1954,13 @@ public partial class FormImageSimulator : FormBase
             Beams = FormMain.Crystal.Bethe.GetDifractedBeamAmpriltudes(BlochNum, AccVol, FormMain.Crystal.RotationMatrix, Thickness);
             //var images = FormMain.Crystal.Bethe.GetPotentialImage(Beams, ImageSize, ImageResolution, radioButtonPotentialModeMagAndPhase.Checked); // 261105Cl 変更前
             potentialResult = (FormMain.Crystal.Bethe.GetPotentialImage(Beams, ImageSize, ImageResolution, radioButtonPotentialModeMagAndPhase.Checked),
-                radioButtonPotentialModeMagAndPhase.Checked, FormMain.Crystal.RotationMatrix * FormMain.Crystal.MatrixReal, ImageSize, ImageResolution);
+                //radioButtonPotentialModeMagAndPhase.Checked, FormMain.Crystal.RotationMatrix * FormMain.Crystal.MatrixReal, ImageSize, ImageResolution); // 270102Cl 変更前
+                radioButtonPotentialModeMagAndPhase.Checked, FormMain.Crystal.RotationMatrix * FormMain.Crystal.MatrixReal, ImageSize, ImageResolution,
+                FormMain.Crystal.Bethe.DescribeRun("Projected potential", Beams, AccVol, FormMain.Crystal.RotationMatrix, BlochNum, [], potentialImage: true)); // 270102Cl 変更
         }
         //261105Cl 変更: 以降は計算したときの像・方位・大きさ・解像度で描く (描き直しで今の入力欄の値と混ざらないように)
-        var (images, _, mat, size, resolution) = potentialResult.Value;
+        //var (images, _, mat, size, resolution) = potentialResult.Value; // 270102Cl 変更前
+        var (images, _, mat, size, resolution, run) = potentialResult.Value; // 270102Cl 変更
 
         //画像が上下左右反転 (180度回転) しているみたいなので、処理 20230304
         //なぜかまた上下左右反転 (180度回転) しているみたいなので、削除 20241101
@@ -2001,7 +2005,7 @@ public partial class FormImageSimulator : FormBase
                     MaxValue = j == 0 ? max : 180,
                     MinValue = j == 0 ? min : -180,
                     //Tag = new ImageInfo(width, height, ImageResolution, mat, text, j == 1), // 261105Cl 変更前
-                    Tag = new ImageInfo(width, height, resolution, mat, text, j == 1, valueMeaning: $"{text} of the crystal potential in {(j == 0 ? "nm^-2" : "degrees")}"), // 261105Cl 変更: 計算したときの解像度 // 261212Cl valueMeaning
+                    Tag = new ImageInfo(width, height, resolution, mat, text, j == 1, valueMeaning: $"{text} of the crystal potential in {(j == 0 ? "nm^-2" : "degrees")}") { Conditions = run.AsciiText }, // 261105Cl 変更: 計算したときの解像度 // 261212Cl valueMeaning // 270102Cl Conditions
                     Scale = j == 0 ?
                     (comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear) :
                     PseudoBitmap.Scales.RotationLinear
@@ -2015,7 +2019,7 @@ public partial class FormImageSimulator : FormBase
                     MaxValue = max,
                     MinValue = min,
                     //Tag = new ImageInfo(width, height, ImageResolution, mat, text), // 261105Cl 変更前
-                    Tag = new ImageInfo(width, height, resolution, mat, text, valueMeaning: $"{text} of the crystal potential in nm^-2"), // 261105Cl 変更: 計算したときの解像度 // 261212Cl valueMeaning
+                    Tag = new ImageInfo(width, height, resolution, mat, text, valueMeaning: $"{text} of the crystal potential in nm^-2") { Conditions = run.AsciiText }, // 261105Cl 変更: 計算したときの解像度 // 261212Cl valueMeaning // 270102Cl Conditions
                     Scale = comboBoxScaleColorScale.SelectedIndex == 0 ? PseudoBitmap.Scales.GrayLinear : PseudoBitmap.Scales.ColdWarmLinear
                 };
 
@@ -2217,7 +2221,7 @@ public partial class FormImageSimulator : FormBase
                     //ラベルは表示中 result の厚み・デフォーカス (旧: 現在の GUI 入力値 ThicknessArray/DefocusArray)
                     Tag = new ImageInfo(size.Width, size.Height, resolution, mat,
                         $"t={thicknesses[t]:f2}\r\nf={defocusses[d]:f2}", false, role, $"{signalKey} t{t:d3}-d{d:d3}",
-                        FormattableString.Invariant($"{valueMeaning}; thickness {thicknesses[t]:g6} nm; defocus {defocusses[d]:g6} nm")) { Conditions = conditions }, // 261212Cl valueMeaning・Conditions
+                        FormattableString.Invariant($"{valueMeaning}; thickness {thicknesses[t]:g6} nm; defocus {defocusses[d] + 0.0:g6} nm")) { Conditions = conditions }, // 261212Cl valueMeaning・Conditions // 270102Cl + 0.0: 「-0」と書かない
                     MaxValue = max,
                     MinValue = min,
                     Scale = scale
@@ -2892,6 +2896,12 @@ public partial class FormImageSimulator : FormBase
                 filename += ".emf";
         }
 
+        // 270102Cl 追加 (TIFF の保存から切り出し): ファイルに付ける文 = 値の意味 (PNG では表示の色) → 画素の大きさ → ぼかし → 計算の条件 → 版
+        static string describe(ImageInfo info, bool picture, PseudoBitmap[] all = null) =>
+            $"ReciPro: {(picture ? "picture (the pixel values are display colors); " : "")}{(all != null ? $"images: {string.Join(" / ", all.Select(CellName))}" : info.ValueMeaning)}; "
+            + FormattableString.Invariant($"pixel size {info.Resolution:g6} nm") + (info.BlurFwhmPm > 0 ? FormattableString.Invariant($"; Gaussian blur FWHM {info.BlurFwhmPm:g6} pm") : "")
+            + (info.Conditions is { } conditions ? $"; {conditions}; ReciPro {Version.VersionAndDate}" : ""); // 261212Cl 追加 (束 S1.4): 計算の条件と版
+
         var individually = action == ActionEnum.Save && cells.Length > 1 && toolStripMenuItemSaveIndividually.Checked;
         var (dir, stem) = (Path.GetDirectoryName(filename ?? ""), Path.GetFileNameWithoutExtension(filename ?? "")); // 260716Cl ループ不変のパス演算を巻き上げ
 
@@ -2913,6 +2923,7 @@ public partial class FormImageSimulator : FormBase
                     using var bmp = new Bitmap(width, height); // (260611Ch)
                     using (var g = Graphics.FromImage(bmp)) // (260611Ch)
                         draw(g, cell);
+                    if (cell.Tag is ImageInfo { ValueMeaning: not null } info) BitmapConverter.SetDescription(bmp, describe(info, true)); // 270102Cl 追加
                     bmp.Save(Path.Combine(dir, $"{stem} ({CellName(cell)}).png"), ImageFormat.Png); // (260715Ch)
                 }
             else//全体保存 or 全体コピー
@@ -2926,7 +2937,12 @@ public partial class FormImageSimulator : FormBase
                     draw(g, null);
                 }
                 if (action == ActionEnum.Save)
+                //    bmp.Save(filename, ImageFormat.Png); // 270102Cl 変更前
+                {
+                    if (cells.Select(c => c.Tag as ImageInfo).FirstOrDefault(i => i?.ValueMeaning != null) is { } info)
+                        BitmapConverter.SetDescription(bmp, describe(info, true, cells.Length > 1 ? cells : null)); // 270102Cl 追加: 計算の条件は全部の像で同じ
                     bmp.Save(filename, ImageFormat.Png);
+                }
                 else
                     //Clipboard.SetDataObject(bmp); // 旧: 非永続参照のため Bitmap を解放できなかった
                     Clipboard.SetDataObject(bmp, true); // (260715Ch) 永続コピー完了後に using で解放
@@ -2939,11 +2955,7 @@ public partial class FormImageSimulator : FormBase
                 // Tiff.Writer(cells.Length == 1 ? filename : Path.Combine(dir, $"{stem} ({CellName(cell)}).tif"),
                 //     cell.SrcValuesGray, 3, width); // 261212Cl 変更前
                 // 261212Cl 変更 (束 S1.2): 画素の値の意味を ImageDescription に書く (像を作った時点の値。今の画面の設定は読まない)
-                Tiff.IFD[] tags = cell.Tag is ImageInfo { ValueMeaning: { } meaning } info
-                    ? [new(270, typeof(string), [FormattableString.Invariant($"ReciPro: {meaning}; pixel size {info.Resolution:g6} nm")
-                        + (info.BlurFwhmPm > 0 ? FormattableString.Invariant($"; Gaussian blur FWHM {info.BlurFwhmPm:g6} pm") : "")
-                        + (info.Conditions is { } conditions ? $"; {conditions}; ReciPro {Version.VersionAndDate}" : "")])] // 261212Cl 追加 (束 S1.4): 計算の条件と版
-                    : null;
+                Tiff.IFD[] tags = cell.Tag is ImageInfo { ValueMeaning: not null } info ? [new(270, typeof(string), [describe(info, false)])] : null; // 270102Cl 変更: 文は describe へ
                 Tiff.Writer(cells.Length == 1 ? filename : Path.Combine(dir, $"{stem} ({CellName(cell)}).tif"),
                     cell.SrcValuesGray, 3, width, tags);
             }

@@ -74,9 +74,9 @@ La riga **Posizione mouse:** sopra il pattern mostra, per la posizione del curso
 
 | Voce di menu | Descrizione |
 |-----------|-------------|
-| **Salva immagine** | Salvare il pattern di diffrazione visualizzato, **Come immagine (formato PNG)** o **Come metafile (EMF/SVG/PDF)**. Il tipo di file scelto nella finestra di salvataggio decide il formato del metafile. Riflessi, indici ed etichette restano vettoriali; nel PDF parte del testo può essere convertita in tracciati. |
+| **Salva immagine** | Salvare il pattern di diffrazione visualizzato, **Come immagine (formato PNG)** o **Come metafile (EMF/SVG/PDF)**. Il tipo di file scelto nella finestra di salvataggio decide il formato del metafile. Riflessi, indici ed etichette restano vettoriali; nel PDF parte del testo può essere convertita in tracciati. I file PNG contengono anche le condizioni del calcolo come testo in inglese (*Description*). |
 | **Salva area rivelatore** | Salvare solo l'area del rivelatore (PNG / EMF / SVG / PDF) sulla griglia di pixel del rivelatore. Visibile solo mentre l'area del rivelatore è mostrata. Se è caricata un'immagine sovrapposta, viene chiesto se includerla. |
-| **Salva dischi CBED** | Solo in modalità CBED: salvare i dischi calcolati **come immagini singole (formato PNG / TIFF)** o **come immagine collettiva (formato PNG / TIFF)**. Sempre i dischi CBED, anche mentre è mostrata l'area del rivelatore. |
+| **Salva dischi CBED** | Solo in modalità CBED: salvare i dischi calcolati **come immagini singole (formato PNG / TIFF)** o **come immagine collettiva (formato PNG / TIFF)**. Sempre i dischi CBED, anche mentre è mostrata l'area del rivelatore. Il TIFF contiene l'intensità calcolata (fascio incidente = 1), indipendente dalla luminosità e da γ; il PNG contiene i colori visualizzati. Entrambi contengono le condizioni del calcolo come testo in inglese. |
 | **Copia** | Copiare l'immagine visualizzata negli appunti (**come immagine** / **come metafile (EMF)**). |
 | **Copia area rivelatore** | Copiare negli appunti la stessa area di **Salva area rivelatore**. |
 | **Copia dischi CBED** | Solo in modalità CBED: copiare i dischi **come immagine collettiva**. |

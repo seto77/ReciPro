@@ -1220,6 +1220,7 @@ public partial class FormDiffractionSimulator : FormBase
         string betheFailure = null; // 261118Cl 追加 (codex2 第 9 回): 動力学の計算の数値の失敗 (後の結晶の成功の時間で上書きしない)
         string mainCrystalFailure = null; // 261118Cl 追加 (codex2 第 10 回): 主の結晶 (formMain.Crystal、反射の表とマクロの SpotInfo の対象) の失敗
         BetheMethod.Beam[] mainCrystalBeams = null; // 261118Cl 追加 (codex2 第 11 回): 主の結晶の反射の写し
+        dynamicalSpots.Clear(); // 270102Cl 追加
         var startConditions = bethe && formMain.Crystal != null ? CurrentDynamicalConditions() : null; // 261201Cl 追加 (B1、codex2 第 31 回): 反射の条件は計算を始める前に控える (計算の間に設定・構造が変わったら、その反射を新しい条件の結果として返さない)
         foreach (var crystal in formMain.Crystals)
         {
@@ -1374,6 +1375,7 @@ public partial class FormDiffractionSimulator : FormBase
                         numericBoxPED_Semiangle.Value / 1000, PrecessionStepsUsed); // 261231Cl 変更: 「自動」
                     gVector = [.. gPED.Select(g => g.ConvertToVector3D())];
                     if (ReferenceEquals(crystal, formMain.Crystal)) mainCrystalBeams = gPED; // 261118Cl 追加 (codex2 第 11 回)
+                    dynamicalSpots.Add((crystal, gPED)); // 270102Cl 追加
                     if (ReferenceEquals(crystal, formMain.Crystal)) pedSolved = !pedCoarse && crystal.Bethe.EigenVectorsPED.Any(v => v != null) ? PedSolutionKey() : null; // 261231Cl 追加 (null = 粗い解に置き換わった、または大きすぎて固有解を残していない)
                     pedHolders.Add(crystal); // 270101Cl 追加
 
@@ -1388,6 +1390,7 @@ public partial class FormDiffractionSimulator : FormBase
                     var gBethe = crystal.Bethe.GetDifractedBeamAmpriltudes(blochNum, Energy, crystal.RotationMatrix, numericBoxThickness.Value);
                     gVector = [.. gBethe.Select(g => g.ConvertToVector3D())];
                     if (ReferenceEquals(crystal, formMain.Crystal)) mainCrystalBeams = gBethe; // 261118Cl 追加 (codex2 第 11 回)
+                    dynamicalSpots.Add((crystal, gBethe)); // 270102Cl 追加
 
                     if (eigenValues != crystal.Bethe.EigenValues)
                         //toolStripStatusLabelTimeForBethe.Text = $"Time for solving dynamic effects: {StatusBarHelper.FormatElapsed(sw.Elapsed)}.  {OverfilledSites.StatusText(crystal)}";// 260520Cl 時間表記を統一 // 261230Cl 変更前
@@ -3291,8 +3294,8 @@ public partial class FormDiffractionSimulator : FormBase
                 //sb.AppendLine($"Number of diffracted waves:\t{NumberOfDiffractedWaves}"); // 261105Cl
                 var cbed = BeamMode == BeamModes.Convergence ? FormDiffractionSimulatorCBED : null; // 270102Cl 追加
                 sb.AppendLine($"Thickness:\t{(cbed != null ? cbed.textBoxThickness.Text : Thickness.ToString())} nm"); // 270102Cl 変更: 収束ビームでは、表示中の円盤の厚さ
-                sb.AppendLine($"Number of diffracted waves:\t{cbed?.MaxNumOfBloch ?? NumberOfDiffractedWaves}"); // 270102Cl 変更
-                if (cbed != null) sb.AppendLine($"Convergence semi-angle:\t{cbed.AlphaMax * 1000:g6} mrad"); // 270102Cl 追加
+                sb.AppendLine($"Number of diffracted waves:\t{(cbed?.CompletedRun is { } run ? run.Conditions.RequestedBeams : cbed?.MaxNumOfBloch ?? NumberOfDiffractedWaves)}"); // 270102Cl 変更: 収束ビームでは、表示中の円盤を計算した値
+                if (cbed != null) sb.AppendLine($"Convergence semi-angle:\t{(cbed.CompletedRun != null ? cbed.CompletedAlphaMax : cbed.AlphaMax) * 1000:g6} mrad"); // 270102Cl 追加
                 if (BeamMode == BeamModes.PrecessionElectron) // 261105Cl
                     //sb.AppendLine($"Precession semi-angle:\t{numericBoxPED_Semiangle.Value} mrad"); // 261105Cl // 261106Cl 変更前
                 {
@@ -3763,6 +3766,60 @@ public partial class FormDiffractionSimulator : FormBase
 
     private void SaveCBEDasPngToolStripMenuItem_Click(object sender, EventArgs e) => SaveCBEDasTiffToolStripMenuItem_Click(sender, e);
 
+    /// <summary>270102Cl 追加: 直前の描画で動力学の斑点を計算した結晶と反射 (<see cref="DescribeFigure"/> が使う)</summary>
+    private readonly List<(Crystal Crystal, BetheMethod.Beam[] Beams)> dynamicalSpots = [];
+
+    /// <summary>270102Cl 追加: 直前に描いた図の条件 (項目ごと)。保存する画像とマクロの DifSim.RunInfo に使う。描いた直後に呼ぶ</summary>
+    private List<string> DescribeFigure()
+    {
+        var cbed = FormDiffractionSimulatorCBED;
+        var lines = new List<string> { "picture of a diffraction pattern (the pixel values are display colors, not intensities)" };
+        var spots = toolStripButtonDiffractionSpots.Checked && (bool)timerBlinkSpot.Tag;
+        if (cbed.Visible && cbed.Disks != null)
+        {
+            lines.Add(FormattableString.Invariant($"disks at thickness {cbed.ShownThickness:g6} nm"));
+            lines.AddRange(cbed.CompletedRun.Lines);
+        }
+        else if (spots && !cbed.Visible && CalcMode == CalcModes.Dynamical)
+        {
+            var precession = radioButtonBeamPrecessionElectron.Checked;
+            foreach (var (crystal, beams) in dynamicalSpots)
+                lines.AddRange(crystal.Bethe.DescribeRun(precession ? "Precession electron diffraction" : "Parallel-beam electron diffraction", beams, Energy, crystal.RotationMatrix, NumberOfDiffractedWaves,
+                    [FormattableString.Invariant($"thickness {Thickness:g6} nm"), .. precession ? [FormattableString.Invariant($"precession angle {PrecessionAngle:g6} mrad in {PrecessionStepsUsed} steps (the beams of all the steps are counted)")] : Array.Empty<string>()]).Lines);
+        }
+        else
+        {
+            foreach (var crystal in formMain.Crystals)
+                lines.AddRange([$"{(!spots || cbed.Visible ? "Diffraction pattern" : CalcMode == CalcModes.Excitation ? "Spots from the excitation error only" : "Kinematical diffraction spots")} of {RunConditions.CrystalText(crystal)}",
+                    RunConditions.RotationText(crystal.RotationMatrix)]);
+            lines.Add(IsBackLaue ? "back-reflection Laue, white X-rays" : FormattableString.Invariant($"{Source} {Energy:g6} {(Source == WaveSource.Electron ? "kV" : Source == WaveSource.Xray ? "keV" : "meV")}, wavelength {WaveLength:g6} nm")
+                + (BeamMode == BeamModes.PrecessionXray ? ", precession" : ""));
+            if (spots && !cbed.Visible)
+                lines.Add(FormattableString.Invariant($"{(radioButtonCircleArea.Checked ? "radius" : "sigma")} of the reciprocal-lattice spots {ExcitationError:g6} nm^-1"));
+        }
+        if (toolStripButtonKikuchiLines.Checked && (bool)timerBlinkKikuchiLine.Tag)
+            lines.Add(KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron
+                ? FormattableString.Invariant($"Kikuchi bands: dynamical, thickness {Thickness:g6} nm, up to {numericBoxKikuchiBandNumber.ValueInteger} bands")
+                : $"Kikuchi lines: {(KikuchiModeSelected == KikuchiMode.Kinematical ? "kinematical" : "geometrical")}");
+        if (toolStripButtonDebyeRing.Checked && (bool)timerBlinkDebyeRing.Tag) lines.Add("Debye rings");
+        lines.Add(GeometryText(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height, Resolution, convertDetectorToScreen(0, 0)));
+        return lines;
+    }
+
+    /// <summary>270102Cl 追加: カメラ長・検出器の傾き・画素の大きさと、試料から検出器へ下ろした垂線の足の画素の位置</summary>
+    private string GeometryText(int width, int height, double pixelSize, PointD foot) =>
+        FormattableString.Invariant($"camera length {CameraLength2:g6} mm; detector tilt tau {Tau / Math.PI * 180:g6} deg, phi {Phi / Math.PI * 180:g6} deg; {width} x {height} pixels of {pixelSize:g6} mm; foot of the perpendicular from the sample at pixel {foot.X:f1}, {foot.Y:f1}");
+
+    /// <summary>270102Cl 追加: マクロの DifSim.RunInfo。今の条件で描き直して、図の条件を返す</summary>
+    internal string GetRunInfo()
+    {
+        Draw();
+        RefinePrecession();
+        if (!LastDrawStatus.Completed || LastDrawStatus.LayerFailure != null)
+            throw new InvalidOperationException($"RunInfo() has no result for the current conditions: {LastDrawStatus.LayerFailure ?? LastDrawStatus.Reason}");
+        return string.Join("\r\n", DescribeFigure());
+    }
+
     private void SaveCBEDasTiffToolStripMenuItem_Click(object sender, EventArgs e)
     {
         //var png = ((ToolStripItem)sender).Text.Contains("PNG"); // 261105Cl 変更前
@@ -3772,42 +3829,53 @@ public partial class FormDiffractionSimulator : FormBase
         using SaveFileDialog dlg = new() { Filter = png ? "*.png|*.png" : "*.tif|*.tif" };
 
         if (dlg.ShowDialog() == DialogResult.OK && CanSaveCbedDisks()) // 261220Ch
-        {
-            var name = dlg.FileName[0..^4];//拡張子を除去
-            for (int t = FormDiffractionSimulatorCBED.trackBarOutputThickness.Minimum; t <= FormDiffractionSimulatorCBED.trackBarOutputThickness.Maximum; t++)
-            {
-                FormDiffractionSimulatorCBED.trackBarOutputThickness.Value = t;
-                //var thickness = FormDiffractionSimulatorCBED.ThicknessArray[t]; // 261105Cl 変更前: 今の入力欄の厚み (計算の後に範囲を変えるとファイル名の厚さが中身と違った)
-                var thickness = FormDiffractionSimulatorCBED.CompletedThicknesses[t]; // 261105Cl 変更 (監査 D7): 計算した厚み
-                foreach (var disk in FormDiffractionSimulatorCBED.Disks)
-                {
-                    var info = $" ({thickness}nm_{disk.H}_{disk.K}_{disk.L})";
-                    if (png)
-                        disk.Bitmap.Save(name + info + ".png", ImageFormat.Png);
-                    else
-                    {
-                        //Crystallography.Tiff.Writer(name + info + ".tif", disk.PBitmap.SrcValuesGray, 3, disk.PixelSize.Width);
+            SaveCbedDisks(dlg.FileName[0..^4], png); // 270102Cl 変更: 書く部分は SaveCbedDisks へ
+    }
 
-                        using var image = BitMiracle.LibTiff.Classic.Tiff.Open(name + info + ".tif", "w");
-                        int height = disk.PixelSize.Width, width = disk.PixelSize.Width;
-                        image.SetField(TiffTag.IMAGEWIDTH, width);
-                        image.SetField(TiffTag.IMAGELENGTH, height);
-                        image.SetField(TiffTag.SAMPLESPERPIXEL, 1);
-                        image.SetField(TiffTag.SAMPLEFORMAT, SampleFormat.IEEEFP);
-                        image.SetField(TiffTag.BITSPERSAMPLE, 32);
-                        image.SetField(TiffTag.ROWSPERSTRIP, width);
-                        //image.SetField(TiffTag.PLANARCONFIG, PlanarConfig.CONTIG);
-                        image.SetField(TiffTag.PHOTOMETRIC, Photometric.MINISBLACK);
-                        image.SetField(TiffTag.COMPRESSION, Compression.LZW);
-                        //image.SetField(TiffTag.FILLORDER, FillOrder.MSB2LSB);
-                        var src = disk.PBitmap.SrcValuesGray.Select(v => (float)v).ToArray();
-                        var buffer = new byte[width * sizeof(float)]; // 260402Cl ループ外に移動
-                        for (int i = 0; i < height; i++)
-                        {
-                            //var buffer = new byte[width * sizeof(float)]; // 260402Cl 変更前
-                            Buffer.BlockCopy(src, i * width * sizeof(float), buffer, 0, buffer.Length);
-                            image.WriteScanline(buffer, i);
-                        }
+    /// <summary>270102Cl 追加 (メニューの処理から切り出し): CBED の円盤を、厚さと反射ごとのファイルに保存する</summary>
+    /// <param name="name">ファイル名の前半 (拡張子なし)</param>
+    private void SaveCbedDisks(string name, bool png)
+    {
+        var cbed = FormDiffractionSimulatorCBED; // 270102Cl 追加
+        for (int t = FormDiffractionSimulatorCBED.trackBarOutputThickness.Minimum; t <= FormDiffractionSimulatorCBED.trackBarOutputThickness.Maximum; t++)
+        {
+            FormDiffractionSimulatorCBED.trackBarOutputThickness.Value = t;
+            //var thickness = FormDiffractionSimulatorCBED.ThicknessArray[t]; // 261105Cl 変更前: 今の入力欄の厚み (計算の後に範囲を変えるとファイル名の厚さが中身と違った)
+            var thickness = FormDiffractionSimulatorCBED.CompletedThicknesses[t]; // 261105Cl 変更 (監査 D7): 計算した厚み
+            foreach (var disk in FormDiffractionSimulatorCBED.Disks)
+            {
+                var info = $" ({thickness}nm_{disk.H}_{disk.K}_{disk.L})";
+                var description = cbed.DescribeDisks(FormattableString.Invariant($"{disk.H} {disk.K} {disk.L} disk"), png, FormattableString.Invariant($"pixel size {cbed.AngleResolution * 1000:g6} mrad")); // 270102Cl 追加
+                if (png)
+                {
+                    BitmapConverter.SetDescription(disk.Bitmap, description); // 270102Cl 追加
+                    disk.Bitmap.Save(name + info + ".png", ImageFormat.Png);
+                }
+                else
+                {
+                    //Crystallography.Tiff.Writer(name + info + ".tif", disk.PBitmap.SrcValuesGray, 3, disk.PixelSize.Width);
+
+                    using var image = BitMiracle.LibTiff.Classic.Tiff.Open(name + info + ".tif", "w");
+                    int height = disk.PixelSize.Width, width = disk.PixelSize.Width;
+                    image.SetField(TiffTag.IMAGEWIDTH, width);
+                    image.SetField(TiffTag.IMAGELENGTH, height);
+                    image.SetField(TiffTag.SAMPLESPERPIXEL, 1);
+                    image.SetField(TiffTag.SAMPLEFORMAT, SampleFormat.IEEEFP);
+                    image.SetField(TiffTag.BITSPERSAMPLE, 32);
+                    image.SetField(TiffTag.ROWSPERSTRIP, width);
+                    //image.SetField(TiffTag.PLANARCONFIG, PlanarConfig.CONTIG);
+                    image.SetField(TiffTag.PHOTOMETRIC, Photometric.MINISBLACK);
+                    image.SetField(TiffTag.COMPRESSION, Compression.LZW);
+                    image.SetField(TiffTag.IMAGEDESCRIPTION, description); // 270102Cl 追加
+                    //image.SetField(TiffTag.FILLORDER, FillOrder.MSB2LSB);
+                    //var src = disk.PBitmap.SrcValuesGray.Select(v => (float)v).ToArray(); // 270102Cl 変更前: 画面の γ を掛けた値だった
+                    var src = disk.PBitmap.SrcValuesGrayOriginal.Select(v => (float)v).ToArray(); // 270102Cl 変更 (作者の決定): 計算した強度
+                    var buffer = new byte[width * sizeof(float)]; // 260402Cl ループ外に移動
+                    for (int i = 0; i < height; i++)
+                    {
+                        //var buffer = new byte[width * sizeof(float)]; // 260402Cl 変更前
+                        Buffer.BlockCopy(src, i * width * sizeof(float), buffer, 0, buffer.Length);
+                        image.WriteScanline(buffer, i);
                     }
                 }
             }
@@ -3820,10 +3888,16 @@ public partial class FormDiffractionSimulator : FormBase
         // if (!FormDiffractionSimulatorCBED.Visible || FormDiffractionSimulatorCBED.Disks == null) return;
         if (!CanSaveCbedDisks()) return; // 261220Ch
         using SaveFileDialog dlg = new() { Filter = "*.tif|*.tif" };
-        if (dlg.ShowDialog() != DialogResult.OK || !CanSaveCbedDisks()) return;
+        //if (dlg.ShowDialog() != DialogResult.OK || !CanSaveCbedDisks()) return; // 270102Cl 変更前 (2 行)
+        //var name = dlg.FileName[0..^4];//拡張子を除去
+        if (dlg.ShowDialog() == DialogResult.OK && CanSaveCbedDisks())
+            SaveCbedPattern(dlg.FileName[0..^4]); // 270102Cl 変更: 書く部分は SaveCbedPattern へ
+    }
 
-        var name = dlg.FileName[0..^4];//拡張子を除去
-
+    /// <summary>270102Cl 追加 (メニューの処理から切り出し): CBED の円盤を 1 枚に並べた強度の画像 (TIFF) を、厚さごとに保存する</summary>
+    /// <param name="name">ファイル名の前半 (拡張子なし)</param>
+    private void SaveCbedPattern(string name)
+    {
         for (int t = FormDiffractionSimulatorCBED.trackBarOutputThickness.Minimum; t <= FormDiffractionSimulatorCBED.trackBarOutputThickness.Maximum; t++)
         {
             FormDiffractionSimulatorCBED.trackBarOutputThickness.Value = t;
@@ -3856,7 +3930,8 @@ public partial class FormDiffractionSimulator : FormBase
                     var diskWidthInPixel = disk.PixelSize.Width;
                     var diskHeightInPixel = disk.PixelSize.Height;
 
-                    var src = disk.PBitmap.SrcValuesGray.Select(v => (float)v).ToArray();
+                    //var src = disk.PBitmap.SrcValuesGray.Select(v => (float)v).ToArray(); // 270102Cl 変更前: 画面の γ を掛けた値だった
+                    var src = disk.PBitmap.SrcValuesGrayOriginal.Select(v => (float)v).ToArray(); // 270102Cl 変更 (作者の決定): 計算した強度
                     for (int y = 0; y < diskHeightInPixel; y++)
                         for (int x = 0; x < diskWidthInPixel; x++)
                         {
@@ -3879,6 +3954,7 @@ public partial class FormDiffractionSimulator : FormBase
             //image.SetField(TiffTag.PLANARCONFIG, PlanarConfig.CONTIG);
             image.SetField(TiffTag.PHOTOMETRIC, Photometric.MINISBLACK);
             image.SetField(TiffTag.COMPRESSION, Compression.LZW);
+            image.SetField(TiffTag.IMAGEDESCRIPTION, FormDiffractionSimulatorCBED.DescribeDisks("pattern", false, "0 outside the disks; " + GeometryText(width, height, resolution, center))); // 270102Cl 追加
             //image.SetField(TiffTag.FILLORDER, FillOrder.MSB2LSB);
             var buffer = new byte[width * sizeof(float)]; // 260402Cl ループ外に移動
             for (int i = 0; i < height; i++)
@@ -3932,6 +4008,7 @@ public partial class FormDiffractionSimulator : FormBase
                 //var g = Graphics.FromImage(bmp); // (260611Ch) 旧: Graphics が未解放
                 using (var g = Graphics.FromImage(bmp)) // (260611Ch) Bitmap は Clipboard に渡す場合があるため Graphics だけ先に解放
                     Render(g); // 261212Ch 旧 Draw(g, true, drawOverlappedImage);
+                if (save) BitmapConverter.SetDescription(bmp, "ReciPro: " + RunConditions.ToAscii([.. DescribeFigure(), $"ReciPro {Version.VersionAndDate}"])); // 270102Cl 追加: この描画の条件をファイルの説明に
                 // if (failOnDynamicalFailure && LastDynamicalFailure is { } failure) // 261118Cl 追加 (codex2 第 10 回) // 261118Cl 変更前 (第 11 回: 保存する描画と失敗の印を付けた描画が同じとは限らなかった)
                 //     throw new InvalidOperationException($"The image was not saved: {failure.Trim()}");
                 // 261118Cl 変更 (codex2 第 11 回): この Bitmap を描いた Draw の結果で決める (描かなかった・今回の条件の結果を出せなかった層がある)

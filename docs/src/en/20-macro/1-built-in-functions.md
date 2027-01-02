@@ -227,6 +227,7 @@ If you omit `filename`, a dialog opens.
 | `SaveAsTif(filename)` | Save the displayed colors and overlays as a TIFF image |
 | `SaveAsEmf(filename)` | Save the rendered pattern and overlays as an enhanced metafile (SVG or PDF if the filename ends in `.svg` or `.pdf`) |
 | `SaveAsPng(filename)` | Save current pattern as PNG |
+| `RunInfo()` | Return the conditions of the current pattern as text: crystal, voltage or wavelength, thickness, number of beams, crystal orientation, models, and detector geometry. `SaveAsPng` and `SaveAsTif` write the same text into the file. In CBED mode, these are the conditions of the calculated disks |
 | `SpotInfo()` | Get the spot data as a CSV string. In dynamical SAED, φ is the complex exit-surface amplitude. In PED, `φ_re` is the square root of the orientation-averaged intensity and `φ_im` is zero |
 
 Example: save TIFF images at 10, 20 and 30 nm for the current crystal.

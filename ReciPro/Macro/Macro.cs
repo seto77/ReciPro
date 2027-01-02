@@ -1584,6 +1584,10 @@ public class Macro : MacroBase
         [Help("Saves the rendered pattern as an enhanced metafile, or as SVG or PDF when 'filename' ends with '.svg' or '.pdf'. Omit filename for a dialog.", "string filename")] // 261219Cl 変更: .svg なら SVG、.pdf なら PDF
         public void SaveAsEmf(string filename = "") => Execute(() => difSim.SaveOrCopy(true, false, true, filename, failOnDynamicalFailure: true));
 
+        // 270102Cl 追加
+        [Help("Returns the conditions of the current pattern as text: the crystal, voltage or wavelength, thickness, number of beams, crystal rotation, models and settings that differ from the default, and the geometry of the detector. SaveAsPng and SaveAsTif write the same text in the file. In the CBED mode, these are the conditions of the calculated disks.")]
+        public string RunInfo() => Execute(() => difSim.GetRunInfo());
+
         // 260723Cl Help文言更新 (旧: "Returns spot information for the current dynamical calculation as CSV text.")
         //   Kinematical/Excitation モード対応と検出器座標列 (detX, detY) の追加に伴い記述を拡張。
         // 261118Cl Help に追記 (codex2 第 12 回): 動力学では今の条件で描いた平行ビーム (または PED) の斑点の値で、CBED の円盤の反射ではないこと・未計算や失敗は例外になること

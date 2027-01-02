@@ -74,9 +74,9 @@ A linha **Posição do mouse:** acima do padrão mostra, para a posição do cur
 
 | Item de menu | Descrição |
 |-----------|-------------|
-| **Salvar imagem** | Salvar o padrão de difração exibido, **Como imagem (formato PNG)** ou **Como metarquivo (EMF/SVG/PDF)**. O tipo de arquivo escolhido na caixa de diálogo de salvamento define o formato do metarquivo. Os pontos, os índices e os rótulos são mantidos como vetores; no PDF, parte do texto pode ser convertida em contornos. |
+| **Salvar imagem** | Salvar o padrão de difração exibido, **Como imagem (formato PNG)** ou **Como metarquivo (EMF/SVG/PDF)**. O tipo de arquivo escolhido na caixa de diálogo de salvamento define o formato do metarquivo. Os pontos, os índices e os rótulos são mantidos como vetores; no PDF, parte do texto pode ser convertida em contornos. Os arquivos PNG também contêm as condições do cálculo como texto em inglês (*Description*). |
 | **Salvar área do detector** | Salvar apenas a área do detector (PNG / EMF / SVG / PDF) na grade de pixels do detector. Exibido apenas enquanto a área do detector estiver sendo mostrada. Se houver uma imagem sobreposta carregada, pergunta-se se ela deve ser incluída. |
-| **Salvar discos CBED** | Apenas no modo CBED: salvar os discos calculados **como imagens individuais (formato PNG / TIFF)** ou **como imagem coletiva (formato PNG / TIFF)**. Sempre os discos CBED, mesmo enquanto a área do detector está sendo exibida. |
+| **Salvar discos CBED** | Apenas no modo CBED: salvar os discos calculados **como imagens individuais (formato PNG / TIFF)** ou **como imagem coletiva (formato PNG / TIFF)**. Sempre os discos CBED, mesmo enquanto a área do detector está sendo exibida. O TIFF contém a intensidade calculada (feixe incidente = 1), independente do brilho e de γ; o PNG contém as cores exibidas. Ambos contêm as condições do cálculo como texto em inglês. |
 | **Copiar** | Copiar a imagem exibida para a área de transferência (**como imagem** / **como metarquivo (EMF)**). |
 | **Copiar área do detector** | Copiar para a área de transferência a mesma área de **Salvar área do detector**. |
 | **Copiar discos CBED** | Apenas no modo CBED: copiar os discos **como imagem coletiva**. |

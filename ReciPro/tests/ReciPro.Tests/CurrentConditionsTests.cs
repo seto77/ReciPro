@@ -97,6 +97,113 @@ public class CurrentConditionsTests
         d.Close()
         """);
 
+    const string Files = """
+        from System.IO import Directory, File
+        from System.Drawing import Image
+        from System.Text import Encoding
+        clr.AddReference("BitMiracle.LibTiff.NET")
+        from BitMiracle.LibTiff.Classic import Tiff as LibTiff, TiffTag
+        from System import BitConverter, Byte
+        folder = r"@DIR@" + "\\"
+        def png(path): # PNG の説明
+            image = Image.FromFile(path)
+            try: return Encoding.ASCII.GetString(image.GetPropertyItem(270).Value).rstrip("\0")
+            finally: image.Dispose()
+        def tif(path): # TIFF の説明と、浮動小数の画素
+            image = LibTiff.Open(path, "r")
+            try:
+                width, height, bits = [image.GetField(t)[0].ToInt() for t in (TiffTag.IMAGEWIDTH, TiffTag.IMAGELENGTH, TiffTag.BITSPERSAMPLE)]
+                values, line = [], Array.CreateInstance(Byte, image.ScanlineSize())
+                if bits == 32:
+                    for y in range(height): image.ReadScanline(line, y); values += [BitConverter.ToSingle(line, 4 * x) for x in range(width)]
+                return image.GetField(TiffTag.IMAGEDESCRIPTION)[0].ToString(), values
+            finally: image.Dispose()
+        def has(text, *parts):
+            for p in parts: assert p in text, (p, text)
+
+        """;
+
+    /// <summary>回折の画面の保存: 条件がファイルの説明に入る。CBED の TIFF は画面の γ に依らない計算した強度で、条件は表示中の円盤を計算したもの。反射の表の条件は、表を作ったときのもの</summary>
+    [Fact]
+    public void SavedDiffraction() => MacroTests.Run(Common + Files + """
+        crystal("test", 5.43)
+        ReciPro.Dir.SetRotationMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1)
+        d = ReciPro.DifSim; d.Source_Electron(); d.Energy = 200; d.CameraLength2 = 1000; d.NumberOfDiffractedWaves = 30; d.Thickness = 30
+        win = main.FormDiffractionSimulator; table = win.FormDiffractionBeamTable
+        d.Open(); d.Beam_Parallel(); d.Calc_Kinematical()
+        def picture(*parts):
+            info = d.RunInfo(); has(info, "display colors", "test (Si), Fm-3m, a 0.543", "crystal rotation (row-major) 1 0 0 0 1 0 0 0 1", "camera length 1000 mm", *parts)
+            d.SaveAsPng(folder + "a.png"); d.SaveAsTif(folder + "a.tif")
+            for text in (png(folder + "a.png"), tif(folder + "a.tif")[0]): assert text.startswith("ReciPro: " + "; ".join(info.split("\r\n")) + "; ReciPro "), (text, info)
+        picture("Kinematical diffraction spots", "Electron 200 kV")
+        d.Calc_Dynamical(); picture("Parallel-beam electron diffraction", "(30 requested)", "thickness 30 nm")
+
+        # 表の条件は、表を作ったときのまま (描画を止めている間に方位・厚さを変えても混ざらない)
+        table.Visible = True; win.Draw()
+        def head(): return [l for l in call(table, "BuildTableText", False).split("\r\n") if l.startswith("#")]
+        first = head(); has("\n".join(first), "rotation_matrix (E11 E12 E13 E21 ... E33): 1 0 0 0 1 0 0 0 1", "number_of_diffracted_waves: 30", "thickness_nm: 30", "Parallel beam")
+        win.SkipDrawing = True
+        ReciPro.Dir.SetRotationMatrix(0, 1, 0, 0, 0, 1, 1, 0, 0); d.Thickness = 50
+        assert head() == first, head()
+        win.SkipDrawing = False
+        has("\n".join(head()), "E33): 0 1 0 0 0 1 1 0 0", "thickness_nm: 50")
+        ReciPro.Dir.SetRotationMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1)
+
+        # CBED (表を出したまま切り替える)
+        d.SetCBED(4, 1, 10, 20, 30, 20); assert d.SimulateCBED() == 2
+        cbed = win.FormDiffractionSimulatorCBED
+        has("\n".join(head()), "Convergent beam (CBED)", "max_semiangle_mrad: 4", "number_of_diffracted_waves: 20")
+        def disks(gamma):
+            field(cbed, "trackBarGamma").Value = gamma
+            for old in Directory.GetFiles(folder): File.Delete(old)
+            call(win, "SaveCbedDisks", folder + "d", False); call(win, "SaveCbedDisks", folder + "d", True); call(win, "SaveCbedPattern", folder + "p")
+            files = sorted(Directory.GetFiles(folder))
+            return dict((f[len(folder):], tif(f) if f.endswith("tif") else (png(f), None)) for f in files)
+        plain, curved = disks(0), disks(3)
+        assert len(plain) == 4 * len(cbed.Disks) + 2 and plain == curved, sorted(plain)
+        for t, thickness in enumerate((10, 30)):
+            for h, k in ((0, 0), (2, 0), (0, -2)):
+                text, values = curved["d ({0}nm_{1}_{2}_0).tif".format(thickness, h, k)]
+                has(text, "intensity of the {0} {1} 0 disk".format(h, k), "; thickness {0} nm; CBED of test (Si)".format(thickness), "convergence semi-angle 4 mrad; 8 x 8 beam directions", "(20 requested)")
+                expected = [0 if math.isnan(v) else v for v in d.GetCBEDDiskValues(h, k, 0, t)]
+                assert max(expected) > 0 and max(abs(a - b) for a, b in zip(values, expected)) < 1e-6, (h, k, t)
+                has(curved["d ({0}nm_{1}_{2}_0).png".format(thickness, h, k)][0], "picture of the {0} {1} 0 disk".format(h, k), "display colors")
+            text, values = curved["p ({0}nm).tif".format(thickness)]
+            has(text, "intensity of the pattern", "camera length 1000 mm", "; thickness {0} nm; CBED of test (Si)".format(thickness))
+            assert abs(max(values) - max(max(v[1]) for n, v in curved.items() if n.startswith("d ({0}nm".format(thickness)) and v[1])) < 1e-3, max(values)
+        field(cbed, "numericBoxAlphaMax").Value = 6 # 計算し直していない入力は、表示中の円盤の条件に混ざらない
+        has(call(cbed, "DescribeDisks", "pattern", False, ""), "convergence semi-angle 4 mrad"); assert call(table, "BuildTableText", False) is None # 表は空になる
+        table.Visible = False; d.Close()
+        """);
+
+    /// <summary>像の画面の保存: 計算の後に方位・電圧を変えても、計算したときの条件がファイルの説明に入る。PNG と TIFF、HRTEM とポテンシャル</summary>
+    [Fact]
+    public void SavedImages() => MacroTests.Run(Common + Files + """
+        crystal("test", 5.43)
+        start = lambda: ReciPro.Dir.SetRotationMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1)
+        for w, name in ((ReciPro.HRTEM, "HRTEM of test (Si), Fm-3m"), (ReciPro.Potential, "Projected potential of test (Si), Fm-3m")):
+            start(); w.AccVol = 200; w.NumberOfDiffractedWaves = 20; w.ImageSize(16, 16); w.ImageResolution = 0.02; w.SaveIndividually = False
+            w.Open()
+            if w is ReciPro.HRTEM:
+                w.Thickness = 10; w.SerialImageMode(True, False); w.SerialImageThicknessStart = 10; w.SerialImageThicknessStep = 10; w.SerialImageThicknessNum = 2
+            w.Simulate()
+            ReciPro.Dir.SetRotationMatrix(0, 1, 0, 0, 0, 1, 1, 0, 0); w.AccVol = 300
+            for old in Directory.GetFiles(folder): File.Delete(old)
+            w.SaveImageAsPng(folder + "all.png"); w.SaveImageAsTif(folder + "one.tif"); w.SaveIndividually = True; w.SaveImageAsPng(folder + "one.png"); w.SaveIndividually = False
+            files = [f[len(folder):] for f in sorted(Directory.GetFiles(folder))]
+            tifs, pngs = [f for f in files if f.endswith(".tif")], [f for f in files if f.startswith("one") and f.endswith(".png")]
+            assert len(tifs) == len(pngs) > 1, files
+            common = (name, "; 200 kV; ", "crystal rotation (row-major) 1 0 0 0 1 0 0 0 1", "pixel size 0.02 nm")
+            for f in tifs:
+                text = tif(folder + f)[0]
+                has(text, *common); assert "display colors" not in text and "-0 nm" not in text, text
+                assert png(folder + f[:-3] + "png") == text.replace("ReciPro: ", "ReciPro: picture (the pixel values are display colors); ", 1), text
+                has(png(folder + "all.png"), f[5:-5], "images: ", *common)
+            if w is ReciPro.HRTEM: has(tif(folder + tifs[0])[0], "thickness 10 nm"); has(tif(folder + tifs[1])[0], "thickness 20 nm"); w.SingleImageMode()
+            w.Close()
+        start()
+        """);
+
     /// <summary>EBSD の保存: 大きな検出器の値、BSE の分布の記録、投影できない配置</summary>
     [Fact]
     public void EbsdFiles() => MacroTests.Run(Common + """

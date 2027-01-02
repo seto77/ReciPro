@@ -227,6 +227,7 @@ ReciPro.File.SaveText(text)
 | `SaveAsTif(filename)` | 將顯示的色彩與疊加內容儲存為 TIFF 影像 |
 | `SaveAsEmf(filename)` | 將顯示的圖樣與疊加內容儲存為增強型中繼檔（檔名以 `.svg` 或 `.pdf` 結尾時為 SVG 或 PDF） |
 | `SaveAsPng(filename)` | 將目前圖樣儲存為 PNG |
+| `RunInfo()` | 以英文文字傳回目前圖樣的條件：晶體、電壓或波長、厚度、束數、晶體取向、計算模型與偵測器幾何。`SaveAsPng` 與 `SaveAsTif` 會將相同的內容寫入檔案。在 CBED 模式下，為計算所得圓盤的條件 |
 | `SpotInfo()` | 以 CSV 字串取得繞射點資料。在動力學 SAED 計算中，φ 為出射面上的複振幅。在 PED 中，`φ_re` 為各取向平均強度的平方根，`φ_im` 為 0 |
 
 範例：將目前晶體在 10、20、30 nm 時的影像儲存為 TIFF。

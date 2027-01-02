@@ -227,6 +227,7 @@ ReciPro.File.SaveText(text)
 | `SaveAsTif(filename)` | 겹쳐 그린 요소와 화면 색상을 포함한 패턴을 TIFF로 저장 |
 | `SaveAsEmf(filename)` | 패턴과 겹쳐 그린 요소를 확장 메타파일로 저장 (파일 이름이 `.svg` 또는 `.pdf`로 끝나면 SVG 또는 PDF) |
 | `SaveAsPng(filename)` | 현재 패턴을 PNG로 저장 |
+| `RunInfo()` | 현재 패턴의 조건을 영어 텍스트로 반환합니다: 결정, 전압 또는 파장, 두께, 빔 수, 결정 방위, 계산 모델, 검출기 배치. `SaveAsPng`와 `SaveAsTif`는 같은 내용을 파일에 기록합니다. CBED 모드에서는 계산된 디스크의 조건입니다 |
 | `SpotInfo()` | 스폿 데이터를 CSV 문자열로 가져오기. 동역학적 SAED 계산에서 φ는 출사면의 복소 진폭입니다. PED에서 `φ_re`는 방위 평균 강도의 제곱근이고 `φ_im`은 0입니다. |
 
 예: 현재 결정의 두께가 10, 20, 30 nm일 때의 이미지를 TIFF로 저장합니다.

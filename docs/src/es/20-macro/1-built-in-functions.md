@@ -227,6 +227,7 @@ Si se omite `filename`, se abre un diálogo.
 | `SaveAsTif(filename)` | Guardar como imagen TIFF el patrón con las superposiciones y los colores de pantalla |
 | `SaveAsEmf(filename)` | Guardar el patrón con las superposiciones como metarchivo mejorado (SVG o PDF si el nombre de archivo termina en `.svg` o `.pdf`) |
 | `SaveAsPng(filename)` | Guardar el patrón actual como PNG |
+| `RunInfo()` | Devuelve como texto en inglés las condiciones del patrón actual: cristal, tensión o longitud de onda, espesor, número de haces, orientación del cristal, modelos y geometría del detector. `SaveAsPng` y `SaveAsTif` escriben el mismo texto en el archivo. En el modo CBED, son las condiciones de los discos calculados |
 | `SpotInfo()` | Obtener los datos de reflexiones como cadena CSV. En SAED dinámica, φ es la amplitud compleja en la superficie de salida. En PED, `φ_re` es la raíz cuadrada de la intensidad promediada sobre las orientaciones y `φ_im` es cero |
 
 Ejemplo: guardar imágenes TIFF del cristal actual para espesores de 10, 20 y 30 nm.

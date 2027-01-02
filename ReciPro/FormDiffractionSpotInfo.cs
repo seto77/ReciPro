@@ -69,11 +69,10 @@ public partial class FormDiffractionSpotInfo : FormBase
     /// <summary>261212Cl 追加: 今の表 (Beams) が空である理由。null = 正常</summary>
     private string currentFailure;
 
-    /// <summary>261230Cl 追加: 今の表 (Beams の Φ) を計算した厚さ (nm)。像シミュレータから開いた表だけで使う。null = 無し</summary>
-    private double? currentThickness;
-
-    /// <summary>270101Cl 追加: 今の表を計算した歳差角 (mrad) と方位の数。null = 歳差 (電子) でない</summary>
-    private (double Angle, int Steps)? currentPrecession;
+    //private double? currentThickness; // 261230Cl 追加 // 270102Cl 変更前 (2 行): 下の conditions にまとめた
+    //private (double Angle, int Steps)? currentPrecession; // 270101Cl 追加
+    /// <summary>270102Cl 追加: 今の表を計算した条件 (項目の名前、文字列・数・数の列、数の書式)。Copy と CSV の先頭に書く</summary>
+    private readonly List<(string Key, object Value, string Format)> conditions = [];
 
     // public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null) // 261118Cl 変更前
     // public void SetTable(double acc = 0, BetheMethod.Beam[] beams = null, string failureMessage = null) // 261230Cl 変更前
@@ -89,51 +88,87 @@ public partial class FormDiffractionSpotInfo : FormBase
         if (beams != null)
             // (Beams, currentFailure) = (beams, failureMessage); // 261212Cl 変更: 理由も表と一緒に持つ (旧: Beams = beams;) // 261230Cl 変更前
         {
-            (Beams, currentFailure, currentThickness) = (beams, failureMessage, thickness); // 261230Cl 変更: 厚さも一緒に持つ (単位の切り替えで呼ばれたときも残す)
-            currentPrecession = FormDiffractionSimulator is { IsBackLaue: false, BeamMode: FormDiffractionSimulator.BeamModes.PrecessionElectron } s ? (s.PrecessionAngle, s.PrecessionStepsUsed) : null; // 270101Cl 追加
+            (Beams, currentFailure) = (beams, failureMessage); // 270102Cl 変更: 厚さ・歳差の条件は下の conditions へ
         }
         if (Beams == null)
             return;
-        var electron = (FormDiffractionSimulator?.Source ?? WaveSource.Electron) == WaveSource.Electron; // 261105Cl 追加 (監査 C5)
-        //textBoxAccVoltage.Text = AccVol.ToString(); // 261105Cl 変更前: X 線 (keV)・中性子 (meV) のエネルギーも kV の加速電圧として電子線の波長・γ・β を出していた
-        //textBoxWaveLength.Text = UniversalConstants.Convert.EnergyToElectronWaveLength(AccVol).ToString("f10");
-        textBoxAccVoltage.Text = electron ? AccVol.ToString() : "-"; // 261105Cl
-        textBoxWaveLength.Text = (electron ? UniversalConstants.Convert.EnergyToElectronWaveLength(AccVol) : FormDiffractionSimulator.WaveLength).ToString("f10"); // 261105Cl
         var gamma = 1 + UniversalConstants.e0 * AccVol * 1000 / UniversalConstants.m0 / UniversalConstants.c2;
-        //textBoxGamma.Text = gamma.ToString("f8"); // 261105Cl 変更前
-        //textBoxBeta.Text = (Math.Sqrt(gamma * gamma - 1) / gamma).ToString("f8");
-        textBoxGamma.Text = electron ? gamma.ToString("f8") : "-"; // 261105Cl
-        textBoxBeta.Text = electron ? (Math.Sqrt(gamma * gamma - 1) / gamma).ToString("f8") : "-"; // 261105Cl
-        for (int c = 10; c <= 13; c++) // 261105Cl 追加: Ug/U'g (Vg/V'g) は電子線の結晶ポテンシャルなので X 線・中性子では隠す (Copy/CSV も表示中の列だけ)
-            dataGridView.Columns[c].Visible = electron; // 261105Cl
-        // 261105Cl 追加 (作者決定 C5 の続き): ポテンシャルの単位 (見出し「Unit of potential:」と Vg [eV] / Ug [nm⁻²] のラジオ) と、
-        //  その換算式の行 (label14) も、列と同じく X 線・中性子では隠す
-        flowLayoutPanelEnergyUnit.Visible = label14.Visible = electron; // 261105Cl
-
-        var crystal = FormDiffractionSimulator != null ?
-            FormDiffractionSimulator.formMain.Crystal :
-            FormImageSimulator.FormMain.Crystal;
-
-        textBoxLatticeVolume.Text = crystal.Volume.ToString("f8");
-
-        // 261105Cl 追加 (監査 C22): 厚さ・収束半角は使うとき (動力学・CBED) だけ書き込んでいたので、運動学などに切り替えても前の値が残っていた
-        textBoxThickness.Text = "-"; // 261105Cl
-        textBoxSemiangle.Text = "-"; // 261105Cl
-        if (FormDiffractionSimulator != null)
+        if (beams != null) // 270102Cl 変更: 欄と条件は表を計算したときだけ書く (旧は単位の切り替えでも今の条件を読んだ)
         {
-            if (FormDiffractionSimulator.CalcMode == FormDiffractionSimulator.CalcModes.Dynamical)
-            {
-                if (FormDiffractionSimulator.BeamMode == FormDiffractionSimulator.BeamModes.Convergence)
+            var electron = (FormDiffractionSimulator?.Source ?? WaveSource.Electron) == WaveSource.Electron; // 261105Cl 追加 (監査 C5)
+            //textBoxAccVoltage.Text = AccVol.ToString(); // 261105Cl 変更前: X 線 (keV)・中性子 (meV) のエネルギーも kV の加速電圧として電子線の波長・γ・β を出していた
+            //textBoxWaveLength.Text = UniversalConstants.Convert.EnergyToElectronWaveLength(AccVol).ToString("f10");
+            textBoxAccVoltage.Text = electron ? AccVol.ToString() : "-"; // 261105Cl
+            textBoxWaveLength.Text = (electron ? UniversalConstants.Convert.EnergyToElectronWaveLength(AccVol) : FormDiffractionSimulator.WaveLength).ToString("f10"); // 261105Cl
+            //textBoxGamma.Text = gamma.ToString("f8"); // 261105Cl 変更前
+            //textBoxBeta.Text = (Math.Sqrt(gamma * gamma - 1) / gamma).ToString("f8");
+            textBoxGamma.Text = electron ? gamma.ToString("f8") : "-"; // 261105Cl
+            textBoxBeta.Text = electron ? (Math.Sqrt(gamma * gamma - 1) / gamma).ToString("f8") : "-"; // 261105Cl
+            for (int c = 10; c <= 13; c++) // 261105Cl 追加: Ug/U'g (Vg/V'g) は電子線の結晶ポテンシャルなので X 線・中性子では隠す (Copy/CSV も表示中の列だけ)
+                dataGridView.Columns[c].Visible = electron; // 261105Cl
+            // 261105Cl 追加 (作者決定 C5 の続き): ポテンシャルの単位 (見出し「Unit of potential:」と Vg [eV] / Ug [nm⁻²] のラジオ) と、
+            //  その換算式の行 (label14) も、列と同じく X 線・中性子では隠す
+            flowLayoutPanelEnergyUnit.Visible = label14.Visible = electron; // 261105Cl
+
+            var crystal = FormDiffractionSimulator != null ?
+                FormDiffractionSimulator.formMain.Crystal :
+                FormImageSimulator.FormMain.Crystal;
+
+            textBoxLatticeVolume.Text = crystal.Volume.ToString("f8");
+
+            // 261105Cl (監査 C22): 厚さ・収束半角は使うとき (動力学・CBED) だけで、ほかは "-"
+            // 270102Cl 変更: 収束ビームの収束半角も、表示中の円盤を計算した値に (旧は今の欄の AlphaMax)
+            var sim = FormDiffractionSimulator; // null なら像シミュレータから開いた表
+            var dynamical = sim == null || sim.CalcMode == FormDiffractionSimulator.CalcModes.Dynamical && !sim.IsBackLaue;
+            var cbed = sim?.FormDiffractionSimulatorCBED;
+            if (beams.Length == 0 ? cbed?.Visible != true : !ReferenceEquals(beams, cbed?.CompletedBeams)) cbed = null; // 収束ビームの結果の表でなければ null (光学系を切り替えている途中では、BeamMode と結果が食い違う)
+            double? semiangle = null;
+            if (sim != null) thickness = dynamical && cbed == null ? sim.Thickness : null;
+            if (cbed != null && beams.Length > 0) (thickness, semiangle) = (cbed.ShownThickness, cbed.CompletedAlphaMax * 1000);
+            textBoxThickness.Text = thickness?.ToString() ?? "-";
+            textBoxSemiangle.Text = semiangle?.ToString() ?? "-";
+
+            // 270102Cl 追加 (BuildTableText から移動): 表を計算した条件。保存するときに今の欄を読むと、計算の後に変えた値になる
+            conditions.Clear();
+            void add(string key, object value, string format = "") => conditions.Add((key, value, format));
+            var source = sim?.Source ?? WaveSource.Electron;
+            add("source", source.ToString());
+            add(source == WaveSource.Electron ? "accelerating_voltage_kV" : source == WaveSource.Xray ? "energy_keV" : "energy_meV", AccVol); // X 線は keV、中性子は meV (WaveLengthControl.Energy の単位)
+            add("wavelength_nm", electron ? UniversalConstants.Convert.EnergyToElectronWaveLength(AccVol) : sim.WaveLength, "g10");
+            if (thickness is { } nm) add("thickness_nm", nm);
+            if (semiangle is { } mrad) add("max_semiangle_mrad", mrad);
+            add("crystal", $"{crystal.Name} / {crystal.Symmetry.SpaceGroupHMStr}");
+            var (phi, theta, psi) = Euler.FromMatrix(new Matrix3D(crystal.RotationMatrix)); // 主画面の欄は、描いている途中では前の方位のまま
+            add("euler_angles_deg (Phi Theta Psi)", new[] { phi, theta, psi }.Select(a => Math.Round(a * 180 / Math.PI, 4) + 0.0).ToArray(), "f4"); // + 0.0 は負のゼロを 0 に直す
+            add("calculation", sim == null ? $"Image simulator ({FormImageSimulator.ImageMode})"
+                : (sim.CalcMode switch { FormDiffractionSimulator.CalcModes.Excitation => "Only excitation error", FormDiffractionSimulator.CalcModes.Kinematical => "Kinematical", _ => "Dynamical (Bloch wave)" })
+                + " / " + (sim.IsBackLaue ? "Back Laue" : cbed != null ? "Convergent beam (CBED)" : sim.BeamMode switch
                 {
-                    textBoxThickness.Text = FormDiffractionSimulator.FormDiffractionSimulatorCBED.textBoxThickness.Text;
-                    textBoxSemiangle.Text = (FormDiffractionSimulator.FormDiffractionSimulatorCBED.AlphaMax * 1000.0).ToString();
-                }
-                else
-                    textBoxThickness.Text = FormDiffractionSimulator.numericBoxThickness.Value.ToString();
+                    FormDiffractionSimulator.BeamModes.PrecessionElectron => "Precession (electron)",
+                    FormDiffractionSimulator.BeamModes.PrecessionXray => "Precession (X-ray)",
+                    _ => "Parallel beam",
+                }));
+            if (sim is { IsBackLaue: false, BeamMode: FormDiffractionSimulator.BeamModes.PrecessionElectron })
+            {
+                add("precession_angle_mrad", sim.PrecessionAngle);
+                add("precession_steps", sim.PrecessionStepsUsed);
+            }
+            if (cbed != null)
+            {
+                add("U'g", "value at the disk-center beam direction (CBED)"); // 変位テンソルの吸収では円盤の中で向きにより変わる
+                if (cbed.WeakBeamCorrection is { Length: > 0 } weak) add("weak_beam_correction", weak);
+            }
+            add("rotation_matrix (E11 E12 E13 E21 ... E33)", RunConditions.RowMajor(crystal.RotationMatrix), "g9");
+            add("lattice_constants (a b c nm, alpha beta gamma deg)", new[] { crystal.A, crystal.B, crystal.C, crystal.Alpha * 180 / Math.PI, crystal.Beta * 180 / Math.PI, crystal.Gamma * 180 / Math.PI }, "g6");
+            if (dynamical && beams.Length > 0)
+            {
+                var run = (cbed != null ? cbed.CompletedRun : crystal.Bethe.DescribeRun("", beams, AccVol, crystal.RotationMatrix, sim?.NumberOfDiffractedWaves ?? FormImageSimulator.BlochNum, [])).Conditions;
+                add("number_of_diffracted_waves", run.RequestedBeams);
+                add("structure_id", run.StructureId);
+                add("models", string.Join(", ", run.Models));
+                add("not_default", run.NotDefault.Count == 0 ? "none" : string.Join(", ", run.NotDefault));
             }
         }
-        else if (currentThickness is { } nm) // 261230Cl 追加: 像シミュレータから開いた表では、厚さがいつも "-" だった (平行な入射の計算なので、収束半角は "-" のまま)
-            textBoxThickness.Text = nm.ToString();
 
         double coeff = 1 / gamma;
         //260421Cl i 列追加により Ug 系列 index が +1 ずれる (9→10, 10→11, 11→12, 12→13)
@@ -291,48 +326,11 @@ public partial class FormDiffractionSpotInfo : FormBase
         //   CSV では値の中のカンマ (結晶名など) を ';' にする (注釈を読み飛ばさない表計算ソフトでも 1 行が 1 つのセルに収まる)。
         //   数値はクリップボードなら今のカルチャ、CSV なら InvariantCulture (表の値と同じ)
         var culture = toClipboard ? System.Globalization.CultureInfo.CurrentCulture : inv; // 261105Cl
-        var sim = FormDiffractionSimulator; // 261105Cl (null なら像シミュレータから開いた表)
-        var main = sim?.formMain ?? FormImageSimulator?.FormMain; // 261105Cl
-        var source = sim?.Source ?? WaveSource.Electron; // 261105Cl
+        // 270102Cl 変更前: 条件はここで今の画面の欄から作っていた (計算の後に変えた値が入った)。SetTable で控えたものを書く
         void condition(string key, string value) => sb.Append("# ").Append(key).Append(": ").Append(toClipboard ? value.Replace('\t', ' ') : value.Replace('\t', ' ').Replace(',', ';')).Append("\r\n"); // 261105Cl
-        string number(double v, string format = "") => v.ToString(format, culture); // 261105Cl
         condition("generator", $"ReciPro {Version.VersionAndDate} (diffraction spot information)"); // 261105Cl
-        condition("source", source.ToString()); // 261105Cl
-        if (source == WaveSource.Electron) // 261105Cl
-            condition("accelerating_voltage_kV", number(AccVol)); // 261105Cl
-        else // 261105Cl X 線は keV、中性子は meV (WaveLengthControl.Energy の単位)
-            condition(source == WaveSource.Xray ? "energy_keV" : "energy_meV", number(AccVol)); // 261105Cl
-        condition("wavelength_nm", number(source == WaveSource.Electron ? UniversalConstants.Convert.EnergyToElectronWaveLength(AccVol) : sim.WaveLength, "g10")); // 261105Cl
-        //  厚さ・収束半角は、表の上の欄 (SetTable が使うモードのときだけ書き、ほかは "-") に出ている値。今のカルチャの文字列なので数値に戻して書き直す
-        var cur = System.Globalization.CultureInfo.CurrentCulture; // 261105Cl
-        if (double.TryParse(textBoxThickness.Text, System.Globalization.NumberStyles.Float, cur, out var thickness)) // 261105Cl
-            condition("thickness_nm", number(thickness)); // 261105Cl
-        if (double.TryParse(textBoxSemiangle.Text, System.Globalization.NumberStyles.Float, cur, out var semiangle)) // 261105Cl
-            condition("max_semiangle_mrad", number(semiangle)); // 261105Cl
-        if (main?.Crystal is Crystal crystal) // 261105Cl
-            condition("crystal", $"{crystal.Name} / {crystal.Symmetry.SpaceGroupHMStr}"); // 261105Cl
-        if (main != null) // 261105Cl 主窓の Euler 角 (FormMain の Phi, Theta, Psi。度)
-            condition("euler_angles_deg (Phi Theta Psi)", $"{number(main.Phi * 180 / Math.PI, "f4")} {number(main.Theta * 180 / Math.PI, "f4")} {number(main.Psi * 180 / Math.PI, "f4")}"); // 261105Cl
-        condition("calculation", sim == null ? $"Image simulator ({FormImageSimulator.ImageMode})" // 261105Cl
-            : (sim.CalcMode switch { FormDiffractionSimulator.CalcModes.Excitation => "Only excitation error", FormDiffractionSimulator.CalcModes.Kinematical => "Kinematical", _ => "Dynamical (Bloch wave)" })
-            + " / " + (sim.IsBackLaue ? "Back Laue" : sim.BeamMode switch
-            {
-                FormDiffractionSimulator.BeamModes.Parallel => "Parallel beam",
-                FormDiffractionSimulator.BeamModes.PrecessionElectron => "Precession (electron)",
-                FormDiffractionSimulator.BeamModes.PrecessionXray => "Precession (X-ray)",
-                _ => "Convergent beam (CBED)",
-            })); // 261105Cl
-        if (currentPrecession is { } precession) // 261231Cl 追加 // 270101Cl 変更: 表を計算したときの値
-        {
-            condition("precession_angle_mrad", number(precession.Angle));
-            condition("precession_steps", number(precession.Steps));
-        }
-        // 261202Cl 追加 (B1 の続き、codex2 第 44 回): CBED では U'g は円盤の公称の中心の入射の向きの値 (変位テンソルの吸収では円盤の中で向きにより変わる)
-        if (sim != null && sim.CalcMode == FormDiffractionSimulator.CalcModes.Dynamical && !sim.IsBackLaue && sim.BeamMode == FormDiffractionSimulator.BeamModes.Convergence)
-        {
-            condition("U'g", "value at the disk-center beam direction (CBED)");
-            if (sim.FormDiffractionSimulatorCBED.WeakBeamCorrection is { Length: > 0 } weak) condition("weak_beam_correction", weak); // 270101Cl 追加
-        }
+        foreach (var (key, value, format) in conditions) // 270102Cl 変更
+            condition(key, value switch { double v => v.ToString(format, culture), double[] v => string.Join(' ', v.Select(x => x.ToString(format, culture))), _ => $"{value}" });
 
         //260421Cl h, k に加えて i もスペース区切りに含める (l が h k l グループの最後のためタブで閉じる)
         //260422Cl 列メタ情報 (visible / header / スペース区切りか) をループ外で一度だけ取得

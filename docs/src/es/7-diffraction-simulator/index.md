@@ -74,9 +74,9 @@ La línea **Posición del ratón:** situada sobre el patrón muestra, para la po
 
 | Elemento de menú | Descripción |
 |-----------|-------------|
-| **Guardar imagen** | Guardar el patrón de difracción mostrado, **Como imagen (formato PNG)** o **Como metarchivo (EMF/SVG/PDF)**. El tipo de archivo elegido en el cuadro de diálogo de guardado decide el formato del metarchivo. Los puntos, los índices y las etiquetas se conservan como vectores; en PDF, parte del texto puede convertirse en contornos. |
+| **Guardar imagen** | Guardar el patrón de difracción mostrado, **Como imagen (formato PNG)** o **Como metarchivo (EMF/SVG/PDF)**. El tipo de archivo elegido en el cuadro de diálogo de guardado decide el formato del metarchivo. Los puntos, los índices y las etiquetas se conservan como vectores; en PDF, parte del texto puede convertirse en contornos. Los archivos PNG incluyen además las condiciones del cálculo como texto en inglés (*Description*). |
 | **Guardar área del detector** | Guardar solo el área del detector (PNG / EMF / SVG / PDF) sobre la rejilla de píxeles del detector. Solo aparece mientras se muestra el área del detector. Si hay una imagen superpuesta cargada, se pregunta si se incluye. |
-| **Guardar discos CBED** | Solo en modo CBED: guardar los discos calculados **como imágenes individuales (formato PNG / TIFF)** o **como imagen colectiva (formato PNG / TIFF)**. Siempre son los discos CBED, también mientras se muestra el área del detector. |
+| **Guardar discos CBED** | Solo en modo CBED: guardar los discos calculados **como imágenes individuales (formato PNG / TIFF)** o **como imagen colectiva (formato PNG / TIFF)**. Siempre son los discos CBED, también mientras se muestra el área del detector. TIFF contiene la intensidad calculada (haz incidente = 1), independiente del brillo y de γ; PNG contiene los colores mostrados. Ambos incluyen las condiciones del cálculo como texto en inglés. |
 | **Copiar** | Copiar la imagen mostrada al portapapeles (**como imagen** / **como metarchivo (EMF)**). |
 | **Copiar área del detector** | Copiar al portapapeles la misma área que **Guardar área del detector**. |
 | **Copiar discos CBED** | Solo en modo CBED: copiar los discos **como imagen colectiva**. |

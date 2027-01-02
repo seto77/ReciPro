@@ -113,6 +113,17 @@ public partial class FormDiffractionSimulatorCBED : FormBase
     private BetheMethod.CBED_Disk[][] completedDisks;
     /// <summary>261118Cl 追加 (codex2 第 6 回): 表示中の完了した CBED の結果のビーム (回折波の詳細の表に出す反射)。CBED は所有元の Beams (SAED の結果) を書かなくなったので、表はこれから作る</summary>
     public BetheMethod.Beam[] CompletedBeams { get; private set; }
+    /// <summary>270102Cl 追加: 表示中の結果の計算の記録。まだ計算していなければ null</summary>
+    internal RunInfo CompletedRun { get; private set; }
+    /// <summary>270102Cl 追加: 表示中の円盤の厚さ (nm)</summary>
+    internal double ShownThickness => CompletedThicknesses[trackBarOutputThickness.Value];
+    /// <summary>270102Cl 追加: 表示中の厚さの円盤を保存するファイルに付ける文</summary>
+    /// <param name="what">何の画像か</param>
+    /// <param name="picture">true なら画素の値は表示の色、false なら計算した強度</param>
+    /// <param name="geometry">画素の大きさなど</param>
+    internal string DescribeDisks(string what, bool picture, string geometry) => "ReciPro: " + RunConditions.ToAscii([
+        picture ? $"picture of the {what} (the pixel values are display colors, not intensities)" : $"intensity of the {what} (incident beam = 1{(CompletedRun.Conditions.Method == "CBED" ? ", the overlapping disks are added" : "")})",
+        geometry, FormattableString.Invariant($"thickness {ShownThickness:g6} nm"), .. CompletedRun.Lines, $"ReciPro {Version.VersionAndDate}"]);
     /// <summary>270101Cl 追加: 表示中の結果の弱い回折波の補正 (on・off・not used と理由)。まだ計算していなければ空</summary>
     public string WeakBeamCorrection { get; private set; } = "";
     /// <summary>261118Cl 追加 (codex2 第 11 回): 最後の計算の失敗の文 (成功で null)。失敗の後も前の円盤を表示し続けるので、回折の画面のマクロの保存はこれを見る。
@@ -149,6 +160,8 @@ public partial class FormDiffractionSimulatorCBED : FormBase
     }
     private Vector3DBase[] completedDirections;
     private double completedAlphaMax;
+    /// <summary>270102Cl 追加: 表示中の結果を計算した収束半角 (rad)</summary>
+    internal double CompletedAlphaMax => completedAlphaMax;
     /// <summary>261105Cl 追加: 最後に完了した run の厚みの列 (nm)。trackBarOutputThickness の値はこの添字</summary>
     public double[] CompletedThicknesses { get; private set; } = [];
 
@@ -470,6 +483,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
             // completedDisks = bethe.Disks; // 261118Cl 変更前
             completedDisks = result.Disks;
             CompletedBeams = result.Beams; // 261118Cl 追加 (codex2 第 6 回)
+            CompletedRun = result.Run; // 270102Cl 追加
             // LastRunFailure = null; // 261118Cl 追加 (codex2 第 11 回) // 261118Cl 変更前 (第 12 回: 冒頭で確定する)
             completedDirections = Directions;
             completedAlphaMax = runningAlphaMax;

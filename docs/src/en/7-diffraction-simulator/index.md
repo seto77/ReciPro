@@ -74,9 +74,9 @@ The **Mouse position:** line above the pattern shows, for the cursor position, *
 
 | Menu item | Description |
 |-----------|-------------|
-| **Save image** | Save the displayed diffraction pattern, **As image (PNG format)** or **As metafile (EMF/SVG/PDF)**. The file type in the save dialog chooses the metafile format. Spots, indices and labels are kept as vectors; in PDF some text can be converted to outlines. |
+| **Save image** | Save the displayed diffraction pattern, **As image (PNG format)** or **As metafile (EMF/SVG/PDF)**. The file type in the save dialog chooses the metafile format. Spots, indices and labels are kept as vectors; in PDF some text can be converted to outlines. PNG files also record the calculation conditions as text (*Description*). |
 | **Save detector area** | Save only the detector area (PNG / EMF / SVG / PDF) on the detector's pixel grid. Shown only while the detector area is displayed. If an overlapped image is loaded, you are asked whether to include it. |
-| **Save CBED disks** | CBED mode only: save the computed disks **As individual images (PNG / TIFF format)** or **as collective image (PNG / Tiff format)**. Always the CBED disks, also while the detector area is displayed. |
+| **Save CBED disks** | CBED mode only: save the computed disks **As individual images (PNG / TIFF format)** or **as collective image (PNG / Tiff format)**. Always the CBED disks, also while the detector area is displayed. TIFF holds the calculated intensity (incident beam = 1), regardless of the brightness and γ settings; PNG holds the displayed colors. Both record the calculation conditions as text. |
 | **Copy** | Copy the displayed image to the clipboard (**as image** / **as metafile (EMF)**). |
 | **Copy detector area** | Copy the same area as **Save detector area** to the clipboard. |
 | **Copy CBED disks** | CBED mode only: copy the disks **as collective image**. |
