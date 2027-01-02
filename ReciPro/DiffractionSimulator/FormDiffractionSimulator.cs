@@ -413,9 +413,9 @@ public partial class FormDiffractionSimulator : FormBase
         get
         {
 
-            if (comboBoxCenter.SelectedIndex == 0)//direct spot
+            if (comboBoxCenter.SelectedIndex == 0)//foot of perpendicular from sample (270102Cl 訂正: 次の行と逆だった)
                 return new PointD(0, 0);
-            else if (comboBoxCenter.SelectedIndex == 1)//foot of perpendicular from sample
+            else if (comboBoxCenter.SelectedIndex == 1)//direct spot
                 return -ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0));
             else//検出器の中心
             {
@@ -653,9 +653,9 @@ public partial class FormDiffractionSimulator : FormBase
         if (Visible)
         {
             Foot = new PointD(0, 0);
-            SetVector();
-
-            Draw();
+            //SetVector(); // 270102Cl 変更前 (2 行): 「検出器の中心」「直接スポット」に固定していても、開き直すと中心が戻っていた
+            //Draw();
+            DetectorChanged(); // 270102Cl 変更
 
             if (radioButtonBeamConvergence.Checked)
                 FormDiffractionSimulatorCBED.Visible = true;
@@ -943,7 +943,9 @@ public partial class FormDiffractionSimulator : FormBase
         {
             // if (FormDiffractionSimulatorCBED.LastRunFailure is { } cbedFailure) // 261118Cl 追加 (codex2 第 11 回): 表示するのは前の計算の円盤 // 261118Cl 変更前 (第 12 回: 上へ)
             //     layerFailures.Add($"CBED: the last calculation failed and the disks shown are from the previous calculation ({cbedFailure})");
-            foreach (var disk in FormDiffractionSimulatorCBED.Disks.Where(d => d.Bitmap != null))
+            FormDiffractionSimulatorCBED.PlaceDisks(); // 270102Cl 追加: カメラ長・電圧・検出器の傾きを変えた後も、ガイド円・菊池線と同じ位置に描く
+            //foreach (var disk in FormDiffractionSimulatorCBED.Disks.Where(d => d.Bitmap != null)) // 270102Cl 変更前
+            foreach (var disk in FormDiffractionSimulatorCBED.Disks.Where(d => d.Bitmap != null && Math.Abs(d.Center.X) + Math.Abs(d.Center.Y) < 1E6)) // 270102Cl 変更: 検出器の傾きが 90° に近いと、投影できない円盤がある
             {
                 //260717Cl 変更: 外側の start/end を上書きしていたためローカル変数化 (後続の検出器枠線での再計算も不要に)
                 PointD diskStart = disk.Center - disk.Size / 2, diskEnd = disk.Center + disk.Size / 2;
@@ -1032,6 +1034,8 @@ public partial class FormDiffractionSimulator : FormBase
             //     FormDiffractionBeamTable.SetTable(Energy, MainCrystalDynamicalFailure == null ? MainCrystalDynamicalBeams ?? formMain.Crystal.Bethe.Beams : [], MainCrystalDynamicalFailure);
             else if (radioButtonIntensityDynamical.Checked) // 261118Cl 変更 (codex2 第 12 回): 今の条件で計算した反射だけ (未計算・失敗は空と理由)。261118Cl (第 14 回) 失敗も今の条件のものだけ
                 FormDiffractionBeamTable.SetTable(Energy, CurrentMainCrystalDynamicalBeams ?? [], CurrentMainCrystalDynamicalFailure ?? (CurrentMainCrystalDynamicalBeams == null ? "The dynamical spots have not been computed for the current conditions (show the diffraction spots)." : null));
+            else if (!toolStripButtonDiffractionSpots.Checked) // 270102Cl 追加: 斑点を描かないと、載せる反射の選び (Flag2) が前の方位のまま
+                FormDiffractionBeamTable.SetTable(Energy, [], "The diffraction spots have not been computed for the current conditions (show the diffraction spots).");
             else
                 FormDiffractionBeamTable.SetTable(Energy, formMain.Crystal);
         }
@@ -2488,7 +2492,9 @@ public partial class FormDiffractionSimulator : FormBase
 
     #region 逆格子ベクトル, 菊池線, デバイリングの初期化
     //逆格子ベクトルを設定する
-    public void SetVector(bool renewCrystal = false)
+    //public void SetVector(bool renewCrystal = false) // 270102Cl 旧シグネチャ
+    /// <param name="detectorMinD">270102Cl 追加: 0 より大きければ、画面に見える範囲と表示の設定に依らず、この面間隔 (nm) 以上の反射を全部作る (動的圧縮の像)</param>
+    public void SetVector(bool renewCrystal = false, double detectorMinD = 0)
     {
         if (formMain == null) return;
         if (CancelSetVector) return;
@@ -2533,12 +2539,14 @@ public partial class FormDiffractionSimulator : FormBase
              Enumerable.Range(0,width).Select(w => convertScreenToReciprocal(w, height, false).Length ).Min(), // 261111Cl 変更: ZLinq を外したので標準 LINQ
             }.Min());
         //最大、最小のd値を決定 ここまで
+        if (detectorMinD > 0) (minD, maxD) = (detectorMinD, double.PositiveInfinity); // 270102Cl 追加
 
         //260606Cl X線異常分散 f'/f'' を構造因子へ反映するか。上で設定した Enabled(単色X線=平行/X線歳差のみ。Back Laue 等で無効)に集約済みの条件を再利用し二重管理を避ける。
         bool useAnomalousDispersion = checkBoxAnomalousDispersion.Checked && checkBoxAnomalousDispersion.Enabled;
 
         //if (toolStripButtonDiffractionSpots.Checked) // 261105Cl 変更前 (監査 C12): Spots を外して菊池線だけのとき、菊池線の候補の元 (VectorOfG) が作り直されず、波長などを変えても古いまま (未作成なら何も出ない)
-        if (toolStripButtonDiffractionSpots.Checked || toolStripButtonKikuchiLines.Checked) // 261105Cl
+        //if (toolStripButtonDiffractionSpots.Checked || toolStripButtonKikuchiLines.Checked) // 261105Cl // 270102Cl 変更前
+        if (toolStripButtonDiffractionSpots.Checked || toolStripButtonKikuchiLines.Checked || detectorMinD > 0) // 270102Cl 変更
         {
             if (radioButtonBeamBackLaue.Checked)//Back Laueのとき
             {
@@ -2594,11 +2602,15 @@ public partial class FormDiffractionSimulator : FormBase
             // 261212Cl 追加 (Q3、codex2 査読): 動力学のバンドでは、候補の反射を選ぶ構造因子も、B 未設定の席を 0.5 Å² で補った写しから求める (プロファイルの計算と同じ B)。
             //   元の結晶の VectorOfG (スポットと幾何・運動学の線) は変えない
             var lineCrystal = formMain.Crystal;
-            if (KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron && lineCrystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf)))
+            // 270102Cl 変更: 直接スポットが画面の外にあると maxD が有限になり、低次の反射の (いちばん強い) 菊池線が候補から落ちていた。菊池線は直接スポットから離れた所も通るので、低次の側は切らない
+            //if (KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron && lineCrystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf))) // 270102Cl 変更前
+            var fillB = KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron && lineCrystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf));
+            if (fillB || !double.IsInfinity(maxD))
             {
                 lineCrystal = new Crystal(lineCrystal);
-                lineCrystal.FillMissingB();
-                lineCrystal.SetVectorOfG(minD, maxD, Source);
+                if (fillB) lineCrystal.FillMissingB();
+                //lineCrystal.SetVectorOfG(minD, maxD, Source); // 270102Cl 変更前
+                lineCrystal.SetVectorOfG(minD, double.PositiveInfinity, Source, xrayEnergyKeV: Energy, anomalousDispersion: useAnomalousDispersion);
             }
             // 261105Cl 変更 (監査 C8): formMain.Crystal.VectorOfG_KikuchiLine (EBSD と共有) でなく、この画面の kikuchiLines に入れる
             List<Vector3D> lines; // 261220Ch
@@ -3275,8 +3287,12 @@ public partial class FormDiffractionSimulator : FormBase
             sb.AppendLine($"Intensity calculation:\t{CalcMode switch { CalcModes.Excitation => "Excitation error only", CalcModes.Kinematical => "Kinematical", _ => "Dynamical" }}"); // 261105Cl
             if (CalcMode == CalcModes.Dynamical) // 261105Cl 追加: 動力学の計算条件
             {
-                sb.AppendLine($"Thickness:\t{Thickness} nm"); // 261105Cl
-                sb.AppendLine($"Number of diffracted waves:\t{NumberOfDiffractedWaves}"); // 261105Cl
+                //sb.AppendLine($"Thickness:\t{Thickness} nm"); // 261105Cl // 270102Cl 変更前 (2 行): 収束ビームでも、使っていない平行ビームの欄の値を書いていた
+                //sb.AppendLine($"Number of diffracted waves:\t{NumberOfDiffractedWaves}"); // 261105Cl
+                var cbed = BeamMode == BeamModes.Convergence ? FormDiffractionSimulatorCBED : null; // 270102Cl 追加
+                sb.AppendLine($"Thickness:\t{(cbed != null ? cbed.textBoxThickness.Text : Thickness.ToString())} nm"); // 270102Cl 変更: 収束ビームでは、表示中の円盤の厚さ
+                sb.AppendLine($"Number of diffracted waves:\t{cbed?.MaxNumOfBloch ?? NumberOfDiffractedWaves}"); // 270102Cl 変更
+                if (cbed != null) sb.AppendLine($"Convergence semi-angle:\t{cbed.AlphaMax * 1000:g6} mrad"); // 270102Cl 追加
                 if (BeamMode == BeamModes.PrecessionElectron) // 261105Cl
                     //sb.AppendLine($"Precession semi-angle:\t{numericBoxPED_Semiangle.Value} mrad"); // 261105Cl // 261106Cl 変更前
                 {
@@ -3285,6 +3301,7 @@ public partial class FormDiffractionSimulator : FormBase
                 }
             }
             sb.AppendLine($"Tau:\t{Tau / Math.PI * 180}");
+            sb.AppendLine($"Phi:\t{Phi / Math.PI * 180}"); // 270102Cl 追加: 傾斜の軸の向きが無いと、配置を再現できない
             sb.AppendLine($"Image name:\t{fdsg.textBoxFileName.Text}");
             sb.AppendLine($"Detector width:\t{fdsg.DetectorWidth}");
             sb.AppendLine($"Detector height:\t{fdsg.DetectorHeight}");
@@ -3605,6 +3622,8 @@ public partial class FormDiffractionSimulator : FormBase
         //     FormDiffractionBeamTable.SetTable(Energy, MainCrystalDynamicalFailure == null ? MainCrystalDynamicalBeams ?? formMain.Crystal.Bethe.Beams : [], MainCrystalDynamicalFailure);
         else if (radioButtonIntensityDynamical.Checked) // 261118Cl 変更 (codex2 第 12 回): 今の条件で計算した反射だけ。261118Cl (第 14 回) 失敗も今の条件のものだけ
             FormDiffractionBeamTable.SetTable(Energy, CurrentMainCrystalDynamicalBeams ?? [], CurrentMainCrystalDynamicalFailure ?? (CurrentMainCrystalDynamicalBeams == null ? "The dynamical spots have not been computed for the current conditions (show the diffraction spots)." : null));
+        else if (!toolStripButtonDiffractionSpots.Checked) // 270102Cl 追加 (Draw と同じ)
+            FormDiffractionBeamTable.SetTable(Energy, [], "The diffraction spots have not been computed for the current conditions (show the diffraction spots).");
         else
             FormDiffractionBeamTable.SetTable(Energy, formMain.Crystal);
     }
@@ -3616,6 +3635,15 @@ public partial class FormDiffractionSimulator : FormBase
     private void ButtonResetCenter_Click(object sender, EventArgs e)
     {
         Foot = FixedCenter;
+        SetVector(); // 270102Cl 追加: 見える範囲が変わるので、反射を作り直す (直接スポットのまわりの反射が抜けたままだった)
+        Draw();
+    }
+
+    /// <summary>270102Cl 追加: 検出器の条件 (カメラ長・傾き・大きさ・位置) が変わったとき、中心を固定していれば合わせ直し、見える範囲の反射を作り直して描く</summary>
+    internal void DetectorChanged()
+    {
+        if (IsCenterFixed) Foot = FixedCenter;
+        SetVector();
         Draw();
     }
 
@@ -3821,7 +3849,8 @@ public partial class FormDiffractionSimulator : FormBase
             var imageArray = new float[width * height];
 
             if (FormDiffractionSimulatorCBED.Visible && FormDiffractionSimulatorCBED.Disks != null)
-                foreach (var disk in FormDiffractionSimulatorCBED.Disks.Where(d => d.Bitmap != null))
+                //foreach (var disk in FormDiffractionSimulatorCBED.Disks.Where(d => d.Bitmap != null)) // 270102Cl 変更前
+                foreach (var disk in FormDiffractionSimulatorCBED.Disks.Where(d => d.Bitmap != null && Math.Abs(d.Center.X) + Math.Abs(d.Center.Y) < 1E6)) // 270102Cl 変更 (Draw と同じ)
                 {
                     var diskCenterInPixel = new Point((int)(disk.Center.X / resolution + center.X + 0.5), (int)(disk.Center.Y / resolution + center.Y + 0.5));
                     var diskWidthInPixel = disk.PixelSize.Width;
@@ -4074,7 +4103,8 @@ public partial class FormDiffractionSimulator : FormBase
                 var coeff = originalResolution / Resolution;
 
                 graphicsBox.ClientSize = new Size((int)(originalSize.Width * coeff), (int)(originalSize.Height * coeff));
-                Foot = new PointD(0, 0);
+                //Foot = new PointD(0, 0); // 270102Cl 変更前
+                Foot = -ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0)); // 270102Cl 変更: 直接スポットを中心に (検出器の傾きが無ければ旧と同じ)
 
                 SaveOrCopy(save, asImage, drawOverlappedImage, filename, tiff: asTiff); // 261220Ch
             }
@@ -4166,7 +4196,8 @@ public partial class FormDiffractionSimulator : FormBase
 
     private readonly System.Threading.Lock lockObj = new();
     private readonly List<GLObject> ewaldList = [];
-    private (double maxAngle, double ewaldRadius, bool Precession) beforeEwald = (0, 0, false);
+    //private (double maxAngle, double ewaldRadius, bool Precession) beforeEwald = (0, 0, false); // 270102Cl 変更前
+    private (double maxAngle, double ewaldRadius, bool Precession, int Argb) beforeEwald = (0, 0, false, 0); // 270102Cl 変更: 球の色を変えても作り直されなかった
     private void Draw3D()
     {
         var r = EwaldRadius;
@@ -4195,9 +4226,10 @@ public partial class FormDiffractionSimulator : FormBase
         #region エワルド球の描画
         if (checkBox3D_EwaldSphere.Checked)
         {
-            if (beforeEwald != (maxAngle, r, precession))
+            var ewald = (maxAngle, r, precession, colorControl3D_EwaldSphere.Color.ToArgb()); // 270102Cl 変更
+            if (beforeEwald != ewald)
             {
-                beforeEwald = (maxAngle, r, precession);
+                beforeEwald = ewald;
                 ewaldList.Clear();
                 int div1 = 45, div2 = 60;
                 // var rot = ValueEnumerable.Range(0, div2 + 1).Select(n => Matrix3D.Rot(new V3(0, 0, 1), 2 * Math.PI * n / div2)).ToList(); // 261111Cl 変更前
@@ -4518,6 +4550,7 @@ public partial class FormDiffractionSimulator : FormBase
     public void UpdatePlaneIndices()
     {
         FormDiffractionBeamTable?.UpdatePlaneIndices(formMain.MillerBravaisActive); // (260426Ch)
+        formPrecessionStepComparison?.UpdatePlaneIndices(); // 270102Cl 追加
         Draw();
     }
 

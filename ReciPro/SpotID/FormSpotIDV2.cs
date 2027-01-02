@@ -932,7 +932,8 @@ public partial class FormSpotIDV2 : FormBase
             if (dataSet.DataTableSpot.Count == 0) spotTableHasLegacyIntensity = false; // 261126Cl 追加: 旧い定義の行は残っていない
         }
         discardStaleCandidates(); // 261231Cl 追加
-        scalablePictureBoxAdvanced.Symbols?.RemoveAll(s => s.Tag == tagObsSpot);
+        //scalablePictureBoxAdvanced.Symbols?.RemoveAll(s => s.Tag == tagObsSpot); // 270102Cl 変更前
+        scalablePictureBoxAdvanced.Symbols?.RemoveAll(s => s.Tag == tagObsSpot || s.Tag == tagScale); // 270102Cl 変更: スポットが無くなったら、ガイド円も消す (別の画像を読んでも、前の中心の円が残っていた)
         if (dataSet.DataTableSpot.Spots != null)
         {
             var current = -1;
@@ -951,10 +952,11 @@ public partial class FormSpotIDV2 : FormBase
                 //symbol.Bold = i == current;
                 //scalablePictureBoxAdvanced.Symbols.Add(symbol);
                 var (color, darkColor) = p.Direct ? (Color.Pink, Color.DarkRed) : (Color.LightBlue, Color.DarkBlue); // 261230Cl 変更: 違うのは色だけ
-                scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol(i.ToString(), new PointD(p.X0, p.Y0), p.Range, color, 5, color, darkColor) { Tag = tagObsSpot, Bold = i == current }); // 261230Cl 変更
+                scalablePictureBoxAdvanced.Symbols.Add(new ScalablePictureBox.Symbol(i.ToString(), new PointD(p.X0, p.Y0), p.Range, color, 5, color, darkColor)
+                    { Tag = tagObsSpot, Bold = i == current, SymbolVisible = checkBoxShowObsSpotSymbol.Checked, LabelVisible = checkBoxShowObsSpotLabel.Checked }); // 261230Cl 変更 // 270102Cl 変更: 表示のチェックに合わせる (作り直すたびに、消した記号・番号が戻っていた)
             }
 
-            scalablePictureBoxAdvanced.Symbols?.RemoveAll(s => s.Tag == tagScale);
+            //scalablePictureBoxAdvanced.Symbols?.RemoveAll(s => s.Tag == tagScale); // 270102Cl 変更前 (上へ移した)
             if (checkBoxGuideCircles.Checked)
             {
                 var max = (int)(scalablePictureBoxAdvanced.PseudoBitmap.Width / 2 / 50);
@@ -2257,6 +2259,9 @@ public partial class FormSpotIDV2 : FormBase
 
     #region 各種イベント
 
+    /// <summary>270102Cl 追加: 主画面の 4 指数の切り替えを、計算したスポットの名札に伝える</summary>
+    internal void UpdatePlaneIndices() { showPredictedSpots(); checkBoxShowObsSpots_CheckedChanged(this, EventArgs.Empty); }
+
     /// <summary>シンボル、ラベルの表示のチェックボックスイベント</summary>
     private void checkBoxShowObsSpots_CheckedChanged(object sender, EventArgs e)
     {
@@ -2414,6 +2419,7 @@ public partial class FormSpotIDV2 : FormBase
     private long refineStructureVersion;
     /// <summary>261202Cl 追加 (B1 の続き、codex2 第 44 回): 精密化を受理した時点の異方性の吸収の形 (CBED も Tensor を使う)。完了の時点で違えば (計算中にオプションを切り替えた)、結果を適用しない</summary>
     private AnisotropicAbsorptionModel refineAbsorption;
+    private ElasticIonModel refineIonModel; // 270102Cl 追加: 同じく、イオンの散乱因子の使い方
     /// <summary>261118Cl 追加 (codex2 の単位 5): 受理された精密化の CBED の run (進捗の分母) と、開始時に選んでいた粒 (完了の処理で読み直さない)</summary>
     private BetheMethod.CbedRunInfo refineRun;
     private Grain refineGrain;
@@ -2451,6 +2457,7 @@ public partial class FormSpotIDV2 : FormBase
         refineCrystal = FormMain.Crystal; // 261105Cl 追加
         refineStructureVersion = refineCrystal.StructureVersion; // 261130Cl 追加 (コード 8)
         refineAbsorption = BetheMethod.AnisotropicAbsorption; // 261202Cl 追加 (B1 の続き): RunCBED が受理のときに読む値と同じ
+        refineIonModel = BetheMethod.ElasticIonModel; // 270102Cl 追加
         clearStatusLabel();
         toolStripProgressBar.Value = toolStripProgressBar.Minimum; // 261221Ch 追加: 方向の採点を 1 段で表示
         sw.Restart(); // 261105Cl 追加: 進捗表示の経過時間をこの計算の開始から数える (旧はスポット検出・同定のときの時刻からの経過を表示していた)
@@ -2628,17 +2635,28 @@ public partial class FormSpotIDV2 : FormBase
             return;
         }
         // 261202Cl 追加 (B1 の続き、codex2 第 44 回): 計算中に吸収の形 (オプション ▸ 吸収に原子変位テンソルをそのまま使う) を切り替えたら、前の形の結果なので適用しない
-        if (BetheMethod.AnisotropicAbsorption != refineAbsorption)
+        //if (BetheMethod.AnisotropicAbsorption != refineAbsorption) // 270102Cl 変更前
+        if (BetheMethod.AnisotropicAbsorption != refineAbsorption || BetheMethod.ElasticIonModel != refineIonModel) // 270102Cl 変更: イオンの散乱因子の切り替えも同じ扱い
         {
             toolStripStatusLabelRefine.Text = Localization.Loc(
-                en: "Refinement not applied: the absorption option (full displacement tensor) was switched during the calculation. Refine again.",
-                ja: "精密化の結果は適用しませんでした。計算の間に吸収のオプション (原子変位テンソル) が切り替えられました。もう一度精密化してください。");
+                en: "Refinement not applied: the option of the ionic scattering factors or of the absorption (full displacement tensor) was switched during the calculation. Refine again.",
+                ja: "精密化の結果は適用しませんでした。計算の間に、イオン散乱因子または吸収 (原子変位テンソル) のオプションが切り替えられました。もう一度精密化してください。");
+            return;
+        }
+        // 270102Cl 追加: 計算の間に別の画像を読むなどして、候補の表から消えた粒の結果は使わない
+        if (!dataSet.DataTableCandidate.Rows.Cast<DataRow>().Any(r => ((List<Grain>)r["Candidate"]).Contains(grain)))
+        {
+            toolStripStatusLabelRefine.Text = Localization.Loc(
+                en: "Refinement not applied: the grain is no longer in the list of candidates.",
+                ja: "精密化の結果は適用しませんでした。この粒は、もう候補の一覧にありません。");
             return;
         }
         var tilt = Math.Asin(Math.Min(1, Math.Sqrt(bestDirection.X * bestDirection.X + bestDirection.Y * bestDirection.Y))); // 261105Cl 追加
         // grain.Rotation = Matrix3D.Rot(Vector3DBase.VectorProduct(bestDirection, new Vector3DBase(0, 0, -1)), tilt) * grain.Rotation; // 261105Cl 追加 // 261118Cl 変更前
         // 261118Cl 変更 (codex2 第 6 回): 補正の基準は計算した方位 (result.BaseRotation)。完了の時点の粒の方位は、計算中に変わりうる
         grain.Rotation = Matrix3D.Rot(Vector3DBase.VectorProduct(bestDirection, new Vector3DBase(0, 0, -1)), tilt) * result.BaseRotation;
+        var observed = dataSet.DataTableSpot.ReciprocalVectors; // 270102Cl 追加: 位置の残差も、新しい方位で測り直す (同定と同じ定義。前の方位の値が、新しい方位と並んで書き出されていた)
+        grain.Residual = grain.Indices.Average(o => (grain.Rotation * (o.H * refineCrystal.A_Star + o.K * refineCrystal.B_Star + o.L * refineCrystal.C_Star) - observed[o.No]).Length2); // 270102Cl 追加
         // 261105Cl 変更 (監査 I11): 主窓の結晶が計算した結晶のままのときだけ方位を主窓へ設定する (計算中に替えられたときは粒の方位だけ更新する)
         //var applied = FormMain.Crystal == refineCrystal; // 261105Cl 追加 // 261125Cl 変更前
         //var applied = ReferenceEquals(FormMain.Crystal, refineCrystal); // 261125Cl 変更 (codex2 の 11-25 の議論 観点 C §1-1): 中身が同じ別の結晶へ方位・厚さを書かない // 261126Cl 変更前

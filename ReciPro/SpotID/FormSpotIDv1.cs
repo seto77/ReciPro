@@ -351,6 +351,7 @@ public partial class FormSpotIDv1 : FormBase
         //WaveLength = h / Math.Sqrt ( 2 * m0 * e0 * U * ( 1 + e0 * U / 2 / m0 / c^2 ) )
         double WaveLength = UniversalConstants.Convert.EnergyToElectronWaveLength(numericBoxAccVol.Value);                                             // 260522Cl 整理: インライン式 → 既存ヘルパに置換 (重複排除)
         textBoxWaveLength.Text = WaveLength.ToString();
+        textBox_TextChanged(sender, e); // 270102Cl 追加: 入力欄の d・g と図も新しい波長にする
     }
 
     #region L3のInputBoxか角度をクリックされたときの動作

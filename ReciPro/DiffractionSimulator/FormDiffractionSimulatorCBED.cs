@@ -602,25 +602,30 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         if (skipEvent || FormDiffractionSimulator == null || completedDisks == null) // 261105Cl 変更 (監査 #32): 完了した run の結果だけを見る
             return;
 
-        setImagePixelSize();
+        //setImagePixelSize(); // 270102Cl 変更前 (PlaceDisks の中へ)
 
         if (resetDisks || Disks == null)
             setDisks();
         if (Disks == null)
             return;
+        PlaceDisks(); // 270102Cl 追加
 
         //γ値の調整
-        var gamma = trackBarGamma.Value * AngleResolution;
+        //var gamma = trackBarGamma.Value * AngleResolution; // 270102Cl 変更前: カメラ長で強さが変わり、カメラ長を変えた後の描き直しと食い違う
+        var gamma = trackBarGamma.Value * AngleResolution * 1000 / FormDiffractionSimulator.CameraLength2; // 270102Cl 変更: 中心からの角度で決まる強さにする (カメラ長 1000 mm で旧と同じ)
+        var direct = FormDiffractionSimulator.ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0)); // 270102Cl 追加: パターンの中心
         Parallel.For(0, Disks.Length, i =>
         {
             if (Disks[i].PBitmap != null)
             {
                 var pb = Disks[i].PBitmap;
-                var cPos = Disks[i].Center + Disks[i].Size / 2;
+                //var cPos = Disks[i].Center + Disks[i].Size / 2; // 270102Cl 変更前: 円盤の中で点対称に裏返っていて、中心に近い側が明るくなっていた
+                var corner = Disks[i].Center - Disks[i].Size / 2 - direct; // 270102Cl 変更: 描くときと同じく、先頭の画素は左上
                 pb.SrcValuesGray = pb.SrcValuesGrayOriginal.Select((v, n) =>
                 {
                     (int Division, int Modulus) = Miscellaneous.DivMod(n, Disks[i].PixelSize.Width);
-                    var pos = cPos - new PointD(Modulus, Division) * ImagePixelSize;
+                    //var pos = cPos - new PointD(Modulus, Division) * ImagePixelSize; // 270102Cl 変更前
+                    var pos = corner + new PointD(Modulus + 0.5, Division + 0.5) * ImagePixelSize; // 270102Cl 変更
                     return v * Math.Exp(pos.Length * gamma);
                 }).ToArray();
             }
@@ -681,8 +686,9 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         {
             if (disks[i].Amplitudes != null)
             {
-                var v = new { x = disks[i].G.X, y = -disks[i].G.Y, z = -disks[i].G.Z };//ここでベクトルのY,Zの符号を反転
-                var center = Geometry.GetCrossPoint(0, 0, 1, FormDiffractionSimulator.CameraLength2, new Vector3D(0, 0, 0), new Vector3D(v.x, v.y, v.z + FormDiffractionSimulator.EwaldRadius));
+                // 270102Cl 変更前 (2 行): 位置と大きさはここで一度だけ決まり、カメラ長・電圧・検出器の傾きを変えても動かなかった。PlaceDisks で決める
+                //var v = new { x = disks[i].G.X, y = -disks[i].G.Y, z = -disks[i].G.Z };//ここでベクトルのY,Zの符号を反転
+                //var center = Geometry.GetCrossPoint(0, 0, 1, FormDiffractionSimulator.CameraLength2, new Vector3D(0, 0, 0), new Vector3D(v.x, v.y, v.z + FormDiffractionSimulator.EwaldRadius));
                 var pbmp = new PseudoBitmap(disks[i].Amplitudes.Select(amp => amp.MagnitudeSquared()).ToArray(), pixWidth)
                 {
                     ReserveSrcValuesGrayOriginal = true,
@@ -691,12 +697,23 @@ public partial class FormDiffractionSimulatorCBED : FormBase
                 };
 
                 //var realWidth = Math.Tan(AlphaMax) * FormDiffractionSimulator.CameraLength2 * 2; // 261105Cl 変更前
-                var realWidth = Math.Tan(completedAlphaMax) * FormDiffractionSimulator.CameraLength2 * 2; // 261105Cl 変更 (監査 D7): 計算したときの収束半角 (計算後に欄を変えるとディスクの大きさが中身と合わなくなっていた)
+                //var realWidth = Math.Tan(completedAlphaMax) * FormDiffractionSimulator.CameraLength2 * 2; // 261105Cl 変更 (監査 D7): 計算したときの収束半角 (計算後に欄を変えるとディスクの大きさが中身と合わなくなっていた)
 
-                Disks[i] = (disks[i].H, disks[i].K, disks[i].L, center.ToPointD, new SizeD(realWidth, realWidth), new Size(pixWidth, pixWidth), pbmp, null);
+                //Disks[i] = (disks[i].H, disks[i].K, disks[i].L, center.ToPointD, new SizeD(realWidth, realWidth), new Size(pixWidth, pixWidth), pbmp, null); // 270102Cl 変更前
+                Disks[i] = (disks[i].H, disks[i].K, disks[i].L, default, default, new Size(pixWidth, pixWidth), pbmp, null); // 270102Cl 変更
             }
         }
         );
+    }
+
+    /// <summary>270102Cl 追加: 円盤の中心・大きさと画素の大きさを、今のカメラ長・波長・検出器の傾きに合わせる (回折の画面が描くたびに呼ぶ)。
+    /// 中心はガイド円・菊池線と同じ変換。大きさはガイド円と同じく、傾きを見ない (傾き 5° でのずれは半径の 2 % 未満)</summary>
+    internal void PlaceDisks()
+    {
+        setImagePixelSize();
+        var width = Math.Tan(completedAlphaMax) * FormDiffractionSimulator.CameraLength2 * 2; // 計算したときの収束半角
+        for (int i = 0; i < Disks.Length; i++) // G は厚さに依らず同じ
+            (Disks[i].Center, Disks[i].Size) = (FormDiffractionSimulator.ConvertReciprocalToDetector(completedDisks[0][i].G), new SizeD(width, width));
     }
 
     private void TrackBarOutputThickness_Scroll(object sender, EventArgs e)

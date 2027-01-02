@@ -1555,8 +1555,10 @@ public class Macro : MacroBase
         [Help("Gets or sets the detector tilt angle Phi in degrees.")]
         public double PhiInDeg { get => difSim.Phi / Math.PI * 180; set => difSim.Phi = value * Math.PI / 180; }
 
-        [Help("Sets the detector-coordinate position of the image center in mm. (0, 0) corresponds to the foot of the perpendicular from the sample to the detector.", "double x, double y")]
-        public void Foot(double x, double y) { difSim.Foot = new PointD(x, y); }
+        //[Help("Sets the detector-coordinate position of the image center in mm. (0, 0) corresponds to the foot of the perpendicular from the sample to the detector.", "double x, double y")] // 270102Cl 変更前 (符号が逆の説明だった)
+        [Help("Sets the position in mm of the foot of the perpendicular from the sample to the detector, measured from the image center. Turns 'Fix' of the center off.", "double x, double y")] // 270102Cl 変更
+        //public void Foot(double x, double y) { difSim.Foot = new PointD(x, y); } // 270102Cl 変更前
+        public void Foot(double x, double y) { difSim.IsCenterFixed = false; difSim.Foot = new PointD(x, y); difSim.SetVector(); } // 270102Cl 変更: 「中心を固定」を外す (外さないと、次に検出器の条件を変えたときに中心が戻る)。見える範囲の反射も作り直す
 
         [Help("Gets or sets whether the final screen rendering step is skipped. Spot positions are still calculated.")]
         public bool SkipRendering { get => difSim.SkipRendering; set => difSim.SkipRendering = value; }

@@ -38,10 +38,12 @@ namespace ReciPro
             this.zoneAxis = zoneaxis;
 
             //260425Cl Miller-Bravais 判定はループ外で一度だけ取得
-            var useMB = formTEMID?.formMain?.MillerBravaisActive ?? false;
+            //var useMB = formTEMID?.formMain?.MillerBravaisActive ?? false; // 270102Cl 変更前: 今の主画面の結晶で決めた形を、別の結晶の候補にも使っていた
+            var useMB = formTEMID?.formMain?.UseMillerBravais ?? false; // 270102Cl 変更: 4 指数にするかは候補の結晶ごとに決める (Spot ID v2 と同じ)
             for (int i = 0; i < zoneaxis.Count; i++)
                 if (zoneaxis[i].plane1.IsRootIndex)
-                    dataSet.Tables[0].Rows.Add(GetTableRows(i, photo, zoneaxis[i], useMB));            // 260425Cl Miller-Bravais 4 指数対応
+                    //dataSet.Tables[0].Rows.Add(GetTableRows(i, photo, zoneaxis[i], useMB));            // 260425Cl Miller-Bravais 4 指数対応 // 270102Cl 変更前
+                    dataSet.Tables[0].Rows.Add(GetTableRows(i, photo, zoneaxis[i], useMB && zoneaxis[i].Phase.MillerBravaisCapable)); // 270102Cl 変更
             // 261105Cl 変更 (監査 I5): 列を番号でなく列そのもので指定する。先頭に Phase 列が入ってから番号が 1 つずれ、
             //  3 辺モードで d3 が隠れて θ が出たまま、2 辺と角度のモードで d2 が隠れて g3 の d (d3) が出ていた。
             //  本来の意図: 3 辺モードは g3・d3 を出して θ を隠す、2 辺と角度のモードは g3・d3 を隠して θ を出す
@@ -127,6 +129,7 @@ namespace ReciPro
                         break;
                     }
                 }
+                if (formTEMID.formMain.Crystal != zoneAxis[i].Phase) return; // 270102Cl 追加: 検索の後に一覧から消した・編集した結晶の候補で、別の結晶を回さない
                 formTEMID.formMain.SetRotation(Euler.SerchEulerAngleFromZoneAxes(zoneAxis[i], formTEMID.formMain.Crystal));
             }
         }
@@ -154,6 +157,7 @@ namespace ReciPro
                 }
             }
 
+            if (formTEMID.formMain.Crystal != zoneAxes[i].Za1.Phase) return; // 270102Cl 追加: 同上
             if (zoneAxes[i].IsTwoPhoho)
                 formTEMID.formMain.SetRotation(Euler.SerchEulerAngleFromZoneAxes(zoneAxes[i].Za1, zoneAxes[i].Za2, formTEMID.formMain.Crystal));
             else

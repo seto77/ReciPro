@@ -172,7 +172,7 @@ Eulerwinkel sind bei θ = 0 oder 180° nicht eindeutig: `GetEuler()` kann für d
 |----------|-------------|
 | `Tau` / `TauInDeg` | Detektor-Kippwinkel τ (rad / Grad) |
 | `Phi` / `PhiInDeg` | Detektor-Rotationsachse φ (rad / Grad) |
-| `Foot(x, y)` | Position (mm) des Fußpunkts des Lots von der Probe auf den Detektor, gemessen von der Bildmitte; die Bildmitte selbst liegt bei den Detektorkoordinaten (−x, −y) |
+| `Foot(x, y)` | Position (mm) des Fußpunkts des Lots von der Probe auf den Detektor, gemessen von der Bildmitte; die Bildmitte selbst liegt bei den Detektorkoordinaten (−x, −y). Schaltet **Fest** aus |
 
 ### Halterneigung und CBED
 

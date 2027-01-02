@@ -165,6 +165,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         //toolStripStatusLabel1.Text = "Elapsed time: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f1") + " s, Completed!";
         // 261105Cl 変更 (監査 D14): 例外でも結晶・方位・描画を必ず元に戻し、理由をステータスバーに出す
         trackBarAdvancedTime.Enabled = AllowDrop = false; // 261231Cl 追加: 計算の途中でプロファイルを替えると、Ω の段ごとに違うものを計算し、進捗も合わなくなる
+        setInputs(false); // 270102Cl 追加
         buttonSimulate.Enabled = false; // 261231Cl 追加: 計算の途中の Application.DoEvents でもう一度始まると、圧縮した途中の結晶が元の結晶として控えられ、元に戻らなくなる
         toolStripProgressBar.Value = 0; // 261231Cl 追加 (execute から移した): 進捗は Ω の全段の通し
         try
@@ -191,7 +192,12 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             RevertCrystal();
             FormDiffractionSimulator.SkipDrawing = FormDiffractionSimulator.formMain.SkipDrawing = false;
             buttonSimulate.Enabled = trackBarAdvancedTime.Enabled = AllowDrop = true; // 261231Cl 追加
+            setInputs(true); // 270102Cl 追加
         }
+
+        // 270102Cl 追加: 層ごとの Application.DoEvents の間に条件を変えると、前後の条件の強度が 1 枚の像に足されていた。主画面で別の結晶を選ぶと、その結晶を変形して計算を続けていた
+        void setInputs(bool enabled) => groupBoxSampleParameters.Enabled = groupBoxCompressionModel.Enabled = groupBoxOutputParameters.Enabled = graphControl.Enabled
+            = trackBarAdvancedFront.Enabled = trackBarAdvancedBack.Enabled = FormDiffractionSimulator.formMain.Enabled = enabled;
     }
 
     //private void execute(string filename = "") // 261231Cl 変更前のシグネチャ
@@ -270,7 +276,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         double thetaC_A = numericBoxCompressedThetaA.RadianValue, thetaC_B = numericBoxCompressedThetaB.RadianValue;
         double thetaR_A = numericBoxReleasedThetaA.RadianValue, thetaR_B = numericBoxReleasedThetaB.RadianValue;
         var absorption = 1.0;
-        var compiledImage = new double[FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorWidth * FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorHeight];
+        //var compiledImage = new double[FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorWidth * FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorHeight]; // 270102Cl 変更前
+        var compiledImage = new double[fdsg.DetectorWidth * fdsg.DetectorHeight]; // 270102Cl 変更
         var spots = new List<SpotInformation>();
         //long beforeSec = 0; // 261231Cl 変更前
         long beforeSec = sw.ElapsedMilliseconds; // 261231Cl 変更: sw は Ω の全段の通しなので、この段の始まりから数える
@@ -400,7 +407,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             // ここまで
 
             //候補となるgの絞り込み
-            FormDiffractionSimulator.SetVector(true);
+            //FormDiffractionSimulator.SetVector(true); // 270102Cl 変更前: 回折の画面に見えている範囲の反射だけで計算し (検出器のほうが広いと外側が抜け、拡大率で像が変わる)、斑点も菊池線も表示していないと、反射が 1 つも無かった
+            FormDiffractionSimulator.SetVector(true, detectorMinD); // 270102Cl 変更: 検出器に届く反射を全部使う
             List<Vector3D> gVector = new List<Vector3D>();
             foreach (var g in FormDiffractionSimulator.formMain.Crystal.VectorOfG.Where(g => g.Flag1 && g.RelativeIntensity > 1E-6))
             {
@@ -451,14 +459,14 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
 
         for (int j = 0; j < compiledImage.Length; j++)//260717Cl 変更: Select+ToArray の再確保を in-place スケールに
             compiledImage[j] *= 1E6;
-        PseudoBitmap pseud = new(compiledImage, FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorWidth);
+        PseudoBitmap pseud = new(compiledImage, fdsg.DetectorWidth); // 270102Cl 変更 (下も): 始めたときの大きさ (旧 FormDiffractionSimulator.FormDiffractionSimulatorGeometry)
 
         //Tiff.Writer("temp.tif", compiledImage, 2, FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorWidth); // 261105Cl 変更前: 作業ディレクトリ (インストール先など、書けないことがある) に書いていた
         //FormDiffractionSimulator.FormDiffractionSimulatorGeometry.ReadImage("temp.tif");
         //
         //if (filename != "") File.Copy("temp.tif", filename, true);
         var tempFile = Path.Combine(Path.GetTempPath(), "ReciPro_DynamicCompression.tif"); // 261105Cl 変更 (監査 D14): 一時ファイルは一時フォルダに置く
-        Tiff.Writer(tempFile, compiledImage, 2, FormDiffractionSimulator.FormDiffractionSimulatorGeometry.DetectorWidth);
+        Tiff.Writer(tempFile, compiledImage, 2, fdsg.DetectorWidth);
         FormDiffractionSimulator.FormDiffractionSimulatorGeometry.ReadImage(tempFile);
 
         if (filename != "") File.Copy(tempFile, filename, true);
@@ -468,7 +476,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
 
     private double[] getImageData(List<SpotInformation> spots)
     {
-        var fdsg = FormDiffractionSimulator.FormDiffractionSimulatorGeometry;
+        //var fdsg = FormDiffractionSimulator.FormDiffractionSimulatorGeometry; // 270102Cl 変更前 (フィールドの fdsg を使う)
         //Src (mm)をピクセル座標に変換
         var convSrcToPixelInt = new Func<PointD, Point>(p => new Point((int)(p.X / fdsg.DetectorPixelSize + fdsg.FootX + 0.5), (int)(p.Y / fdsg.DetectorPixelSize + fdsg.FootY + 0.5)));
         //Pixel座標をSrc座標に変換
@@ -562,6 +570,10 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
 
     //private double cosTau, sinTau, excitationError, ewaldRadius, cameraLength2, waveLength; // 261105Cl 変更前
     private double excitationError, ewaldRadius, cameraLength2, waveLength; // 261105Cl 変更: cosTau・sinTau (φ = 0 の式) は detectorRotationInv に置き換えた
+    /// <summary>270102Cl 追加: 計算を始めたときの検出器。setParameter で控える (計算の途中で大きさや位置を変えると、ずれた像や例外になっていた)</summary>
+    private (int DetectorWidth, int DetectorHeight, double DetectorPixelSize, double FootX, double FootY) fdsg;
+    /// <summary>270102Cl 追加: 検出器に届く反射の面間隔の下限 (nm)</summary>
+    private double detectorMinD;
     /// <summary>261105Cl 追加 (監査 #17): 親の検出器の回転 (τ, φ) の逆行列 (<see cref="FormDiffractionSimulator.DetectorRotationInv"/>)。setParameter で控える</summary>
     private Matrix3D detectorRotationInv = new();
     //private double spotRadiusOnDetector, error2, error3; // 261230Cl 変更前: error3 は使われていない
@@ -664,6 +676,14 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         startArea = new PointD(double.NaN, double.NaN); // 261105Cl 追加 (監査 D13): 検出器の範囲は IsDetectorArea が初回に控えたまま二度と作り直さず、Geometry 窓で検出器の大きさ・Foot・画素サイズを変えても 1 回目の範囲で判定していた。実行のたびに作り直す
         spotRadiusOnDetector = cameraLength2 * Math.Tan(2 * Math.Asin(waveLength * excitationError / 2));
         error2 = excitationError * excitationError;
+        // 270102Cl 追加: 散乱角が最大になるのは検出器の四隅のどれか。励起誤差の範囲 (3σ) の分だけ広げる
+        var geometry = FormDiffractionSimulator.FormDiffractionSimulatorGeometry;
+        fdsg = (geometry.DetectorWidth, geometry.DetectorHeight, geometry.DetectorPixelSize, geometry.FootX, geometry.FootY);
+        double maxG = 0;
+        foreach (var x in new[] { -fdsg.FootX, fdsg.DetectorWidth - fdsg.FootX })
+            foreach (var y in new[] { -fdsg.FootY, fdsg.DetectorHeight - fdsg.FootY })
+                maxG = Math.Max(maxG, 2 * Math.Sin(Vector3DBase.AngleBetVectors(FormDiffractionSimulator.DetectorRotation * new Vector3DBase(x * fdsg.DetectorPixelSize, y * fdsg.DetectorPixelSize, cameraLength2), new Vector3DBase(0, 0, 1)) / 2) / waveLength);
+        detectorMinD = 1 / (maxG + 3 * excitationError);
         //error3 = excitationError * excitationError * excitationError; // 261230Cl 変更前
     }
 
@@ -717,7 +737,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
     {
         if (startArea.IsNaN)
         {
-            var fdsg = FormDiffractionSimulator.FormDiffractionSimulatorGeometry;
+            //var fdsg = FormDiffractionSimulator.FormDiffractionSimulatorGeometry; // 270102Cl 変更前
             startArea = new PointD(-fdsg.DetectorPixelSize * fdsg.FootX, -fdsg.DetectorPixelSize * fdsg.FootY);
             endArea = new PointD(fdsg.DetectorPixelSize * (fdsg.DetectorWidth - fdsg.FootX), fdsg.DetectorPixelSize * (fdsg.DetectorHeight - fdsg.FootY));
         }

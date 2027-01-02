@@ -1310,9 +1310,11 @@ public partial class FormEBSD : FormBase
             graphControlEnergyProfile.ClearProfile();
             graphControlDepthProfile.ClearProfile();
             composedPatternCache = default; // 古い分布で作った ZNCC 照合用の合成も捨てる
+            Draw(); // 270102Cl 追加: 先に描く (描画が状態の欄を書き換えるので、後に描くと下の知らせがすぐ消えていた)
             toolStripStatusLabelSummary.Text = "Monte Carlo results discarded";
             toolStripStatusLabelDetail.Text = $"The sample tilt was changed to {SampleTiltDegree:g6}°. Run Simulate again"
                 + (MasterPattern != null ? " to weight the master pattern by the BSE distribution (the master pattern does not depend on the tilt and is kept)." : ".");
+            return; // 270102Cl 追加
         }
         Draw();
     }
@@ -1672,7 +1674,7 @@ public partial class FormEBSD : FormBase
 
     /// <summary>EBSD パターン計算に使うラスターサイズ。260723Cl 追加
     /// 260724Cl 変更: 検出器ピクセル数 → graphicsBox の画面ピクセル数 (パターンを検出器矩形でなく視野全体に描くため)。
-    /// メモリ・速度保護のため最大辺 MaxPatternRasterSize にアスペクト比を保ってクランプする。</summary>
+    /// メモリ・速度保護のため、画面では最大辺 MaxPatternRasterSize にアスペクト比を保ってクランプする (270102Cl 変更: 保存・コピーでは MaxExportPixel)。</summary>
     private (int Width, int Height) PatternRasterSize
     {
         get
@@ -1682,7 +1684,9 @@ public partial class FormEBSD : FormBase
             double w = CanvasSize.Width, h = CanvasSize.Height; // 260725Cl 変更: Copy 用オフスクリーン描画に対応 (通常は graphicsBox と同値)
             if (w <= 0 || h <= 0) return (0, 0);
             var max = Math.Max(w, h);
-            if (max > MaxPatternRasterSize) { w *= MaxPatternRasterSize / max; h *= MaxPatternRasterSize / max; }
+            //if (max > MaxPatternRasterSize) { w *= MaxPatternRasterSize / max; h *= MaxPatternRasterSize / max; } // 270102Cl 変更前: 2048 画素を超える検出器の CSV が、縮めた格子の値なのに、検出器の画素の間隔で並んだものと書かれていた
+            double limit = renderCanvasOverride == null ? MaxPatternRasterSize : MaxExportPixel; // 270102Cl 変更
+            if (max > limit) { w *= limit / max; h *= limit / max; }
             return (Math.Max(1, (int)Math.Round(w)), Math.Max(1, (int)Math.Round(h)));
         }
     }
@@ -1701,7 +1705,8 @@ public partial class FormEBSD : FormBase
     {
         // 260724Cl 追加: 検出器面が試料原点を通る退化配置 (CameraLength2≈0) では視線方向が定義できない (ゼロ長ベクトル→NaN)。
         // その場合は古いパターン画像も隠す (patternBitmap は Pbmp 借用参照なので Dispose しない)
-        if (MasterPattern == null || CameraLength2 <= 1E-6) { patternBitmap = null; return; }
+        //if (MasterPattern == null || CameraLength2 <= 1E-6) { patternBitmap = null; return; } // 270102Cl 変更前
+        if (MasterPattern == null || CameraLength2 <= 1E-6) { patternBitmap = null; ebsdValues = []; return; } // 270102Cl 変更: 前の配置の値を残すと、今の配置の値として保存されていた
         if (skipEBSD_Rendering) return;
 
         // int width = graphicsBox.ClientRectangle.Width, height = graphicsBox.ClientRectangle.Height; // 260723Cl 変更前: 画面ピクセル=計算ピクセル (固定表示)
@@ -2819,7 +2824,8 @@ public partial class FormEBSD : FormBase
         //var sw = new Stopwatch(); // 261230Cl 未使用
         //sw.Start();
 
-        var crystal = FormMain.Crystal;
+        //var crystal = FormMain.Crystal; // 270102Cl 変更前: この画面の条件で作った反射が、回折シミュレータの表・マクロの SpotInfo・逆空間の表示に入っていた
+        var crystal = (Crystal)FormMain.Crystal.Clone(); // 270102Cl 変更: 反射の表 (VectorOfG) は写しで作り、元の結晶には菊池線だけを入れる
         buttonFillMissingB.Visible = crystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf)); // 261212Cl 追加 (Q3): B 未設定の席があるときだけ出す。ここは結晶の変更と、窓を開いたときの両方で通る
         crystal.SetVectorOfG(0, 2 / WaveLength, waveLengthControl.WaveSource);
 
@@ -2830,12 +2836,12 @@ public partial class FormEBSD : FormBase
         if (radioButtonKikuchiThresholdOfLength.Checked)
         {
             Crystal.VectorOfG_KikuchiLine =
-            [.. Crystal.VectorOfG.Where(g => g.Length < numericBoxKikuchiThresholdOfLength.Value).OrderByDescending(g => g.Length)];
+            [.. crystal.VectorOfG.Where(g => g.Length < numericBoxKikuchiThresholdOfLength.Value).OrderByDescending(g => g.Length)];
         }
         else
         {
-            var list = Crystal.VectorOfG.OrderByDescending(g => g.RelativeIntensity).ToList();
-            var max = Math.Min(numericBoxKikuchiThresholdOfStructureFactor.ValueInteger, Crystal.VectorOfG.Length);
+            var list = crystal.VectorOfG.OrderByDescending(g => g.RelativeIntensity).ToList(); // 270102Cl 変更 (この 3 か所と上): 旧 Crystal.VectorOfG
+            var max = Math.Min(numericBoxKikuchiThresholdOfStructureFactor.ValueInteger, crystal.VectorOfG.Length);
             // 261230Cl 変更前
             //while (max + 1 < FormMain.Crystal.VectorOfG.Length)
             //{
@@ -2844,7 +2850,8 @@ public partial class FormEBSD : FormBase
             //    else
             //        break;
             //}
-            while (max + 1 < FormMain.Crystal.VectorOfG.Length && SymmetryStatic.CheckEquivalentPlanes(list[max - 1].Index, list[max].Index, Crystal.Symmetry)) // 261230Cl 変更: 等価な面の途中で切らない
+            //while (max + 1 < FormMain.Crystal.VectorOfG.Length && SymmetryStatic.CheckEquivalentPlanes(list[max - 1].Index, list[max].Index, Crystal.Symmetry)) // 261230Cl 変更: 等価な面の途中で切らない // 270102Cl 変更前
+            while (max > 0 && max < crystal.VectorOfG.Length && SymmetryStatic.CheckEquivalentPlanes(list[max - 1].Index, list[max].Index, Crystal.Symmetry)) // 270102Cl 変更: 並びの最後の 1 本も落とさない (回折シミュレータと同じ)
                 max++;
             Crystal.VectorOfG_KikuchiLine = list[0..max];
             Crystal.VectorOfG_KikuchiLine.Reverse();
@@ -3089,8 +3096,6 @@ public partial class FormEBSD : FormBase
         if (w <= 0 || h <= 0) return false;
 
         //極端なズームアウト + Match 時の巨大ビットマップ保護: 最大辺 MaxExportPixel にクランプ (mm 範囲は維持し解像度を粗くする)
-        //260725Cl 注記: パターン本体のラスターは別に MaxPatternRasterSize (2048) でクランプされる (PatternRasterSize)。
-        //検出器が 2048 px を超える場合、"Match detector resolution" でもパターン画像は 2048 から拡大されたものになる (オーバーレイのみ実解像度)
         if (Math.Max(w, h) > MaxExportPixel)
         {
             var scale = (double)MaxExportPixel / Math.Max(w, h);
@@ -3252,7 +3257,7 @@ public partial class FormEBSD : FormBase
     /// <para>⚠ 画素値は「パターンの最小値→0, 最大値→65535」の線形写像。生の強度そのものではないので、
     /// 絶対値が要るときは Save の csv (<see cref="SavePatternValuesAsCsv"/>) を使うこと。
     /// 使った min/max はステータス欄に出す。</para>
-    /// <para>⚠ パターン本体のラスターは <see cref="MaxPatternRasterSize"/> でクランプされる。
+    /// <para>⚠ パターン本体のラスターは <see cref="MaxExportPixel"/> でクランプされる (270102Cl 変更: 旧 MaxPatternRasterSize)。
     /// 出力範囲がそれを超える場合、拡大した絵ではなく**実際に計算した解像度**で書き出す (補間で嵩増ししない)。</para>
     /// </summary>
     /// <returns>書き出せたか、および実際の画素数と写像に使った min/max</returns>
@@ -3348,7 +3353,8 @@ public partial class FormEBSD : FormBase
             DrawEBSD();
             DrawOverlays();
         }
-        if (width <= 0 || height <= 0 || values.Length < width * height) return;
+        //if (width <= 0 || height <= 0 || values.Length < width * height) return; // 270102Cl 変更前: "Saving..." の表示が残った
+        if (width <= 0 || height <= 0 || values.Length < width * height) { toolStripStatusLabelSummary.Text = "No pattern to save"; return; } // 270102Cl 変更
 
         //⚠ 260812Cl: 数値はすべて InvariantCulture で書く。既定の CurrentCulture だと、小数点が `,` のロケール
         //  (独・仏・露・西・伊・葡 = 本アプリが対応している言語) で "0,0123" と書かれ、**区切りの `,` と衝突して
@@ -3365,7 +3371,7 @@ public partial class FormEBSD : FormBase
             // sw.WriteLine(FormattableString.Invariant($"# voltage = {Voltage} kV, detector tilt = {DetTilt} deg, sample tilt = {SmpTilt} deg")); // 261105Cl 変更前
             sw.WriteLine(FormattableString.Invariant($"# voltage = {Voltage} kV, detector tilt = {DetectorTiltDegree} deg, sample tilt = {SampleTiltDegree} deg")); // 261105Cl 変更 (監査 F10): DetTilt・SmpTilt はラジアン (RadianValue) なのに "deg" と書いていた。欄の値 (度) を書く
             sw.WriteLine(FormattableString.Invariant($"# detector X/Y/Z = {DetX} / {DetY} / {DetZ} mm"));
-            sw.WriteLine(FormattableString.Invariant($"# model = {masterPatternCombinationModel}, with BSE distribution = {checkBoxWithBSEDistribution.Checked}"));
+            sw.WriteLine(FormattableString.Invariant($"# model = {masterPatternCombinationModel}, with BSE distribution = {checkBoxWithBSEDistribution.Checked && EnsureMcDistributionMatchesMasterPattern()}")); // 270102Cl 変更: 描画と同じ判定 (旧はチェックだけを見て、分布が無く 1 枚の断面で描いた値にも True と書いていた)
             sw.WriteLine(FormattableString.Invariant($"# energy index = {trackBarOutputEnergy.Value}, depth index = {trackBarOutputThickness.Value}"));
             // var (min, max) = values.MinMax(); // 261111Cl 変更前
             var (min, max) = values.MinMaxIgnoreNaN(); // 261111Cl 変更: NaN を除いた最小・最大 (作者判断。SimdLinq を外したため)
@@ -3710,6 +3716,7 @@ public partial class FormEBSD : FormBase
             if (!reusedMonteCarlo) // 261221Ch 変更: 同じ電子列の極点図用ベクトルを再確保しない
                 poleFigureControl.Vectors = [.. BSEs.Select(e => new V4(poleFigureRotation * e.Vec, e.Energy))];
             CalcStatistics();
+            if (!reusePrevious && MasterPattern != null) Draw(); // 270102Cl 追加: BSE だけを計算し直したとき、パターンが前の分布のままだった (構築の前段では、古いマスターパターンなので描かない)
 
             masterPatternMonteCarloElapsedMilliseconds = monteCarloStopwatch.ElapsedMilliseconds; // (260327Ch) MC 本体と fitting、統計更新まで含めた時間
             toolStripProgressBar.Value = 100;

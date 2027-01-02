@@ -172,7 +172,7 @@ Euler angles are not unique at θ = 0 or 180°: `GetEuler()` may return other nu
 |----------|-------------|
 | `Tau` / `TauInDeg` | Detector tilt angle τ (rad / deg) |
 | `Phi` / `PhiInDeg` | Detector rotation axis φ (rad / deg) |
-| `Foot(x, y)` | Position (mm) of the foot of the perpendicular from the sample to the detector, measured from the image centre; the image centre itself is at detector coordinates (−x, −y) |
+| `Foot(x, y)` | Position (mm) of the foot of the perpendicular from the sample to the detector, measured from the image centre; the image centre itself is at detector coordinates (−x, −y). Turns **Fix** off |
 
 ### Holder tilts and CBED
 

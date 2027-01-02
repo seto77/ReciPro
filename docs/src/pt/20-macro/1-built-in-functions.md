@@ -172,7 +172,7 @@ Os ângulos de Euler não são únicos em θ = 0 ou 180°: `GetEuler()` pode ret
 |----------|-------------|
 | `Tau` / `TauInDeg` | Ângulo de inclinação do detector τ (rad / graus) |
 | `Phi` / `PhiInDeg` | Eixo de rotação do detector φ (rad / graus) |
-| `Foot(x, y)` | Posição (mm) do pé da perpendicular da amostra ao detector, medida a partir do centro da imagem; o próprio centro da imagem fica nas coordenadas do detector (−x, −y) |
+| `Foot(x, y)` | Posição (mm) do pé da perpendicular da amostra ao detector, medida a partir do centro da imagem; o próprio centro da imagem fica nas coordenadas do detector (−x, −y). Desativa **Fixar** |
 
 ### Inclinação do porta-amostras e CBED
 

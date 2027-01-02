@@ -1516,8 +1516,11 @@ public partial class FormStereonet : FormBase
         {
             int n = numericBoxHighStructureFactor.ValueInteger;
 
-            formMain.Crystal.SetVectorOfG(0.0001, waveLengthControl.WaveSource, n * 40, xrayEnergyKeV: waveLengthControl.Energy, anomalousDispersion: useAnomalousDispersion);//260606Cl X線異常分散を反映(既定ON)
-            var vec = formMain.Crystal.VectorOfG;
+            //formMain.Crystal.SetVectorOfG(0.0001, waveLengthControl.WaveSource, n * 40, xrayEnergyKeV: waveLengthControl.Energy, anomalousDispersion: useAnomalousDispersion);//260606Cl X線異常分散を反映(既定ON) // 270102Cl 変更前 (2 行): 回折シミュレータの反射の表を書き換えていた
+            //var vec = formMain.Crystal.VectorOfG;
+            var crystal = (Crystal)formMain.Crystal.Clone(); // 270102Cl 変更: 写しで作る
+            crystal.SetVectorOfG(0.0001, waveLengthControl.WaveSource, n * 40, xrayEnergyKeV: waveLengthControl.Energy, anomalousDispersion: useAnomalousDispersion);//260606Cl X線異常分散を反映(既定ON)
+            var vec = crystal.VectorOfG;
 
             Array.Sort(vec, (g1, g2) => g2.RawIntensity.CompareTo(g1.RawIntensity));
             var maxIntenxity = vec[0].RawIntensity;

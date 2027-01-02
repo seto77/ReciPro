@@ -2356,6 +2356,7 @@ public partial class FormMain : FormBase
     private void toolStripMenuItemUseMillerBravais_CheckedChanged(object sender, EventArgs e)
     {
         UpdatePlaneIndices();
+        FormSpotIDv2?.UpdatePlaneIndices(); // 270102Cl 追加
         // 現在の結晶が 4 指数非対応の場合、トグルしても描画結果は変わらないので Draw() 省略    // 260422Cl
         if (FormDiffractionSimulator != null && FormDiffractionSimulator.Visible && MillerBravaisActive)
             FormDiffractionSimulator.Draw();

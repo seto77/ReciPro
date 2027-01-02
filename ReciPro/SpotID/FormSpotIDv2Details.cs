@@ -59,7 +59,13 @@ public partial class FormSpotIDv2Details : FormBase
         baseTitle ??= Localization.Get(nameof(FormSpotIDv2Details))?.FirstOrDefault(t => t.Ctrl == "this")?.Resolve() ?? Text;
         if (!FormSpotID.spotTableHasLegacyIntensity) Text = baseTitle; // 261126Cl 追加
         if (FormSpotID.bindingSourceObsSpots.Current == null)
+        {
+            // 270102Cl 追加: 消したスポットの断面と線を残さない
+            foreach (var graph in new[] { graphControlSWtoNE, graphControlNWtoSE, graphControlNtoS, graphControlWtoE }) graph.ClearProfile();
+            scalablePictureBoxAdvanced.Symbols = [];
+            scalablePictureBoxAdvanced.Refresh();
             return;
+        }
 
         var srcValues = scalablePictureBoxAdvanced.PseudoBitmap.SrcValuesGray;
 

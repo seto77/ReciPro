@@ -21,7 +21,7 @@ public partial class FormPrecessionStepComparison : FormBase
     /// <summary>表を計算したときの <see cref="CurrentKey"/></summary>
     private (Crystal, string)? tableKey;
     private (Crystal, string) CurrentKey(FormDiffractionSimulator sim) => (sim.formMain.Crystal,
-        FormattableString.Invariant($"{sim.Energy}|{sim.formMain.Crystal?.RotationMatrix.Tuple}|{sim.PrecessionAngle}|{sim.Thickness}|{sim.NumberOfDiffractedWaves}"));
+        FormattableString.Invariant($"{sim.Energy}|{sim.formMain.Crystal?.RotationMatrix.Tuple}|{sim.PrecessionAngle}|{sim.Thickness}|{sim.NumberOfDiffractedWaves}|{BetheMethod.ElasticIonModel}|{BetheMethod.AnisotropicAbsorption}|{sim.formMain.Crystal?.StructureVersion}")); // 270102Cl 変更: 散乱因子・吸収の模型と、結晶の構造の版も
 
     public FormPrecessionStepComparison()
     {
@@ -99,6 +99,9 @@ public partial class FormPrecessionStepComparison : FormBase
 
     private async void buttonCompute_Click(object sender, EventArgs e) => await ComputeAsync();
 
+    /// <summary>270102Cl 追加: i の列の表示を、主画面の 4 指数の設定と、表の結晶に合わせる</summary>
+    internal void UpdatePlaneIndices() => columnI.Visible = tableKey is { } key && FormDiffractionSimulator.formMain.UseMillerBravais && key.Item1.MillerBravaisCapable;
+
     /// <summary>いまの条件で計算して表に出す</summary>
     internal async Task ComputeAsync()
     {
@@ -121,7 +124,8 @@ public partial class FormPrecessionStepComparison : FormBase
         ];
         tableKey = CurrentKey(sim);
         var bethe = crystal.Bethe.CreateDetached(); // 結晶と設定の写し (計算の間に画面で変えても混ざらない)
-        columnI.Visible = sim.formMain.MillerBravaisActive;
+        //columnI.Visible = sim.formMain.MillerBravaisActive; // 270102Cl 変更前
+        UpdatePlaneIndices(); // 270102Cl 変更
         dataGridView.Rows.Clear();
         labelTotal.Text = "";
         toolStripStatusLabel.Text = summary;

@@ -165,6 +165,26 @@ public class AuthorDecisions261231Tests
                     return run(100, 200, base)
                 up, down, free = absorbed(1, 100), absorbed(-1, 100), absorbed(1, 0)
                 assert diff(up, down) < 1e-6 and max(down) < 0.9 * max(free), (max(up), max(down), max(free))
+                # 270102Cl 追加: 回折の画面の拡大率・表示の設定では、像は変わらない
+                resolution, spots = sim.Resolution, field(sim, "toolStripButtonDiffractionSpots")
+                sim.Resolution = resolution / 20
+                assert diff(run(100, 200, base), free) < 1e-9
+                sim.Resolution = resolution; spots.Checked = False
+                assert diff(run(100, 200, base), free) < 1e-9
+                spots.Checked = True
+                # 270102Cl 追加: 計算の途中は条件の欄と主画面を使えない。検出器の中心を動かしても、始めたときの位置で計算する
+                from System.Windows.Forms import Timer
+                seen = []
+                def tick(s, e):
+                    if field(form, "buttonSimulate").Enabled: return
+                    seen.append([field(form, "numericBoxMassAbsorption").Enabled, field(form, "numericBoxUp").Enabled, graph.Enabled, main.Enabled])
+                    geo.FootX = 60
+                timer = Timer(); timer.Interval = 1; timer.Tick += tick; timer.Start()
+                moved = run(0, 200, base); timer.Stop()
+                geo.FootX = 48
+                assert len(seen) > 0 and not any(any(x) for x in seen), seen
+                assert diff(moved, run(0, 200, base)) < 1e-9
+                assert all(x.Enabled for x in (field(form, "numericBoxMassAbsorption"), field(form, "numericBoxUp"), graph, main))
                 """);
             var start = new ProcessStartInfo(McpServerProcess.ExePath)
             {

@@ -585,12 +585,13 @@ public partial class FormImageSimulator : FormBase
         try
         {
             // 261220Ch: 入力途中には計算開始時の警告を出さず、数値がそろうまで予測を保留する。
-            var culture = System.Globalization.CultureInfo.CurrentCulture;
-            var nt = radioButtonSingleMode.Checked || !checkBoxSerialThickness.Checked ? 1 : parseLineList(textBoxThicknessList.Text, culture)?.Length ?? 0;
-            var nf = radioButtonSingleMode.Checked || !checkBoxSerialDefocus.Checked ? 1 : parseLineList(textBoxDefocusList.Text, culture)?.Length ?? 0;
-            if (nt == 0 || nf == 0) { error = "—"; return null; }
+            // 270102Cl 変更前 (4 行): 予測は像の枚数に依らない (枚数を使うのは内部の比較用の方法だけ) のに、リストを読めない間に「—」になると、リストを直しても戻らなかった
+            //var culture = System.Globalization.CultureInfo.CurrentCulture;
+            //var nt = radioButtonSingleMode.Checked || !checkBoxSerialThickness.Checked ? 1 : parseLineList(textBoxThicknessList.Text, culture)?.Length ?? 0;
+            //var nf = radioButtonSingleMode.Checked || !checkBoxSerialDefocus.Checked ? 1 : parseLineList(textBoxDefocusList.Text, culture)?.Length ?? 0;
+            //if (nt == 0 || nf == 0) { error = "—"; return null; }
             // return crystal.Bethe.ForecastStemMethod(StemOptions(), AccVol, crystal.RotationMatrix, STEM_ConvergenceAngle, ThicknessArray.Length * DefocusArray.Length, ImageSize.Width * ImageSize.Height,
-            return crystal.Bethe.ForecastStemMethod(StemOptions(), AccVol, crystal.RotationMatrix, STEM_ConvergenceAngle, nt * nf, ImageSize.Width * ImageSize.Height,
+            return crystal.Bethe.ForecastStemMethod(StemOptions(), AccVol, crystal.RotationMatrix, STEM_ConvergenceAngle, 1, ImageSize.Width * ImageSize.Height,
                 thread: STEM_Thread, edxChannels: EdxEnabled ? AvailableEdxChannels.Length : 0, tdsKernel: STEM_TdsKernel, conventionalBasis: STEM_HolzBothSides != null); // 261220Cl 変更: 旧 edx: EdxEnabled
         }
         catch (Exception ex) { error = ex.Message.Split('\r', '\n')[0]; return null; }
@@ -1256,6 +1257,7 @@ public partial class FormImageSimulator : FormBase
     {
         if (this.Visible)
         {
+            FormMain.toolStripButtonImageSimulator.Checked = true; // 270102Cl 移動 (下から): 回折の画面の絞りの円はこのチェックを見るので、描き直す前に
             CalculateInsideSpotInfo();
             if (FormCTF.Visible)
                 FormCTF.Renew();
@@ -1264,12 +1266,12 @@ public partial class FormImageSimulator : FormBase
             if (checkBoxCalculateEdx is not null && checkBoxCalculateEdx.Checked)
                 RenewEdxChannelList();
             RenewStemMethodForecast(); // 261219Cl 追加
-            FormMain.toolStripButtonImageSimulator.Checked = true;
         }
         else
         {
             FormDiffractionSpotInfo.Visible = false;
             FormMain.toolStripButtonImageSimulator.Checked = false;
+            if (FormMain.FormDiffractionSimulator is { Visible: true } diffraction) diffraction.Draw(); // 270102Cl 追加: 絞りの円を消す
         }
     }
     #endregion 起動、終了関連
@@ -2720,6 +2722,7 @@ public partial class FormImageSimulator : FormBase
 
         if (ImageMode == ImageModes.HRTEM) // 261212Cl 追加: ほかのモードの間の回転・結晶の変更は、本数の欄に届いていない
             CalculateInsideSpotInfo(false);
+        if (Visible && FormMain.FormDiffractionSimulator is { Visible: true } diffraction) diffraction.Draw(); // 270102Cl 追加: 回折の画面の絞りの円を、モードに合わせて出す・消す
     }
 
     #endregion

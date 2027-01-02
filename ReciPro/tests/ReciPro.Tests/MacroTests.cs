@@ -11,7 +11,8 @@ public class MacroCollection { }
 public class MacroTests
 {
     // 261212Ch 追加
-    static void Run(string script, Action<string> check = null)
+    //static void Run(string script, Action<string> check = null) // 270102Cl 変更前
+    internal static void Run(string script, Action<string> check = null) // 270102Cl 変更: ほかの試験のファイルからも使う
     {
         var dir = Directory.CreateTempSubdirectory("recipro_macro_");
         try

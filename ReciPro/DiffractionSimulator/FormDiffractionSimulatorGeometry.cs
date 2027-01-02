@@ -76,7 +76,8 @@ public partial class FormDiffractionSimulatorGeometry : FormBase
     private void checkBoxDetectorSizePosition_CheckedChanged(object sender, EventArgs e)
     {
         groupBoxDetectorAndOverlappedImage.Enabled = checkBoxDetectorSizePosition.Checked;
-        FormDiffractionSimulator.Draw();
+        //FormDiffractionSimulator.Draw(); // 270102Cl 変更前
+        FormDiffractionSimulator.DetectorChanged(); // 270102Cl 変更: 「検出器の中心」は、この欄で変わる
 
         FormDiffractionSimulator.copyDetectorAreaToolStripMenuItem.Visible = checkBoxDetectorSizePosition.Checked;
         FormDiffractionSimulator.saveDetectorAreaToolStripMenuItem.Visible = checkBoxDetectorSizePosition.Checked;
@@ -91,9 +92,9 @@ public partial class FormDiffractionSimulatorGeometry : FormBase
         //   親の欄から来た変更は同じ値なので、親の欄は動かない (NumericBox は同じ値では ValueChanged を出さない)
         FormDiffractionSimulator.CameraLength2 = CameraLength2;
 
-        FormDiffractionSimulator.SetVector();
-
-        FormDiffractionSimulator.Draw();
+        //FormDiffractionSimulator.SetVector(); // 270102Cl 変更前 (2 行): 固定した中心 (直接スポット) を合わせ直していなかった
+        //FormDiffractionSimulator.Draw();
+        FormDiffractionSimulator.DetectorChanged(); // 270102Cl 変更
     }
 
     /// <summary>261105Cl 追加 (監査 D11): 検出器の大きさ・Foot・画素サイズの変更。以前はどこにも配線されておらず、親 (回折シミュレータ) の検出器の枠・重ねた画像・
@@ -101,14 +102,15 @@ public partial class FormDiffractionSimulatorGeometry : FormBase
     private void detectorArea_ValueChanged(object sender, EventArgs e)
     {
         if (FormDiffractionSimulator == null || FormDiffractionSimulator.SkipEvent) return; // 親のマウス操作 (Ctrl + 中ボタンで検出器を動かす) は親が自分で 1 回描く
-        if (FormDiffractionSimulator.IsCenterFixed)
-            FormDiffractionSimulator.Foot = FormDiffractionSimulator.FixedCenter;
-        FormDiffractionSimulator.Draw();
+        //if (FormDiffractionSimulator.IsCenterFixed) // 270102Cl 変更前 (3 行): 中心が動いても、見える範囲の反射を作り直していなかった
+        //    FormDiffractionSimulator.Foot = FormDiffractionSimulator.FixedCenter;
+        //FormDiffractionSimulator.Draw();
+        FormDiffractionSimulator.DetectorChanged(); // 270102Cl 変更
     }
 
     private void numericBoxTau_ValueChanged(object sender, EventArgs e)
     {
-        FormDiffractionSimulator.SetVector();
+        //FormDiffractionSimulator.SetVector(); // 270102Cl 変更前: 古い傾きで計算していた (下でもう一度計算する)
 
         CosTau = Math.Cos(Tau);
         CosTauSquare = CosTau * CosTau;
@@ -131,10 +133,11 @@ public partial class FormDiffractionSimulatorGeometry : FormBase
             );
 
         DetectorRotationInv = DetectorRotation.Inverse();
-        FormDiffractionSimulator.SetVector();
-        if(FormDiffractionSimulator.IsCenterFixed)
-            FormDiffractionSimulator.Foot = FormDiffractionSimulator.FixedCenter;
-        FormDiffractionSimulator.Draw();
+        //FormDiffractionSimulator.SetVector(); // 270102Cl 変更前 (4 行): 中心を合わせ直す前の範囲で、反射を作っていた
+        //if(FormDiffractionSimulator.IsCenterFixed)
+        //    FormDiffractionSimulator.Foot = FormDiffractionSimulator.FixedCenter;
+        //FormDiffractionSimulator.Draw();
+        FormDiffractionSimulator.DetectorChanged(); // 270102Cl 変更
     }
 
     #region View関連

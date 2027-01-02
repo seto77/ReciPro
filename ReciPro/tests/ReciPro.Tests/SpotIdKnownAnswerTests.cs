@@ -256,6 +256,47 @@ public class SpotIdKnownAnswerTests
                     before = view.ZoomAndCenter.Item1
                     owner.GetMethod("DataGridViewSpots_CellMouseDoubleClick", shown).Invoke(v2, Array[object]([grid, DataGridViewCellMouseEventArgs(column, 3, 1, 1, MouseEventArgs(MouseButtons.Left, 2, 1, 1, 0))]))
                     assert abs(view.ZoomAndCenter.Item1 / before - factor) < 1e-6, (column, before, view.ZoomAndCenter.Item1)
+
+                # 270102Cl 追加: 精密化の後の残差は、新しい方位で測ったもの。計算の間に散乱因子の使い方を切り替えたら、結果を使わない
+                from Crystallography import BetheMethod, ElasticIonModel
+                from System import EventArgs
+                c = ReciPro.Crystal # 原子のある結晶で同定し直す
+                c.BeginCreate("Au"); c.SetSpaceGroupByNumber(225); c.SetCellInAng(4.0786); c.AddAtom("Au1", "Au", 0, 0, 0, 1, 0.6); c.Commit()
+                assert len(candidates()) > 0
+                grain = part("dataSet").DataTableCandidate.Rows[0]["Candidate"][0]
+                def orientation(): return [getattr(grain.Rotation, "E%d%d" % (i, j)) for i in (1, 2, 3) for j in (1, 2, 3)]
+                def residual():
+                    total = 0
+                    for o in grain.Indices:
+                        g = [sum(n * getattr(v, k) for n, v in zip((o.Item2, o.Item3, o.Item4), (main.Crystal.A_Star, main.Crystal.B_Star, main.Crystal.C_Star))) for k in "XYZ"]
+                        m, q = orientation(), table.ReciprocalVectors[o.Item1]
+                        total += sum((sum(m[3 * i + j] * g[j] for j in range(3)) - getattr(q, k)) ** 2 for i, k in enumerate("XYZ"))
+                    return total / len(grain.Indices)
+                assert abs(grain.Residual / residual() - 1) < 1e-9, (grain.Residual, residual()) # 同定の残差と同じ定義
+                def refine(meanwhile=None):
+                    part("numericBoxDiffractedWaves").Value = 20
+                    owner.GetMethod("ButtonRefineThicknessAndDirection_Click", shown).Invoke(v2, Array[object]([None, EventArgs.Empty]))
+                    assert not part("splitContainer1").Enabled, part("toolStripStatusLabelRefine").Text
+                    if meanwhile: meanwhile()
+                    t0 = DateTime.Now
+                    while not part("splitContainer1").Enabled and (DateTime.Now - t0).TotalSeconds < 120: Application.DoEvents()
+                    return part("toolStripStatusLabelRefine").Text
+                model, before = BetheMethod.ElasticIonModel, orientation()
+                other = next(x for x in ElasticIonModel.GetValues(ElasticIonModel) if x != model)
+                def switch(): BetheMethod.ElasticIonModel = other
+                text = refine(switch); BetheMethod.ElasticIonModel = model
+                assert orientation() == before, text
+                unused, text = text, refine()
+                assert text != unused and orientation() != before and abs(grain.Residual / residual() - 1) < 1e-9, (text, grain.Residual, residual())
+
+                # 270102Cl 追加: 記号・番号のチェックは、作り直しても効く。スポットを全部消すと、ガイド円も消える
+                def shapes(tag): return [x for x in view.Symbols if x.Tag == tag]
+                part("checkBoxGuideCircles").Checked = True
+                part("checkBoxShowObsSpotLabel").Checked = False
+                add(False, 100.0, 100.0)
+                assert len(shapes(v2.tagScale)) > 0 and len(shapes(v2.tagObsSpot)) > 10 and not any(x.LabelVisible for x in shapes(v2.tagObsSpot)) and all(x.SymbolVisible for x in shapes(v2.tagObsSpot))
+                owner.GetMethod("buttonClearSpots_Click", shown).Invoke(v2, Array[object]([None, EventArgs.Empty]))
+                assert shapes(v2.tagScale) == shapes(v2.tagObsSpot) == []
                 """);
             var start = new ProcessStartInfo(McpServerProcess.ExePath)
             {

@@ -172,7 +172,7 @@ Gli angoli di Eulero non sono unici per θ = 0 o 180°: `GetEuler()` può restit
 |----------|-------------|
 | `Tau` / `TauInDeg` | Angolo di inclinazione del rivelatore τ (rad / gradi) |
 | `Phi` / `PhiInDeg` | Asse di rotazione del rivelatore φ (rad / gradi) |
-| `Foot(x, y)` | Posizione (mm) del piede della perpendicolare dal campione al rivelatore, misurata dal centro dell'immagine; il centro dell'immagine stesso si trova alle coordinate del rivelatore (−x, −y) |
+| `Foot(x, y)` | Posizione (mm) del piede della perpendicolare dal campione al rivelatore, misurata dal centro dell'immagine; il centro dell'immagine stesso si trova alle coordinate del rivelatore (−x, −y). Disattiva **Fissa** |
 
 ### Inclinazione del portacampioni e CBED
 
