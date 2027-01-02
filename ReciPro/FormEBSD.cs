@@ -420,6 +420,7 @@ public partial class FormEBSD : FormBase
     private double expImageMin = 0, expImageMax = 1;
     /// <summary>260920Cl 追加: 実測画像の生値と幅。平坦化の ON/OFF・半値幅を変えても読み直さずに作り直せるよう保持する</summary>
     private double[] expImageRaw = []; private int expImageRawWidth = 0;
+    private double[] expImageMeasured = []; // 270102Cl 追加: 読み込んだままの値 (NaN・Inf を残す)。方位の探索と検出器の位置の較正に渡し、欠損の画素を使わせない
     /// <summary>260920Cl 追加 (/simplify): 平坦化後の実測値の置き場。ON/OFF や半値幅を動かすたびに新しい配列を作ると
     /// フル解像度で 1 クリック 11 MB を捨てることになるので、シミュレーション側 (ebsdValuesFlattened) と同じく使い回す</summary>
     private double[] expImageFlattened = [];
@@ -2025,10 +2026,11 @@ public partial class FormEBSD : FormBase
             graphics.PixelOffsetMode = PixelOffsetMode.Half;
             using var ia = new ImageAttributes();
             ia.SetColorMatrix(new ColorMatrix { Matrix33 = (float)(trackBarAdvancedExpOpacity.Value / 100) }); // 260920Cl 変更: TrackBarAdvanced 化 (0〜100 %)
+            double imageHalfH = halfW * expImage.Height / expImage.Width; // 270102Cl 変更 (旧 halfH): 方位の探索と同じく画素は正方形。読み込んだ後に検出器の縦か横だけを変えると、像だけが伸び縮みして、見えている位置と探索の位置が違っていた
             var dest = new PointF[] { // 左上、右上、左下の順 (mm 座標。Graphics.Transform が画面へ写す)
-                new((float)(detCx - halfW), (float)(detCy - halfH)),
-                new((float)(detCx + halfW), (float)(detCy - halfH)),
-                new((float)(detCx - halfW), (float)(detCy + halfH)) };
+                new((float)(detCx - halfW), (float)(detCy - imageHalfH)),
+                new((float)(detCx + halfW), (float)(detCy - imageHalfH)),
+                new((float)(detCx - halfW), (float)(detCy + imageHalfH)) };
             graphics.DrawImage(expImage, dest, new RectangleF(0, 0, expImage.Width, expImage.Height), GraphicsUnit.Pixel, ia);
         }
 
@@ -2602,6 +2604,7 @@ public partial class FormEBSD : FormBase
         PseudoBitmap loaded = null;
         double min, max;
         int width, height;
+        double[] measuredValues; // 270102Cl 追加
         try
         {
             // ImageIO は Ring (グローバル) へ展開するため、成功直後に UI スレッド上でローカルへスナップショットする。
@@ -2635,6 +2638,7 @@ public partial class FormEBSD : FormBase
                 return;
             }
             if (max <= min) max = min + 1; //単色画像で PseudoBitmap の表示レンジ分母が 0 になるのを防ぐ
+            measuredValues = Array.TrueForAll(values, double.IsFinite) ? values : [.. values]; // 270102Cl 追加
             for (int i = 0; i < values.Length; i++)
                 if (!double.IsFinite(values[i])) values[i] = min;
 
@@ -2659,6 +2663,7 @@ public partial class FormEBSD : FormBase
         // expTrackbarConstantB = trackBarExpImageMaxInt.Maximum / Math.Log(max - expTrackbarConstantA);
         ClearZoneAxisPicks(); //260921Cl 追加 (作者指示): 画像を読み込み直したら拾った交点は全部消す
         expImageRaw = expPbmp.SrcValuesGray; expImageRawWidth = width; //260920Cl: 平坦化のやり直し用に生値を保持 (UpdateExpImageValues は別配列を入れるので複製不要)
+        expImageMeasured = measuredValues; // 270102Cl 追加
         UpdateExpImageValues(); //260920Cl: 平坦化の ON/OFF を反映して expImageMin/Max を決める
         skipViewEvent = true;
         try
@@ -5340,7 +5345,8 @@ public partial class FormEBSD : FormBase
     //260725Cl シグネチャ変更: announceCancel 追加。旧: private void InvalidateIndexingResults()
     /// <summary>画像/幾何の変更で方位候補を失効させる。260724Cl 追加 (Codex 指摘: stale 結果の誤適用防止)</summary>
     /// <param name="announceCancel">実行中なら中止要求をステータスバーへ出す。較正が自分の書き戻し後に呼ぶ場合だけ false</param>
-    private void InvalidateIndexingResults(bool announceCancel = true)
+    //private void InvalidateIndexingResults(bool announceCancel = true) // 270102Cl 旧シグネチャ
+    internal void InvalidateIndexingResults(bool announceCancel = true)
     {
         indexingGeneration++; // 260725Cl 追加: 実行中の探索結果を失効させる
         //260725Cl 追加 (作者実機指摘): 探索中に幾何などを変えても画面が無反応に見えたので、中止要求を出した時点で表示する
@@ -5735,7 +5741,8 @@ public partial class FormEBSD : FormBase
             //260921Cl 変更: 表示用の値 (実測の Flatten background が ON なら「原画像 − ぼかし」= 平均ほぼ 0・負値あり) を渡していた。
             //  Radon の前処理は背景で**割り**、辞書・ZNCC の RobustPreprocess は log(強度/背景) を取るので、正の生強度が前提。
             //  SnapshotMatchingContext は 260920Cl に生値へ直したが、探索本体 (EbsdOrientationSearch.Run) はこちらが漏れていた
-            var values = expImageRaw.Length == expPbmp.Width * expPbmp.Height ? expImageRaw : expPbmp.SrcValuesGray;
+            //var values = expImageRaw.Length == expPbmp.Width * expPbmp.Height ? expImageRaw : expPbmp.SrcValuesGray; // 270102Cl 変更前
+            var values = expImageMeasured.Length == expPbmp.Width * expPbmp.Height ? expImageMeasured : expPbmp.SrcValuesGray; // 270102Cl 変更: 欠損 (NaN) を最小値で埋めた値だと、暗い線と取り違えうる
             int iw = expPbmp.Width, ih = expPbmp.Height;
             double wl = WaveLength; //nm (pair-angle シードの幅尤度用)
 
@@ -5956,7 +5963,8 @@ public partial class FormEBSD : FormBase
         //var (refData, rw, rh) = EbsdPatternScorer.PrepareReference(expImageRaw.Length == expPbmp.Width * expPbmp.Height ? expImageRaw : expPbmp.SrcValuesGray, expPbmp.Width, expPbmp.Height, 160); // 270102Cl 変更前
         // 270102Cl 変更: 実測の像は、滑らかな背景で割ってから探索・較正に渡す。背景を補正していないカメラの像のままだと、中央の明るさや縁を帯と取り違えて Radon の探索がほとんど失敗し、
         //  較正も背景の明暗に引かれて検出器の位置がずれていた (実測の Si で確認)。電子の分布があれば計算した背景の形も使い (急な山形の背景は多項式だけでは表せない)、無ければ多項式だけで割る
-        var raw = expImageRaw.Length == expPbmp.Width * expPbmp.Height ? expImageRaw : expPbmp.SrcValuesGray;
+        //var raw = expImageRaw.Length == expPbmp.Width * expPbmp.Height ? expImageRaw : expPbmp.SrcValuesGray; // 270102Cl 変更前
+        var raw = expImageMeasured.Length == expPbmp.Width * expPbmp.Height ? expImageMeasured : expPbmp.SrcValuesGray; // 270102Cl 変更
         int width = expPbmp.Width, height = expPbmp.Height;
         var rotation = new Matrix3D(Crystal.RotationMatrix);
         //260920Cl 追加 (作者指示): 幾何較正は縮小せず表示中の値で比べる。平坦化するかどうかはユーザーの選択に委ねるので、
@@ -6054,6 +6062,12 @@ public partial class FormEBSD : FormBase
             double physW = DetHalfWidth * 2, physH = DetHalfHeight * 2;
             //if (dd0 < 1E-3) { toolStripStatusLabelSummary.Text = "Invalid camera length"; EndIndexing(); return; } //260725Ch 変更前: finally でも二重に EndIndexing していた
             if (dd0 < 1E-3) { toolStripStatusLabelSummary.Text = "Invalid camera length"; return; } //260725Ch
+            // 270102Cl 追加: 計算のパターンが全部 0 のまま、何も変えずに「較正した」と出ていた
+            if (Mcp.EbsdCalculation.ShadowedPixels(geom) == geom.WidthPx * geom.HeightPx)
+            {
+                toolStripStatusLabelSummary.Text = "No electron reaches the detector: check its position and the tilts";
+                return;
+            }
 
             void Report(double r, string stage) => ReportIndexingProgress(r, sw, stage); //260726Cl: 多点開始の段名も受ける
             //260726Cl: 較正本体は Crystallography/EBSD/EbsdGeometryCalibrator.cs へ分離 (旧はこの Task.Run の中に直書きしていた)
@@ -6095,7 +6109,8 @@ public partial class FormEBSD : FormBase
             //長い文字列を入れると書いた瞬間に見えなくなる。旧 Detail は 220 文字あった。表示は 2 ラベル合計 160 文字程度に収める。
             //旧 Detail: "PC (...)→(...) mm, DD ...→... mm, best of N starts (#k, m within 1E-3, spread ...), r/R rounds (...), joint 6-var ..., E evals, T ms. Tilt is kept fixed (single-pattern gauge)."
             toolStripStatusLabelSummary.Text = $"Geometry calibrated: ZNCC {result.ZnccStart:f3} → {result.Zncc:f3}" +
-                $" (best #{result.BestIndex}/{result.Starts}, {result.NearBest} within 1E-3)"; //260726Cl: 多点開始。within が少ないほど局所解が深い
+                // $" (best #{result.BestIndex}/{result.Starts}, {result.NearBest} within 1E-3)" // 270102Cl 変更前: 番号は粗い段の首位で、結果が別の出発点から来ていても替わらなかった
+                $" ({result.NearBest} of {result.Starts} starts within 1E-3)"; //260726Cl: 多点開始。within が少ないほど局所解が深い
             //260725Cl: 交互最適化のラウンド数と収束可否 (上限に張り付くなら未収束の疑い)。260726Cl: evals と傾斜の注記は冗長なので削除
             //260726Cl: flat = ZNCC が最良と 1E-3 以内で並ぶ解の集団における PC・DD の広がり (半値幅)。単一パターンで幾何がどこまで決まるかの実測値
             toolStripStatusLabelDetail.Text = $"ΔPC ({result.PatternCenterU - footU0:+0.00;-0.00},{result.PatternCenterV - footV0:+0.00;-0.00}), ΔDD {result.CameraLength - dd0:+0.00;-0.00} mm; " +

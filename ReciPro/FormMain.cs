@@ -1171,7 +1171,8 @@ public partial class FormMain : FormBase
     {
         //if (angle == 0) return; // 261105Cl 変更前
         // 261105Cl 変更 (監査 #29): 結晶リストが空 (または結晶が無い) なら何もしない。以前は下の crystals[0] で例外になり、アニメーション中は Timer のたびに出続けた
-        if (angle == 0 || Crystal == null || listBox.Items.Count == 0) return;
+        //if (angle == 0 || Crystal == null || listBox.Items.Count == 0) return; // 270102Cl 変更前
+        if (angle == 0 || Crystal == null) return;
 
         axis = axis.Normarize();
 
@@ -1202,6 +1203,7 @@ public partial class FormMain : FormBase
         }
 
         var crystals = Crystals;//260717Cl 追加: Crystals getter は呼ぶたびに listBox から配列を再構築するため一次受け (旧コードはループ内で毎回呼んでいた)
+        if (crystals.Length == 0) crystals = [Crystal]; // 270102Cl 追加: 一覧が空なら黙って何もせず、一覧で何も選んでいなければ例外になっていた。今の結晶を回す (Euler 角の入力と同じ)
         for (int i = 0; i < crystals.Length; i++)
         {
             //Matrix3D rot; // 261105Cl 変更前 (ここから): 中身を rotationFor へ移した。条件の !FormRotation.Linked は上の return で常に真だった
@@ -1596,6 +1598,7 @@ public partial class FormMain : FormBase
 
             if (FormEBSD != null && FormEBSD.Visible)
                 FormEBSD.SetCrystal();
+            else FormEBSD?.InvalidateIndexingResults(); // 270102Cl 追加: 較正の途中で EBSD の画面を閉じて結晶を替えると、前の結晶の方位が新しい結晶に入っていた
 
             ResetAxes();
         }
@@ -2383,6 +2386,7 @@ public partial class FormMain : FormBase
         // 261212Cl 追加 (束 S1.4): 回折の窓も描き直す (吸収の形の切り替えと同じ)。以前は次に描き直すまで、切り替える前の因子の絵が残った
         if (FormDiffractionSimulator != null && FormDiffractionSimulator.Visible)
             FormDiffractionSimulator.Draw();
+        if (FormEBSD != null && FormEBSD.Visible) FormEBSD.SetCrystal(); // 270102Cl 追加: 切り替える前の因子のマスターパターンで、表示と探索を続けていた (画面を開き直したときは捨てていた)
     }
 
     // 261201Cl 追加 (B1): 吸収の形の切替。BetheMethod.AnisotropicAbsorption は static で、SAED・HRTEM・PED が計算の始めに読む (固有解の使い回しの条件に入っている)。

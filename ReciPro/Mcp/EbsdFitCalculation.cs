@@ -318,7 +318,7 @@ internal static class EbsdFitCalculation
         // 270102Cl 変更: 背景をすでに引いてある像では、割り算でなく規格化した残りなので (旧 "measured / smooth background, slightly blurred")
         panel(2, flat, "measured, without the smooth background, slightly blurred");
         panel(3, flatFitted, "fitted, without the smooth background, slightly blurred");
-        g.DrawString("linear gray (0.5–99.5 %); fitted: the same range as measured", small, ink2, 8, bmp.Height / S - 13);
+        g.DrawString("linear gray (0.5–99.5 %); top: both in the range of measured; bottom: each in its own range", small, ink2, 8, bmp.Height / S - 13);
         return SaedCalculation.Png(bmp);
     }
 }

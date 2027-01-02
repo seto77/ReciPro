@@ -354,6 +354,10 @@ public class MacroTests
             c.SetCellInAng(5.43)
             c.AddAtom("Si1", "Si", 0, 0, 0)
             c.Commit()
+            # 270102Cl 追加: 一覧が空でも・一覧で何も選んでいなくても、今の結晶が回る
+            before = list(ReciPro.Dir.GetRotationMatrix())
+            ReciPro.Dir.RotateInDeg(1, 0, 0, 10)
+            assert max(abs(x - y) for x, y in zip(before, ReciPro.Dir.GetRotationMatrix())) > 0.1
             L.Add()
         L.SelectedIndex = 2
         assert not L.SelectByName("si")
@@ -624,6 +628,8 @@ public class MacroTests
         reject("hu+kv+lw", d.ProjectAlongAxis, 1, 0, -1, upPlaneNormal=[1, 0, 0])
         reject("must not be zero", d.ProjectAlongAxis, 1, 0, -1, upPlaneNormal=[0, 0, 0])
         reject("must not be zero", d.ProjectAlongAxis, 0, 0, 0, upPlaneNormal=[1, 0, 0])
+        reject("must not be zero", d.ProjectAlongAxis, 0, 0, 0)
+        reject("must not be zero", d.ProjectAlongPlane, 0, 0, 0)
         # 画面の指数の欄 (-20〜20) に入らない指数は、黙って切らずに止める。公約数で割って入るものは通す
         reject("-20 to 20", d.ProjectAlongPlane, 21, 0, 1)
         reject("-20 to 20", d.ProjectAlongAxis, 0, 0, 1, upPlaneNormal=[31, 10, 0])

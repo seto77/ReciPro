@@ -703,7 +703,7 @@ public class Macro : MacroBase
         // 270102Cl 追加
         [Help("Returns the atoms of the current crystal as an array of objects, in the order of the atom list: Label, Element, X, Y, Z (fractional coordinates), Occ (occupancy), BIso (B in angstrom^2; the equivalent value for an anisotropic atom), " +
             "UAniso ([U11, U22, U33, U12, U13, U23] in angstrom^2; None for an isotropic atom), WyckoffLetter, Multiplicity, SiteSymmetry and EquivalentPositions (all equivalent positions [x, y, z] in the unit cell). The same values as the MCP tool crystal_structure; they are read-only, use UpdateAtom() to change an atom. " +
-            "B = 8 * pi^2 * U. BIso = 0 of an isotropic atom means that no value is given: the calculations of EBSD patterns and of dynamical Kikuchi lines then use 0.5 angstrom^2, the others 0 as it is (no thermal vibration). Changes in a pending draft appear only after Commit().")]
+            "B = 8 * pi^2 * U. For an isotropic atom with BIso of 5e-5 or less (no value given), the calculations of EBSD patterns and of dynamical Kikuchi lines use 0.5 angstrom^2; the others use the value as it is. Changes in a pending draft appear only after Commit().")]
         public AtomSite[] GetAtoms() => [.. (main.Crystal ?? throw new InvalidOperationException("GetAtoms: no crystal is selected.")).Atoms.Select(a => new AtomSite(a))];
         #endregion
 
@@ -874,9 +874,9 @@ public class Macro : MacroBase
 
             var built = new Crystal(cellNmRad, null, p.Series, p.Name, p.Col, p.Rot, [.. atoms], p.Reference, bonds);
 
+            pending = null;//成功時のみ破棄 // 270102Cl 移動 (DoEvents の後から): 公開した結晶と下書きは同じ原子を持つので、先に手放す
             main.crystalControl.Crystal = built;//CIF 読込と同一の適用経路 (SetToInterface + CrystalChanged → 全シミュレータ更新)
             Application.DoEvents();
-            pending = null;//成功時のみ破棄
         }
 
         #region pending の内部実装 (260805Cl)
@@ -1240,6 +1240,7 @@ public class Macro : MacroBase
         // 270102Cl 追加: 画面の指数の欄は -20〜20 で、はみ出す値は黙って切られ、別の面や軸になっていた。公約数で割っても収まらなければ止める
         private static (int, int, int) Fit((int, int, int) v)
         {
+            if (v == (0, 0, 0)) throw new ArgumentException("The indices must not be zero."); // 画面の側は何もせずに戻り、前の方位のまま続いていた
             static bool inside((int A, int B, int C) p) => p.A is >= -20 and <= 20 && p.B is >= -20 and <= 20 && p.C is >= -20 and <= 20;
             if (inside(v)) return v;
             var g = (int)MathNet.Numerics.Euclid.GreatestCommonDivisor(v.Item1, v.Item2, v.Item3);
@@ -2315,7 +2316,8 @@ public class Macro : MacroBase
             check(Math.Min(width, height) >= 32 && Math.Max(width, height) <= 2048, "width and height must be from 32 to 2048 (pixels).");
             var type = System.IO.Path.GetExtension(filename).ToLowerInvariant();
             check(type is ".tif" or ".tiff" or ".png" or ".csv", "filename must end with .tif, .png or .csv.");
-            check(System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(filename))), $"the folder of {filename} does not exist.");
+            filename = System.IO.Path.GetFullPath(filename); // 計算の間にファイルのダイアログを使うと、今のフォルダが変わりうる
+            check(System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(filename)), $"the folder of {filename} does not exist.");
             var d = Geometry(pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, width, height, sampleTiltDeg, detectorTiltDeg, flipLeftRight);
             check(Mcp.EbsdCalculation.ShadowedPixels(d) < width * height, "the whole detector lies below the plane of the sample surface, so no electron reaches it. Check the pattern center and the tilts.");
             var (name, rotation) = (main.Crystal.Name, new Matrix3D(main.Crystal.RotationMatrix));
@@ -2377,7 +2379,8 @@ public class Macro : MacroBase
             check(maskRadius == 0 || valid != null, $"{name}: less than a tenth of the image lies inside the circle.");
             if (figureFilename != "")
             {
-                var (figure, measured) = (System.IO.Path.GetFullPath(figureFilename)[..^4], System.IO.Path.GetFullPath(filename));
+                figureFilename = System.IO.Path.GetFullPath(figureFilename); // 計算の間にファイルのダイアログを使うと、今のフォルダが変わりうる
+                var (figure, measured) = (figureFilename[..^4], System.IO.Path.GetFullPath(filename));
                 check(!measured.StartsWith(figure, StringComparison.OrdinalIgnoreCase) || !System.Text.RegularExpressions.Regex.IsMatch(measured[figure.Length..], @"^(_\d+)?\.png$", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
                     "the figure would overwrite the measured image. Use another figureFilename.");
                 check(System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(figure)), $"the folder of {figureFilename} does not exist."); // 長い計算の前に止める
