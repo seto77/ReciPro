@@ -165,6 +165,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         //toolStripStatusLabel1.Text = "Elapsed time: " + (sw.ElapsedMilliseconds / 1000.0).ToString("f1") + " s, Completed!";
         // 261105Cl 変更 (監査 D14): 例外でも結晶・方位・描画を必ず元に戻し、理由をステータスバーに出す
         trackBarAdvancedTime.Enabled = AllowDrop = false; // 261231Cl 追加: 計算の途中でプロファイルを替えると、Ω の段ごとに違うものを計算し、進捗も合わなくなる
+        Form[] others = [.. Application.OpenForms.Cast<Form>().Where(f => f != this && f.Enabled)]; // 270102Cl 追加: 主画面・回折の画面・Spot ID・データベースなど
         setInputs(false); // 270102Cl 追加
         buttonSimulate.Enabled = false; // 261231Cl 追加: 計算の途中の Application.DoEvents でもう一度始まると、圧縮した途中の結晶が元の結晶として控えられ、元に戻らなくなる
         toolStripProgressBar.Value = 0; // 261231Cl 追加 (execute から移した): 進捗は Ω の全段の通し
@@ -188,16 +189,21 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         }
         finally
         {
+            // 270102Cl 変更: 欄とほかの画面を先に戻す (下の復元・描画で例外が出ても、使えないまま残さない)
+            buttonSimulate.Enabled = trackBarAdvancedTime.Enabled = AllowDrop = true; // 261231Cl 追加
+            setInputs(true); // 270102Cl 追加
             FormDiffractionSimulator.formMain.Crystal.RotationMatrix = initialRot;
             RevertCrystal();
             FormDiffractionSimulator.SkipDrawing = FormDiffractionSimulator.formMain.SkipDrawing = false;
-            buttonSimulate.Enabled = trackBarAdvancedTime.Enabled = AllowDrop = true; // 261231Cl 追加
-            setInputs(true); // 270102Cl 追加
         }
 
-        // 270102Cl 追加: 層ごとの Application.DoEvents の間に条件を変えると、前後の条件の強度が 1 枚の像に足されていた。主画面で別の結晶を選ぶと、その結晶を変形して計算を続けていた
-        void setInputs(bool enabled) => groupBoxSampleParameters.Enabled = groupBoxCompressionModel.Enabled = groupBoxOutputParameters.Enabled = graphControl.Enabled
-            = trackBarAdvancedFront.Enabled = trackBarAdvancedBack.Enabled = FormDiffractionSimulator.formMain.Enabled = enabled;
+        // 270102Cl 追加: 層ごとの Application.DoEvents の間に条件 (回折の画面の線源も) を変えると、前後の条件の強度が 1 枚の像に足されていた。ほかの画面で別の結晶を選ぶと、その結晶を変形して計算を続けていた
+        void setInputs(bool enabled)
+        {
+            groupBoxSampleParameters.Enabled = groupBoxCompressionModel.Enabled = groupBoxOutputParameters.Enabled = graphControl.Enabled
+                = trackBarAdvancedFront.Enabled = trackBarAdvancedBack.Enabled = enabled;
+            foreach (var form in others) form.Enabled = enabled;
+        }
     }
 
     //private void execute(string filename = "") // 261231Cl 変更前のシグネチャ
@@ -401,6 +407,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
                 : null;
             CrystalControl.CellConstants = newCell;
             CrystalControl.GenerateFromInterface(deformDsf);
+            var deformed = CrystalControl.Crystal; // 270102Cl 追加
 
             var corrRot = newAxes * new Matrix3D(CrystalControl.Crystal.A_Axis * 10, CrystalControl.Crystal.B_Axis * 10, CrystalControl.Crystal.C_Axis * 10).Inverse();
 
@@ -409,11 +416,12 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             //候補となるgの絞り込み
             //FormDiffractionSimulator.SetVector(true); // 270102Cl 変更前: 回折の画面に見えている範囲の反射だけで計算し (検出器のほうが広いと外側が抜け、拡大率で像が変わる)、斑点も菊池線も表示していないと、反射が 1 つも無かった
             FormDiffractionSimulator.SetVector(true, detectorMinD); // 270102Cl 変更: 検出器に届く反射を全部使う
-            List<Vector3D> gVector = new List<Vector3D>();
-            foreach (var g in FormDiffractionSimulator.formMain.Crystal.VectorOfG.Where(g => g.Flag1 && g.RelativeIntensity > 1E-6))
-            {
-                var vec = initialRot * corrRot * g;
-                vec.Y = -vec.Y; vec.Z = -vec.Z;//ここでベクトルのY,Zの符号を反転
+            // 270102Cl 変更前: 揺動の前の方位で検出器に入る反射だけを残していたので、揺動で検出器に入ってくる反射が抜けていた
+            //List<Vector3D> gVector = new List<Vector3D>();
+            //foreach (var g in FormDiffractionSimulator.formMain.Crystal.VectorOfG.Where(g => g.Flag1 && g.RelativeIntensity > 1E-6))
+            //{
+            //    var vec = initialRot * corrRot * g;
+            //    vec.Y = -vec.Y; vec.Z = -vec.Z;//ここでベクトルのY,Zの符号を反転
                 //if (-sinTau * vec.Y + cosTau * (vec.Z + ewaldRadius) > 0)//(vec.X, vec.Y, vec.Z + EwaldRadius) と(0, -sinTau, cosTau) の内積が0より大きい) // 261105Cl 変更前 (φ = 0 の式)
                 //{
                 //    //2020/02/03の変更対処済み
@@ -422,10 +430,11 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
                 //        gVector.Add(g);
                 //}
                 // 261105Cl 変更 (監査 #17): 下の GetDiffractionSpots と同じく、親の検出器の変換 (DetectorRotationInv。τ と φ の両方) で検出器内かを判定する
-                var v = detectorRotationInv * new Vector3DBase(vec.X, vec.Y, vec.Z + ewaldRadius);
-                if (v.Z > 0 && IsDetectorArea(new PointD(v.X * cameraLength2 / v.Z, v.Y * cameraLength2 / v.Z)))
-                    gVector.Add(g);
-            }//ここまで
+            //    var v = detectorRotationInv * new Vector3DBase(vec.X, vec.Y, vec.Z + ewaldRadius);
+            //    if (v.Z > 0 && IsDetectorArea(new PointD(v.X * cameraLength2 / v.Z, v.Y * cameraLength2 / v.Z)))
+            //        gVector.Add(g);
+            //}//ここまで
+            var gVector = FormDiffractionSimulator.formMain.Crystal.VectorOfG.Where(g => g.Flag1 && g.RelativeIntensity > 1E-6).ToList(); // 270102Cl 変更: 検出器の外に落ちたものは getImageData が捨てる
 
             //ここから揺動のループ
             //var effectiveThickness = states[i].thickness / (shockDirection * new Vector3DBase(0, 0, 1)); // 261231Cl 変更前: 圧縮面の法線が −z 側を向くと厚さが負になり、吸収で強くなった
@@ -455,6 +464,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             beforeSec = sw.ElapsedMilliseconds;
             // 260428Cl 同期計算ループ内の UI ポンプ。Task.Run + IProgress<T> 化で除去予定。
             Application.DoEvents();
+            if (!ReferenceEquals(CrystalControl.Crystal, deformed)) // 270102Cl 追加: 姉妹アプリからクリップボードで届いた結晶など
+                throw new InvalidOperationException("the crystal was replaced during the calculation");
         }//メインループここまで
 
         for (int j = 0; j < compiledImage.Length; j++)//260717Cl 変更: Select+ToArray の再確保を in-place スケールに
@@ -673,16 +684,17 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         //cosTau = FormDiffractionSimulator.CosTau; // 261105Cl 変更前
         //sinTau = FormDiffractionSimulator.SinTau;
         detectorRotationInv = new Matrix3D(FormDiffractionSimulator.DetectorRotationInv); // 261105Cl 追加 (監査 #17): 親と同じ検出器の変換 (φ も含む)
-        startArea = new PointD(double.NaN, double.NaN); // 261105Cl 追加 (監査 D13): 検出器の範囲は IsDetectorArea が初回に控えたまま二度と作り直さず、Geometry 窓で検出器の大きさ・Foot・画素サイズを変えても 1 回目の範囲で判定していた。実行のたびに作り直す
+        //startArea = new PointD(double.NaN, double.NaN); // 270102Cl 変更前 // 261105Cl 追加 (監査 D13): 検出器の範囲は IsDetectorArea が初回に控えたまま二度と作り直さず、Geometry 窓で検出器の大きさ・Foot・画素サイズを変えても 1 回目の範囲で判定していた。実行のたびに作り直す
         spotRadiusOnDetector = cameraLength2 * Math.Tan(2 * Math.Asin(waveLength * excitationError / 2));
         error2 = excitationError * excitationError;
-        // 270102Cl 追加: 散乱角が最大になるのは検出器の四隅のどれか。励起誤差の範囲 (3σ) の分だけ広げる
+        // 270102Cl 追加: 散乱角が最大になるのは検出器の四隅のどれか (検出器の全体が前方にあるとき)。励起誤差の範囲 (3σ) の分だけ広げる
         var geometry = FormDiffractionSimulator.FormDiffractionSimulatorGeometry;
         fdsg = (geometry.DetectorWidth, geometry.DetectorHeight, geometry.DetectorPixelSize, geometry.FootX, geometry.FootY);
         double maxG = 0;
         foreach (var x in new[] { -fdsg.FootX, fdsg.DetectorWidth - fdsg.FootX })
             foreach (var y in new[] { -fdsg.FootY, fdsg.DetectorHeight - fdsg.FootY })
                 maxG = Math.Max(maxG, 2 * Math.Sin(Vector3DBase.AngleBetVectors(FormDiffractionSimulator.DetectorRotation * new Vector3DBase(x * fdsg.DetectorPixelSize, y * fdsg.DetectorPixelSize, cameraLength2), new Vector3DBase(0, 0, 1)) / 2) / waveLength);
+        if (maxG * waveLength > Math.Sqrt(2)) maxG = 2 / waveLength; // 散乱角が 90° を超える隅があれば、上限 (180°) まで
         detectorMinD = 1 / (maxG + 3 * excitationError);
         //error3 = excitationError * excitationError * excitationError; // 261230Cl 変更前
     }
@@ -730,19 +742,20 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
         return spotInformation;
     }
 
-    private PointD startArea = new PointD(double.NaN, double.NaN), endArea;
-
-    /// <summary>フィルム座標で与えられたptが、検出器内に含まれるかどうかを返す (261230Cl 訂正)</summary>
-    public bool IsDetectorArea(PointD pt)
-    {
-        if (startArea.IsNaN)
-        {
-            //var fdsg = FormDiffractionSimulator.FormDiffractionSimulatorGeometry; // 270102Cl 変更前
-            startArea = new PointD(-fdsg.DetectorPixelSize * fdsg.FootX, -fdsg.DetectorPixelSize * fdsg.FootY);
-            endArea = new PointD(fdsg.DetectorPixelSize * (fdsg.DetectorWidth - fdsg.FootX), fdsg.DetectorPixelSize * (fdsg.DetectorHeight - fdsg.FootY));
-        }
-        return pt.X > startArea.X && pt.Y > startArea.Y && pt.X < endArea.X && pt.Y < endArea.Y;
-    }
+    // 270102Cl 変更前 (候補の絞り込みをやめたので、使わなくなった)
+    //private PointD startArea = new PointD(double.NaN, double.NaN), endArea;
+    //
+    ///// <summary>フィルム座標で与えられたptが、検出器内に含まれるかどうかを返す (261230Cl 訂正)</summary>
+    //public bool IsDetectorArea(PointD pt)
+    //{
+    //    if (startArea.IsNaN)
+    //    {
+    //        var fdsg = FormDiffractionSimulator.FormDiffractionSimulatorGeometry;
+    //        startArea = new PointD(-fdsg.DetectorPixelSize * fdsg.FootX, -fdsg.DetectorPixelSize * fdsg.FootY);
+    //        endArea = new PointD(fdsg.DetectorPixelSize * (fdsg.DetectorWidth - fdsg.FootX), fdsg.DetectorPixelSize * (fdsg.DetectorHeight - fdsg.FootY));
+    //    }
+    //    return pt.X > startArea.X && pt.Y > startArea.Y && pt.X < endArea.X && pt.Y < endArea.Y;
+    //}
 
     public struct SpotInformation(double x, double y, double intensity, double sigma)
     {

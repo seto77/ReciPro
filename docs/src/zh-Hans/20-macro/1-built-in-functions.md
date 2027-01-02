@@ -147,7 +147,7 @@ for k in range(-2, 3):
 | `PrecessionSteps` | int | 进动锥上的束方向数。0 = 自动（默认），由进动角和厚度确定 |
 | `CameraLength2` | double | 相机长度 (mm) |
 | `ExcitationError` | double | 斑点半径 (nm⁻¹)：在运动学/激发误差模式下，`SpotInfo()` 导出 \|Sg\| 在此值以内的反射 |
-| `SkipRendering` | bool | 仅在动力学模式（`Calc_Dynamical()`）下有效：计算照常进行（`SpotInfo()` 有效），但不绘制衍射斑点，在此期间保存的图像中也没有斑点 |
+| `SkipRendering` | bool | 仅在动力学模式（`Calc_Dynamical()`）下有效：计算照常进行（`SpotInfo()` 有效），但不在屏幕上绘制衍射斑点。保存的图像中仍有斑点 |
 
 ### 束模式
 
@@ -227,7 +227,7 @@ ReciPro.File.SaveText(text)
 | `SaveAsTif(filename)` | 将显示的颜色和叠加内容保存为 TIFF 图像 |
 | `SaveAsEmf(filename)` | 将绘制的图样和叠加内容保存为增强型图元文件（文件名以 `.svg` 或 `.pdf` 结尾时为 SVG 或 PDF） |
 | `SaveAsPng(filename)` | 将当前图样保存为 PNG |
-| `RunInfo()` | 以英文文本返回当前图样的条件：晶体、电压或波长、厚度、束数、晶体取向、计算模型和探测器几何。`SaveAsPng` 和 `SaveAsTif` 会把相同的内容写入文件。在 CBED 模式下，是计算所得盘的条件 |
+| `RunInfo()` | 以英文文本返回当前图样的条件：晶体、电压或波长、厚度、束数、晶体取向、计算模型和探测器几何。`SaveAsPng` 和 `SaveAsTif` 会把相同的条件写入文件。在 CBED 模式下，返回的是计算所得盘的条件 |
 | `SpotInfo()` | 以 CSV 字符串获取衍射点数据。在动力学 SAED 计算中，φ 为出射面上的复振幅。在 PED 中，`φ_re` 为各取向平均强度的平方根，`φ_im` 为 0 |
 
 例：将当前晶体在厚度为 10、20、30 nm 时的图像分别保存为 TIFF 文件。

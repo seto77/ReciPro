@@ -147,7 +147,7 @@ Gli angoli di Eulero non sono unici per θ = 0 o 180°: `GetEuler()` può restit
 | `PrecessionSteps` | int | Numero di direzioni del fascio sul cono di precessione. 0 = automatico (predefinito), in base all'angolo di precessione e allo spessore |
 | `CameraLength2` | double | Lunghezza di camera (mm) |
 | `ExcitationError` | double | Raggio degli spot (nm⁻¹): in modalità cinematica/di eccitazione, `SpotInfo()` esporta le riflessioni con \|Sg\| entro questo valore |
-| `SkipRendering` | bool | Efficace solo in modalità dinamica (`Calc_Dynamical()`): il calcolo viene comunque eseguito (`SpotInfo()` è valido), ma gli spot non vengono disegnati, né compaiono nelle immagini salvate nel frattempo |
+| `SkipRendering` | bool | Efficace solo in modalità dinamica (`Calc_Dynamical()`): il calcolo viene comunque eseguito (`SpotInfo()` è valido), ma gli spot non vengono disegnati sullo schermo. Le immagini salvate li contengono |
 
 ### Modalità del fascio
 
@@ -227,7 +227,7 @@ Omettendo `filename` si apre una finestra di dialogo.
 | `SaveAsTif(filename)` | Salva il diffrattogramma con le sovrapposizioni e i colori visualizzati come immagine TIFF |
 | `SaveAsEmf(filename)` | Salva il diffrattogramma con le sovrapposizioni come enhanced metafile (SVG o PDF se il nome file termina con `.svg` o `.pdf`) |
 | `SaveAsPng(filename)` | Salva il pattern corrente come PNG |
-| `RunInfo()` | Restituisce come testo in inglese le condizioni del diffrattogramma corrente: cristallo, tensione o lunghezza d'onda, spessore, numero di fasci, orientazione del cristallo, modelli e geometria del rivelatore. `SaveAsPng` e `SaveAsTif` scrivono lo stesso testo nel file. In modalità CBED sono le condizioni dei dischi calcolati |
+| `RunInfo()` | Restituisce come testo in inglese le condizioni del diffrattogramma corrente: cristallo, tensione o lunghezza d'onda, spessore, numero di fasci, orientazione del cristallo, modelli e geometria del rivelatore. `SaveAsPng` e `SaveAsTif` registrano le stesse condizioni nel file. In modalità CBED sono le condizioni dei dischi calcolati |
 | `SpotInfo()` | Ottieni i dati degli spot come stringa CSV. Nella SAED dinamica, φ è l’ampiezza complessa alla superficie di uscita. Nella PED, `φ_re` è la radice quadrata dell’intensità mediata sulle orientazioni e `φ_im` è zero |
 
 Esempio: salvare immagini TIFF a 10, 20 e 30 nm per il cristallo corrente.

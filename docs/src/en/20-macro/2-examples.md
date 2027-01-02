@@ -143,7 +143,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Tips
 
-- **Batch speedup**: `ReciPro.DifSim.SkipRendering = True` skips drawing the spots in **dynamical** mode only. The calculation still runs, so it suits `SpotInfo()` batches (saved images will have no spots). Reset it to `False` afterwards.
+- **Batch speedup**: `ReciPro.DifSim.SkipRendering = True` skips drawing the spots on the screen in **dynamical** mode only. The calculation still runs, so it suits `SpotInfo()` batches (saved images still contain the spots). Reset it to `False` afterwards.
 - **Waiting for rendering**: call `ReciPro.Sleep(ms)` when you need the GUI to catch up.
 
 ---

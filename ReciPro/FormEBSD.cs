@@ -2049,7 +2049,9 @@ public partial class FormEBSD : FormBase
             //var penExcess = new Pen(new SolidBrush(colorControlExcessLine.Color), (float)(trackBarLineWidth.Value * Resolution / 2000f)); // (260611Ch) 旧: Pen/内部 SolidBrush が未解放
             using var penExcess = new Pen(colorControlExcessLine.Color, (float)(trackBarLineWidth.Value * Resolution / 2000f)); // (260611Ch)
             // var diag = Resolution * Math.Sqrt(graphicsBox.ClientSize.Width * graphicsBox.ClientSize.Width + graphicsBox.ClientSize.Height * graphicsBox.ClientSize.Height) / 2; // 260725Cl 変更前
-            var diag = Resolution * Math.Sqrt(CanvasSize.Width * CanvasSize.Width + CanvasSize.Height * CanvasSize.Height) / 2; // 260725Cl 変更: Copy 用オフスクリーン描画に対応
+            //var diag = Resolution * Math.Sqrt(CanvasSize.Width * CanvasSize.Width + CanvasSize.Height * CanvasSize.Height) / 2; // 260725Cl 変更: Copy 用オフスクリーン描画に対応 // 270102Cl 変更前
+            int canvasWidth = CanvasSize.Width, canvasHeight = CanvasSize.Height; // 270102Cl 追加
+            PointD[] corners = [convertScreenToDetector(new PointD(0, 0)), convertScreenToDetector(new PointD(canvasWidth, 0)), convertScreenToDetector(new PointD(0, canvasHeight)), convertScreenToDetector(new PointD(canvasWidth, canvasHeight))]; // 270102Cl 追加
             //var font = new Font(WineCompat.Resolve("Tahoma"), (float)(trackBarStrSize.Value / 8.0 * Resolution)); //260610Cl Wine時フォント切替 // (260611Ch) 旧: 未解放
             using var font = new Font(WineCompat.Resolve("Tahoma"), (float)(trackBarStrSize.Value / 8.0 * Resolution)); //260610Cl Wine時フォント切替 // (260611Ch)
             using var brush = new SolidBrush(colorControlString.Color); // (260611Ch)
@@ -2084,10 +2086,14 @@ public partial class FormEBSD : FormBase
                     if (!double.IsNaN(Psqrt) && !double.IsNaN(Qsqrt))
                     {
                         // y= sinh(x) の逆関数は x = log{y+ sqrt(y*y+1)}
-                        double omegaMax = Math.Log(diag * Psqrt + Math.Sqrt(diag * Psqrt * diag * Psqrt + 1)) * 2;
+                        //double omegaMax = Math.Log(diag * Psqrt + Math.Sqrt(diag * Psqrt * diag * Psqrt + 1)) * 2; // 270102Cl 変更前: 足 (原点) が画面の中にある前提で、中心が離れると線が途切れたり消えたりした
+                        // 270102Cl 変更: x は線に沿った座標。画面の四隅をその向きに射影した範囲を 1000 等分する (回折の画面と同じ)
+                        double omega0 = Math.Asinh(corners.Min(c => cosPsi * xm * c.X + sinPsi * c.Y) * Psqrt), omega1 = Math.Asinh(corners.Max(c => cosPsi * xm * c.X + sinPsi * c.Y) * Psqrt);
                         var pts = new List<PointD>();
-                        for (double omega = -omegaMax; omega < omegaMax; omega += omegaMax / 500)
+                        //for (double omega = -omegaMax; omega < omegaMax; omega += omegaMax / 500) // 270102Cl 変更前
+                        for (int i = 0; i <= 1000; i++) // 270102Cl 変更
                         {
+                            double omega = omega0 + (omega1 - omega0) * i / 1000;
                             double x = Math.Sinh(omega) / Psqrt, y = -Math.Cosh(omega) / Qsqrt;
                             var pt = new PointD(xm * (cosPsi * x - sinPsi * (y - Y)), sinPsi * x + cosPsi * (y - Y)); // 260718Cl: 左右反転 xm を X に
 
@@ -3444,7 +3450,8 @@ public partial class FormEBSD : FormBase
         //(canvas/resolution/center は Current view かつ Match 未チェックのとき画面の値がそのまま渡るので、比較は厳密一致で足りる)
         if (canvas == graphicsBox.ClientSize && resolution == Resolution
             && centerView.X == ViewCenter.X && centerView.Y == ViewCenter.Y
-            && (patternBitmap != null || !checkBoxShowDyanmicalEBSD.Checked)) //パターンを描かない設定なら未計算でもよい
+            //&& (patternBitmap != null || !checkBoxShowDyanmicalEBSD.Checked)) //パターンを描かない設定なら未計算でもよい // 270102Cl 変更前
+            && (patternBitmap != null && Math.Max(canvas.Width, canvas.Height) <= MaxPatternRasterSize || !checkBoxShowDyanmicalEBSD.Checked)) // 270102Cl 変更: 画面用は長辺 2048 に縮めてあるので、それより大きい画面では計算し直す
         {
             //DrawOverlays(g, -1, -1, suppressDetectorOutline); // 261231Cl 変更前
             DrawOverlays(g, suppressDetectorOutline); // 261231Cl 変更

@@ -89,10 +89,11 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         }
     }
 
-    public double ImagePixelSize { get; set; } = 0;
+    //public double ImagePixelSize { get; set; } = 0; // 270102Cl 変更前: 円盤の大きさ (tan α) と少し食い違っていた。画素の大きさは Size / PixelSize で求める
 
     /// <summary>中心付近の1ピクセル当たりの角度(radian)</summary>
-    public double AngleResolution { get; set; }
+    //public double AngleResolution { get; set; } // 270102Cl 変更前
+    public double AngleResolution => Vector3DBase.AngleBetVectors(completedDirections[completedDirections.Length / 2], completedDirections[completedDirections.Length / 2 + 1]); // 270102Cl 変更: 表示中の結果を計算したときの入射方向から
 
 
     public (int H, int K, int L, PointD Center, SizeD Size, Size PixelSize, PseudoBitmap PBitmap, Bitmap Bitmap)[] Disks;
@@ -601,14 +602,15 @@ public partial class FormDiffractionSimulatorCBED : FormBase
     #endregion
 
     #region 生画像や表示画像の構築
-    private void setImagePixelSize()
-    {
+    // 270102Cl 変更前 (γ は出射の向きから直接求めるので、要らなくなった)
+    //private void setImagePixelSize()
+    //{
         //以下の二つのパラメータはγ値の調整のところで使う。（あまり意味のないパラメータなので、廃止したい）
         //AngleResolution = Math.Acos(Vector3DBase.AngleBetVectors(Directions[Directions.Length / 2], Directions[Directions.Length / 2 + 1]) / 2);// (260715Ch) 旧: 既に radian の角度へ回転行列 trace 用 acos を二重適用していた
         //AngleResolution = Vector3DBase.AngleBetVectors(Directions[Directions.Length / 2], Directions[Directions.Length / 2 + 1]);// (260715Ch) // 261105Cl 変更前
-        AngleResolution = Vector3DBase.AngleBetVectors(completedDirections[completedDirections.Length / 2], completedDirections[completedDirections.Length / 2 + 1]); // 261105Cl 変更 (監査 D7): 表示中の結果を計算したときの入射方向 (次の run の Simulate で Directions が替わっても、中止すれば表示は前の結果)
-        ImagePixelSize = FormDiffractionSimulator.CameraLength2 * Math.Tan(AngleResolution);
-    }
+        //AngleResolution = Vector3DBase.AngleBetVectors(completedDirections[completedDirections.Length / 2], completedDirections[completedDirections.Length / 2 + 1]); // 261105Cl 変更 (監査 D7): 表示中の結果を計算したときの入射方向 (次の run の Simulate で Directions が替わっても、中止すれば表示は前の結果)
+        //ImagePixelSize = FormDiffractionSimulator.CameraLength2 * Math.Tan(AngleResolution);
+    //}
 
     private void generateImage(bool resetDisks = true)
     {
@@ -616,7 +618,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         if (skipEvent || FormDiffractionSimulator == null || completedDisks == null) // 261105Cl 変更 (監査 #32): 完了した run の結果だけを見る
             return;
 
-        //setImagePixelSize(); // 270102Cl 変更前 (PlaceDisks の中へ)
+        //setImagePixelSize(); // 270102Cl 変更前
 
         if (resetDisks || Disks == null)
             setDisks();
@@ -625,22 +627,36 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         PlaceDisks(); // 270102Cl 追加
 
         //γ値の調整
-        //var gamma = trackBarGamma.Value * AngleResolution; // 270102Cl 変更前: カメラ長で強さが変わり、カメラ長を変えた後の描き直しと食い違う
-        var gamma = trackBarGamma.Value * AngleResolution * 1000 / FormDiffractionSimulator.CameraLength2; // 270102Cl 変更: 中心からの角度で決まる強さにする (カメラ長 1000 mm で旧と同じ)
-        var direct = FormDiffractionSimulator.ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0)); // 270102Cl 追加: パターンの中心
+        var gamma = trackBarGamma.Value * AngleResolution;
+        // 270102Cl 変更前: 検出器の上の距離で決めていたので、カメラ長・検出器の傾きで強さが変わり、円盤の中では点対称に裏返っていた (中心に近い側が明るい)
+        //Parallel.For(0, Disks.Length, i =>
+        //{
+        //    if (Disks[i].PBitmap != null)
+        //    {
+        //        var pb = Disks[i].PBitmap;
+        //        var cPos = Disks[i].Center + Disks[i].Size / 2;
+        //        pb.SrcValuesGray = pb.SrcValuesGrayOriginal.Select((v, n) =>
+        //        {
+        //            (int Division, int Modulus) = Miscellaneous.DivMod(n, Disks[i].PixelSize.Width);
+        //            var pos = cPos - new PointD(Modulus, Division) * ImagePixelSize;
+        //            return v * Math.Exp(pos.Length * gamma);
+        //        }).ToArray();
+        //    }
+        //});
+        // 270102Cl 変更: 画素ごとの出射の向き (入射の向き + g) が、直接の方向となす角 (mrad) だけで決める (カメラ長 1000 mm・傾き 0 の旧の強さと同じ)
+        var k = UniversalConstants.Convert.EnergyToElectronWaveNumber(CompletedRun.Conditions.VoltageKv);
         Parallel.For(0, Disks.Length, i =>
         {
             if (Disks[i].PBitmap != null)
             {
                 var pb = Disks[i].PBitmap;
-                //var cPos = Disks[i].Center + Disks[i].Size / 2; // 270102Cl 変更前: 円盤の中で点対称に裏返っていて、中心に近い側が明るくなっていた
-                var corner = Disks[i].Center - Disks[i].Size / 2 - direct; // 270102Cl 変更: 描くときと同じく、先頭の画素は左上
+                var g = completedDisks[0][i].G; // G は厚さに依らず同じ
                 pb.SrcValuesGray = pb.SrcValuesGrayOriginal.Select((v, n) =>
                 {
-                    (int Division, int Modulus) = Miscellaneous.DivMod(n, Disks[i].PixelSize.Width);
-                    //var pos = cPos - new PointD(Modulus, Division) * ImagePixelSize; // 270102Cl 変更前
-                    var pos = corner + new PointD(Modulus + 0.5, Division + 0.5) * ImagePixelSize; // 270102Cl 変更
-                    return v * Math.Exp(pos.Length * gamma);
+                    if (v == 0) return 0;
+                    var d = completedDirections[n];
+                    double x = k * d.X + g.X, y = k * d.Y + g.Y, z = k * d.Z + g.Z;
+                    return v * Math.Exp(Math.Atan2(Math.Sqrt(x * x + y * y), -z) * 1000 * gamma);
                 }).ToArray();
             }
         });
@@ -720,11 +736,10 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         );
     }
 
-    /// <summary>270102Cl 追加: 円盤の中心・大きさと画素の大きさを、今のカメラ長・波長・検出器の傾きに合わせる (回折の画面が描くたびに呼ぶ)。
+    /// <summary>270102Cl 追加: 円盤の中心と大きさを、今のカメラ長・波長・検出器の傾きに合わせる (回折の画面が描くたびに呼ぶ)。
     /// 中心はガイド円・菊池線と同じ変換。大きさはガイド円と同じく、傾きを見ない (傾き 5° でのずれは半径の 2 % 未満)</summary>
     internal void PlaceDisks()
     {
-        setImagePixelSize();
         var width = Math.Tan(completedAlphaMax) * FormDiffractionSimulator.CameraLength2 * 2; // 計算したときの収束半角
         for (int i = 0; i < Disks.Length; i++) // G は厚さに依らず同じ
             (Disks[i].Center, Disks[i].Size) = (FormDiffractionSimulator.ConvertReciprocalToDetector(completedDisks[0][i].G), new SizeD(width, width));

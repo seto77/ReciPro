@@ -121,6 +121,7 @@ public partial class FormPrecessionStepComparison : FormBase
             string.Create(inv, $"accelerating_voltage_kV: {energy}"), string.Create(inv, $"thickness_nm: {thickness}"), string.Create(inv, $"precession_angle_mrad: {angle}"),
             string.Create(inv, $"number_of_diffracted_waves: {beams}"), string.Create(inv, $"precession_steps: {steps / 4} {steps / 2} {steps}"),
             string.Create(inv, $"rotation_matrix (E11 E12 E13 E21 ... E33): {rotation.E11} {rotation.E12} {rotation.E13} {rotation.E21} {rotation.E22} {rotation.E23} {rotation.E31} {rotation.E32} {rotation.E33}"),
+            $"models: elastic ion model {BetheMethod.ElasticIonModel}, anisotropic absorption {BetheMethod.AnisotropicAbsorption}", // 270102Cl 追加: 反射の表と同じく、計算したときの模型も残す
         ];
         tableKey = CurrentKey(sim);
         var bethe = crystal.Bethe.CreateDetached(); // 結晶と設定の写し (計算の間に画面で変えても混ざらない)

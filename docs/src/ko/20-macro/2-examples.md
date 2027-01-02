@@ -143,7 +143,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 팁
 
-- **일괄 처리 가속**: `ReciPro.DifSim.SkipRendering = True`는 **동역학** 모드에서만 반사점 그리기를 건너뜁니다. 계산은 그대로 실행되므로 `SpotInfo()` 일괄 처리에 적합합니다 (저장한 이미지에는 반사점이 없습니다). 이후에 `False`로 되돌리세요.
+- **일괄 처리 가속**: `ReciPro.DifSim.SkipRendering = True`는 **동역학** 모드에서만 화면에 반사점 그리기를 건너뜁니다. 계산은 그대로 실행되므로 `SpotInfo()` 일괄 처리에 적합합니다 (저장한 이미지에는 반사점이 나타납니다). 이후에 `False`로 되돌리세요.
 - **렌더링 대기**: GUI가 따라잡아야 할 때는 `ReciPro.Sleep(ms)`를 호출하세요.
 
 ---

@@ -147,7 +147,7 @@ Los ángulos de Euler no son únicos en θ = 0 o 180°: `GetEuler()` puede devol
 | `PrecessionSteps` | int | Número de direcciones del haz sobre el cono de precesión. 0 = automático (por defecto), según el ángulo de precesión y el espesor |
 | `CameraLength2` | double | Longitud de cámara (mm) |
 | `ExcitationError` | double | Radio de las reflexiones (nm⁻¹): en modo cinemático/de error de excitación, `SpotInfo()` exporta las reflexiones con \|Sg\| dentro de este valor |
-| `SkipRendering` | bool | Solo tiene efecto en el modo dinámico (`Calc_Dynamical()`): el cálculo se sigue ejecutando (`SpotInfo()` es válido), pero no se dibuja ninguna reflexión, ni aparece en las imágenes guardadas mientras tanto |
+| `SkipRendering` | bool | Solo tiene efecto en el modo dinámico (`Calc_Dynamical()`): el cálculo se sigue ejecutando (`SpotInfo()` es válido), pero las reflexiones no se dibujan en la pantalla. Las imágenes guardadas sí las contienen |
 
 ### Modo de haz
 
@@ -227,7 +227,7 @@ Si se omite `filename`, se abre un diálogo.
 | `SaveAsTif(filename)` | Guardar como imagen TIFF el patrón con las superposiciones y los colores de pantalla |
 | `SaveAsEmf(filename)` | Guardar el patrón con las superposiciones como metarchivo mejorado (SVG o PDF si el nombre de archivo termina en `.svg` o `.pdf`) |
 | `SaveAsPng(filename)` | Guardar el patrón actual como PNG |
-| `RunInfo()` | Devuelve como texto en inglés las condiciones del patrón actual: cristal, tensión o longitud de onda, espesor, número de haces, orientación del cristal, modelos y geometría del detector. `SaveAsPng` y `SaveAsTif` escriben el mismo texto en el archivo. En el modo CBED, son las condiciones de los discos calculados |
+| `RunInfo()` | Devuelve como texto en inglés las condiciones del patrón actual: cristal, tensión o longitud de onda, espesor, número de haces, orientación del cristal, modelos y geometría del detector. `SaveAsPng` y `SaveAsTif` guardan las mismas condiciones en el archivo. En el modo CBED, son las condiciones de los discos calculados |
 | `SpotInfo()` | Obtener los datos de reflexiones como cadena CSV. En SAED dinámica, φ es la amplitud compleja en la superficie de salida. En PED, `φ_re` es la raíz cuadrada de la intensidad promediada sobre las orientaciones y `φ_im` es cero |
 
 Ejemplo: guardar imágenes TIFF del cristal actual para espesores de 10, 20 y 30 nm.

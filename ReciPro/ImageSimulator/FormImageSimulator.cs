@@ -2147,7 +2147,9 @@ public partial class FormImageSimulator : FormBase
         // 261212Cl 追加 (束 S1.2): 画素の値の意味。規格化を掛けた像は計算の強度そのものではない
         var meaning = signalKey == "HRTEM" ? "HRTEM intensity (incident beam = 1)" : $"STEM {(signalKey == "Both" ? "Elastic+TDS" : signalKey)}, fraction of the incident electrons that reach the detector";
         if (checkBoxIntensityMin.Checked || checkBoxIntensityMax.Checked)
-            meaning += $"; rescaled for display ({(checkBoxNormarizeIndividually.Checked ? "each image" : "all images together")}), not the computed values";
+            //meaning += $"; rescaled for display ({(checkBoxNormarizeIndividually.Checked ? "each image" : "all images together")}), not the computed values"; // 270102Cl 変更前
+            meaning += $"; rescaled for display ({(checkBoxNormarizeIndividually.Checked ? "each image" : "all images together")}" // 270102Cl 変更: 合わせた値も
+                + (checkBoxIntensityMin.Checked ? FormattableString.Invariant($", minimum set to {numericBoxIntensityMin.Value:g6}") : "") + (checkBoxIntensityMax.Checked ? FormattableString.Invariant($", maximum set to {numericBoxIntensityMax.Value:g6}") : "") + "), not the computed values";
 
         SetPseudoBitamap(BuildPseudoGrid(_images, size, resolution, mat, thicknesses, defocusses,
             ImageRole.Reference, signalKey, (_, _) => (min, max),
@@ -2896,10 +2898,11 @@ public partial class FormImageSimulator : FormBase
                 filename += ".emf";
         }
 
-        // 270102Cl 追加 (TIFF の保存から切り出し): ファイルに付ける文 = 値の意味 (PNG では表示の色) → 画素の大きさ → ぼかし → 計算の条件 → 版
+        // 270102Cl 追加 (TIFF の保存から切り出し): ファイルに付ける文 = 値の意味とぼかし (PNG では表示の色。並べて 1 枚にしたときは全部の像の分) → 画素の大きさ → 計算の条件 → 版
+        static string image(ImageInfo info) => info.ValueMeaning + (info.BlurFwhmPm > 0 ? FormattableString.Invariant($"; Gaussian blur FWHM {info.BlurFwhmPm:g6} pm") : "");
         static string describe(ImageInfo info, bool picture, PseudoBitmap[] all = null) =>
-            $"ReciPro: {(picture ? "picture (the pixel values are display colors); " : "")}{(all != null ? $"images: {string.Join(" / ", all.Select(CellName))}" : info.ValueMeaning)}; "
-            + FormattableString.Invariant($"pixel size {info.Resolution:g6} nm") + (info.BlurFwhmPm > 0 ? FormattableString.Invariant($"; Gaussian blur FWHM {info.BlurFwhmPm:g6} pm") : "")
+            $"ReciPro: {(picture ? "picture (the pixel values are display colors); " : "")}{(all != null ? "images: " + string.Join(" / ", all.Select(c => c.Tag).OfType<ImageInfo>().Where(i => i.ValueMeaning != null).Select(image)) : image(info))}; "
+            + FormattableString.Invariant($"pixel size {info.Resolution:g6} nm")
             + (info.Conditions is { } conditions ? $"; {conditions}; ReciPro {Version.VersionAndDate}" : ""); // 261212Cl 追加 (束 S1.4): 計算の条件と版
 
         var individually = action == ActionEnum.Save && cells.Length > 1 && toolStripMenuItemSaveIndividually.Checked;

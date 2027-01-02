@@ -143,7 +143,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 提示
 
-- **批次處理加速**：`ReciPro.DifSim.SkipRendering = True` 僅在**動力學**模式下跳過繞射點的繪製。計算本身照常執行，因此適合 `SpotInfo()` 的批次處理（儲存的影像不含繞射點）。之後請將其重設為 `False`。
+- **批次處理加速**：`ReciPro.DifSim.SkipRendering = True` 僅在**動力學**模式下跳過螢幕上繞射點的繪製。計算本身照常執行，因此適合 `SpotInfo()` 的批次處理（儲存的影像仍含繞射點）。之後請將其重設為 `False`。
 - **等待算繪**：當需要讓 GUI 跟上時，呼叫 `ReciPro.Sleep(ms)`。
 
 ---

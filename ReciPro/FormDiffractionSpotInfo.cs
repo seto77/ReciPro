@@ -119,9 +119,9 @@ public partial class FormDiffractionSpotInfo : FormBase
             // 261105Cl (監査 C22): 厚さ・収束半角は使うとき (動力学・CBED) だけで、ほかは "-"
             // 270102Cl 変更: 収束ビームの収束半角も、表示中の円盤を計算した値に (旧は今の欄の AlphaMax)
             var sim = FormDiffractionSimulator; // null なら像シミュレータから開いた表
-            var dynamical = sim == null || sim.CalcMode == FormDiffractionSimulator.CalcModes.Dynamical && !sim.IsBackLaue;
             var cbed = sim?.FormDiffractionSimulatorCBED;
             if (beams.Length == 0 ? cbed?.Visible != true : !ReferenceEquals(beams, cbed?.CompletedBeams)) cbed = null; // 収束ビームの結果の表でなければ null (光学系を切り替えている途中では、BeamMode と結果が食い違う)
+            var dynamical = sim == null || cbed != null || sim.CalcMode == FormDiffractionSimulator.CalcModes.Dynamical && !sim.IsBackLaue; // 収束ビームの円盤は、強度の計算の選び方に依らず動力学
             double? semiangle = null;
             if (sim != null) thickness = dynamical && cbed == null ? sim.Thickness : null;
             if (cbed != null && beams.Length > 0) (thickness, semiangle) = (cbed.ShownThickness, cbed.CompletedAlphaMax * 1000);
@@ -140,32 +140,43 @@ public partial class FormDiffractionSpotInfo : FormBase
             add("crystal", $"{crystal.Name} / {crystal.Symmetry.SpaceGroupHMStr}");
             var (phi, theta, psi) = Euler.FromMatrix(new Matrix3D(crystal.RotationMatrix)); // 主画面の欄は、描いている途中では前の方位のまま
             add("euler_angles_deg (Phi Theta Psi)", new[] { phi, theta, psi }.Select(a => Math.Round(a * 180 / Math.PI, 4) + 0.0).ToArray(), "f4"); // + 0.0 は負のゼロを 0 に直す
-            add("calculation", sim == null ? $"Image simulator ({FormImageSimulator.ImageMode})"
-                : (sim.CalcMode switch { FormDiffractionSimulator.CalcModes.Excitation => "Only excitation error", FormDiffractionSimulator.CalcModes.Kinematical => "Kinematical", _ => "Dynamical (Bloch wave)" })
-                + " / " + (sim.IsBackLaue ? "Back Laue" : cbed != null ? "Convergent beam (CBED)" : sim.BeamMode switch
+            add("calculation", (dynamical ? "Dynamical (Bloch wave)" : sim.CalcMode == FormDiffractionSimulator.CalcModes.Excitation ? "Only excitation error" : "Kinematical")
+                + " / " + (sim == null ? $"Parallel beam (Image simulator {FormImageSimulator.ImageMode})" : sim.IsBackLaue ? "Back Laue" : cbed != null ? $"Convergent beam ({cbed.CompletedRun?.Conditions.Method ?? "CBED"})" : sim.BeamMode switch
                 {
                     FormDiffractionSimulator.BeamModes.PrecessionElectron => "Precession (electron)",
                     FormDiffractionSimulator.BeamModes.PrecessionXray => "Precession (X-ray)",
                     _ => "Parallel beam",
                 }));
-            if (sim is { IsBackLaue: false, BeamMode: FormDiffractionSimulator.BeamModes.PrecessionElectron })
+            if (dynamical && sim is { BeamMode: FormDiffractionSimulator.BeamModes.PrecessionElectron }) // 励起誤差のみ・運動学の斑点は、歳差を入れていない
             {
                 add("precession_angle_mrad", sim.PrecessionAngle);
                 add("precession_steps", sim.PrecessionStepsUsed);
+                add("Φ", "square root of the intensity averaged over the precession (no phase)");
+            }
+            if (sim == null && FormImageSimulator.ImageMode == ReciPro.FormImageSimulator.ImageModes.HRTEM) // 像に使う反射を決める
+            {
+                if (double.IsInfinity(FormImageSimulator.HRTEM_ObjAperRadius)) add("objective_aperture", "open");
+                else
+                {
+                    add("objective_aperture_semiangle_mrad", FormImageSimulator.HRTEM_ObjAperRadius * 1000, "g6");
+                    add("objective_aperture_center_mrad (X Y)", new[] { FormImageSimulator.HRTEM_ObjAperX * 1000, FormImageSimulator.HRTEM_ObjAperY * 1000 }, "g6");
+                }
             }
             if (cbed != null)
             {
-                add("U'g", "value at the disk-center beam direction (CBED)"); // 変位テンソルの吸収では円盤の中で向きにより変わる
+                add("U'g", "value at the disk-center beam direction"); // 変位テンソルの吸収では円盤の中で向きにより変わる
                 if (cbed.WeakBeamCorrection is { Length: > 0 } weak) add("weak_beam_correction", weak);
             }
             add("rotation_matrix (E11 E12 E13 E21 ... E33)", RunConditions.RowMajor(crystal.RotationMatrix), "g9");
-            add("lattice_constants (a b c nm, alpha beta gamma deg)", new[] { crystal.A, crystal.B, crystal.C, crystal.Alpha * 180 / Math.PI, crystal.Beta * 180 / Math.PI, crystal.Gamma * 180 / Math.PI }, "g6");
+            add("lattice_constants (a b c nm; alpha beta gamma deg)", new[] { crystal.A, crystal.B, crystal.C, crystal.Alpha * 180 / Math.PI, crystal.Beta * 180 / Math.PI, crystal.Gamma * 180 / Math.PI }, "g6");
             if (dynamical && beams.Length > 0)
             {
-                var run = (cbed != null ? cbed.CompletedRun : crystal.Bethe.DescribeRun("", beams, AccVol, crystal.RotationMatrix, sim?.NumberOfDiffractedWaves ?? FormImageSimulator.BlochNum, [])).Conditions;
+                var info = cbed != null ? cbed.CompletedRun : crystal.Bethe.DescribeRun("", beams, AccVol, crystal.RotationMatrix, sim?.NumberOfDiffractedWaves ?? FormImageSimulator.BlochNum, []);
+                var run = info.Conditions;
                 add("number_of_diffracted_waves", run.RequestedBeams);
                 add("structure_id", run.StructureId);
                 add("models", string.Join(", ", run.Models));
+                if (info.Absorption != "") add("absorption", info.Absorption);
                 add("not_default", run.NotDefault.Count == 0 ? "none" : string.Join(", ", run.NotDefault));
             }
         }

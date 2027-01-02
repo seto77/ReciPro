@@ -147,7 +147,7 @@ for k in range(-2, 3):
 | `DifSim.PrecessionSteps` | int | 歳差コーン上のビームの方向の数。0 = 自動（既定。歳差角と試料厚さから決める） |
 | `DifSim.CameraLength2` | double | カメラ長 (mm) |
 | `DifSim.ExcitationError` | double | スポット半径 (nm⁻¹)。運動学/励起誤差モードの `SpotInfo()` は \|Sg\| がこの値以内の反射を出力する |
-| `DifSim.SkipRendering` | bool | 動力学モード (`Calc_Dynamical()`) でのみ有効。計算は行うが（`SpotInfo()` は使える）、スポットは描画しない（この間に保存した画像にも写らない） |
+| `DifSim.SkipRendering` | bool | 動力学モード (`Calc_Dynamical()`) でのみ有効。計算は行うが（`SpotInfo()` は使える）、画面にはスポットを描画しない（保存した画像には写る） |
 
 ### 入射ビームモード
 
@@ -227,7 +227,7 @@ ReciPro.File.SaveText(text)
 | `DifSim.SaveAsTif(filename)` | 重ね描きを含む表示像を、画面の色のまま TIFF で保存 |
 | `DifSim.SaveAsEmf(filename)` | 重ね描きを含む表示像を拡張メタファイル（EMF）で保存（`.svg`・`.pdf` で終わる名前なら SVG・PDF） |
 | `DifSim.SaveAsPng(filename)` | 現在の回折パターンを PNG で保存 |
-| `DifSim.RunInfo()` | 表示中の回折パターンの条件を英語の文字列で返す。結晶、加速電圧または波長、厚さ、ビーム数、結晶方位、計算モデル、検出器の配置。`SaveAsPng` と `SaveAsTif` は、同じ内容をファイルに記録する。CBED では、計算したディスクの条件 |
+| `DifSim.RunInfo()` | 表示中の回折パターンの条件を英語の文字列で返す。結晶、加速電圧または波長、厚さ、ビーム数、結晶方位、計算モデル、検出器の配置。`SaveAsPng` と `SaveAsTif` は、同じ条件をファイルに記録する。CBED では、計算したディスクの条件 |
 | `DifSim.SpotInfo()` | スポット情報を CSV 形式の文字列で取得。SAED の動力学計算では φ は出射面での回折波の複素振幅。PED では `φ_re` は方位平均した強度の平方根、`φ_im` は 0 |
 
 現在の結晶について、厚さ 10、20、30 nm の表示像を TIFF で保存する例:

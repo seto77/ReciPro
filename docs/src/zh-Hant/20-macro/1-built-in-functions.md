@@ -147,7 +147,7 @@ for k in range(-2, 3):
 | `PrecessionSteps` | int | 進動錐面上的束方向數。0 = 自動（預設），由進動角與厚度決定 |
 | `CameraLength2` | double | 相機長度 (mm) |
 | `ExcitationError` | double | 繞射點半徑 (nm⁻¹)：在運動學／激發誤差模式下，`SpotInfo()` 會匯出 \|Sg\| 在此值以內的反射 |
-| `SkipRendering` | bool | 僅在動力學模式（`Calc_Dynamical()`）下有效：計算照常執行（`SpotInfo()` 仍有效），但不繪製繞射點，此期間儲存的影像也不含繞射點 |
+| `SkipRendering` | bool | 僅在動力學模式（`Calc_Dynamical()`）下有效：計算照常執行（`SpotInfo()` 仍有效），但不在螢幕上繪製繞射點。儲存的影像仍含繞射點 |
 
 ### 束模式
 
@@ -227,7 +227,7 @@ ReciPro.File.SaveText(text)
 | `SaveAsTif(filename)` | 將顯示的色彩與疊加內容儲存為 TIFF 影像 |
 | `SaveAsEmf(filename)` | 將顯示的圖樣與疊加內容儲存為增強型中繼檔（檔名以 `.svg` 或 `.pdf` 結尾時為 SVG 或 PDF） |
 | `SaveAsPng(filename)` | 將目前圖樣儲存為 PNG |
-| `RunInfo()` | 以英文文字傳回目前圖樣的條件：晶體、電壓或波長、厚度、束數、晶體取向、計算模型與偵測器幾何。`SaveAsPng` 與 `SaveAsTif` 會將相同的內容寫入檔案。在 CBED 模式下，為計算所得圓盤的條件 |
+| `RunInfo()` | 以英文文字傳回目前圖樣的條件：晶體、電壓或波長、厚度、束數、晶體取向、計算模型與偵測器幾何。`SaveAsPng` 與 `SaveAsTif` 會將相同的條件寫入檔案。在 CBED 模式下，傳回的是計算所得圓盤的條件 |
 | `SpotInfo()` | 以 CSV 字串取得繞射點資料。在動力學 SAED 計算中，φ 為出射面上的複振幅。在 PED 中，`φ_re` 為各取向平均強度的平方根，`φ_im` 為 0 |
 
 範例：將目前晶體在 10、20、30 nm 時的影像儲存為 TIFF。

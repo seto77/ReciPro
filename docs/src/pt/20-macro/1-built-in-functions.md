@@ -147,7 +147,7 @@ Os ângulos de Euler não são únicos em θ = 0 ou 180°: `GetEuler()` pode ret
 | `PrecessionSteps` | int | Número de direções do feixe no cone de precessão. 0 = automático (padrão), definido pelo ângulo de precessão e pela espessura |
 | `CameraLength2` | double | Comprimento de câmera (mm) |
 | `ExcitationError` | double | Raio do spot (nm⁻¹): no modo cinemático/de erro de excitação, `SpotInfo()` exporta as reflexões com \|Sg\| dentro deste valor |
-| `SkipRendering` | bool | Efetivo apenas no modo dinâmico (`Calc_Dynamical()`): o cálculo continua sendo executado (`SpotInfo()` é válido), mas nenhum spot é desenhado nem aparece nas imagens salvas nesse período |
+| `SkipRendering` | bool | Efetivo apenas no modo dinâmico (`Calc_Dynamical()`): o cálculo continua sendo executado (`SpotInfo()` é válido), mas os spots não são desenhados na tela. As imagens salvas os contêm |
 
 ### Modo de feixe
 
@@ -227,7 +227,7 @@ Se `filename` for omitido, abre-se um diálogo.
 | `SaveAsTif(filename)` | Salvar o padrão com as cores e sobreposições exibidas como imagem TIFF |
 | `SaveAsEmf(filename)` | Salvar o padrão renderizado e as sobreposições como metarquivo avançado (SVG ou PDF se o nome do arquivo terminar em `.svg` ou `.pdf`) |
 | `SaveAsPng(filename)` | Salvar o padrão atual como PNG |
-| `RunInfo()` | Retorna como texto em inglês as condições do padrão atual: cristal, tensão ou comprimento de onda, espessura, número de feixes, orientação do cristal, modelos e geometria do detector. `SaveAsPng` e `SaveAsTif` gravam o mesmo texto no arquivo. No modo CBED, são as condições dos discos calculados |
+| `RunInfo()` | Retorna como texto em inglês as condições do padrão atual: cristal, tensão ou comprimento de onda, espessura, número de feixes, orientação do cristal, modelos e geometria do detector. `SaveAsPng` e `SaveAsTif` gravam as mesmas condições no arquivo. No modo CBED, são as condições dos discos calculados |
 | `SpotInfo()` | Obter os dados dos pontos como string CSV. Em SAED dinâmica, φ é a amplitude complexa na superfície de saída. Em PED, `φ_re` é a raiz quadrada da intensidade média sobre as orientações e `φ_im` é zero |
 
 Exemplo: salvar imagens TIFF do cristal atual para 10, 20 e 30 nm.

@@ -143,7 +143,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Dicas
 
-- **Aceleração em lote**: `ReciPro.DifSim.SkipRendering = True` omite o desenho dos spots apenas no modo **dinâmico**. O cálculo continua sendo executado, o que o torna adequado para lotes de `SpotInfo()` (as imagens salvas não terão spots). Redefina-o para `False` em seguida.
+- **Aceleração em lote**: `ReciPro.DifSim.SkipRendering = True` omite o desenho dos spots na tela apenas no modo **dinâmico**. O cálculo continua sendo executado, o que o torna adequado para lotes de `SpotInfo()` (as imagens salvas ainda contêm os spots). Redefina-o para `False` em seguida.
 - **Aguardar a renderização**: chame `ReciPro.Sleep(ms)` quando for necessário que a GUI acompanhe.
 
 ---

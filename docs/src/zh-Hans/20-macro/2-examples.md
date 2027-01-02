@@ -143,7 +143,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## 提示
 
-- **批处理加速**：`ReciPro.DifSim.SkipRendering = True` 仅在**动力学**模式下跳过衍射斑点的绘制。计算照常进行，因此适合批量调用 `SpotInfo()`（保存的图像中将没有斑点）。之后请将其重置为 `False`。
+- **批处理加速**：`ReciPro.DifSim.SkipRendering = True` 仅在**动力学**模式下跳过屏幕上衍射斑点的绘制。计算照常进行，因此适合批量调用 `SpotInfo()`（保存的图像中仍有斑点）。之后请将其重置为 `False`。
 - **等待渲染**：当需要让 GUI 跟上时，调用 `ReciPro.Sleep(ms)`。
 
 ---

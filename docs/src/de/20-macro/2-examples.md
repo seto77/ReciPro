@@ -143,7 +143,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Tipps
 
-- **Stapel-Beschleunigung**: `ReciPro.DifSim.SkipRendering = True` überspringt das Zeichnen der Reflexe nur im **dynamischen** Modus. Die Rechnung läuft weiter, daher eignet es sich für `SpotInfo()`-Stapel (gespeicherte Bilder enthalten keine Reflexe). Setzen Sie es danach auf `False` zurück.
+- **Stapel-Beschleunigung**: `ReciPro.DifSim.SkipRendering = True` überspringt das Zeichnen der Reflexe auf dem Bildschirm nur im **dynamischen** Modus. Die Rechnung läuft weiter, daher eignet es sich für `SpotInfo()`-Stapel (gespeicherte Bilder enthalten die Reflexe weiterhin). Setzen Sie es danach auf `False` zurück.
 - **Auf das Rendering warten**: Rufen Sie `ReciPro.Sleep(ms)` auf, wenn die GUI nachkommen muss.
 
 ---

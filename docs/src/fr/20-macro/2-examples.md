@@ -143,7 +143,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## Astuces
 
-- **Accélération des lots** : `ReciPro.DifSim.SkipRendering = True` ne supprime le dessin des taches qu'en mode **dynamique**. Le calcul s'exécute toujours, ce qui convient aux lots de `SpotInfo()` (les images enregistrées n'auront pas de taches). Réinitialisez-le à `False` ensuite.
+- **Accélération des lots** : `ReciPro.DifSim.SkipRendering = True` ne supprime le dessin des taches à l'écran qu'en mode **dynamique**. Le calcul s'exécute toujours, ce qui convient aux lots de `SpotInfo()` (les images enregistrées contiennent toujours les taches). Réinitialisez-le à `False` ensuite.
 - **Attendre le rendu** : appelez `ReciPro.Sleep(ms)` lorsque l'interface graphique doit rattraper son retard.
 
 ---

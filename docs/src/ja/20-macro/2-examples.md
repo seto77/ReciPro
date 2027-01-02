@@ -149,7 +149,7 @@ ReciPro.File.SaveText(info, "spot_info.csv")
 
 ## ヒント
 
-- **バッチ処理の高速化**: `ReciPro.DifSim.SkipRendering = True` は、**動力学**モードでのみスポットの描画を省略します。計算は行われるので、`SpotInfo()` をまとめて取得するときに使います (保存画像にはスポットが写りません)。処理後は `False` に戻してください。
+- **バッチ処理の高速化**: `ReciPro.DifSim.SkipRendering = True` は、**動力学**モードでのみ、画面へのスポットの描画を省略します。計算は行われるので、`SpotInfo()` をまとめて取得するときに使います (保存画像にはスポットが写ります)。処理後は `False` に戻してください。
 - **描画待ち**: GUI の描画が間に合わない場合は、`ReciPro.Sleep(ms)` でスクリプトを一時停止できます。
 
 ---

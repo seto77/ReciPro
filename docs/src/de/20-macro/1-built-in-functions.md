@@ -147,7 +147,7 @@ Eulerwinkel sind bei θ = 0 oder 180° nicht eindeutig: `GetEuler()` kann für d
 | `PrecessionSteps` | int | Anzahl der Strahlrichtungen auf dem Präzessionskegel. 0 = automatisch (Standard), aus Präzessionswinkel und Dicke bestimmt |
 | `CameraLength2` | double | Kameralänge (mm) |
 | `ExcitationError` | double | Reflexradius (nm⁻¹): im kinematischen/Anregungsmodus exportiert `SpotInfo()` die Reflexe mit \|Sg\| innerhalb dieses Wertes |
-| `SkipRendering` | bool | Wirkt nur im dynamischen Modus (`Calc_Dynamical()`): Die Rechnung läuft weiterhin (`SpotInfo()` ist gültig), aber es werden keine Reflexe gezeichnet, auch nicht in den in der Zwischenzeit gespeicherten Bildern |
+| `SkipRendering` | bool | Wirkt nur im dynamischen Modus (`Calc_Dynamical()`): Die Rechnung läuft weiterhin (`SpotInfo()` ist gültig), aber die Reflexe werden nicht auf dem Bildschirm gezeichnet. Gespeicherte Bilder enthalten sie |
 
 ### Strahlmodus
 
@@ -227,7 +227,7 @@ Ohne `filename` öffnet sich ein Dialog.
 | `SaveAsTif(filename)` | Die angezeigten Farben und Überlagerungen als TIFF-Bild speichern |
 | `SaveAsEmf(filename)` | Das angezeigte Muster mit Überlagerungen als Enhanced Metafile speichern (SVG bzw. PDF, wenn der Dateiname auf `.svg` oder `.pdf` endet) |
 | `SaveAsPng(filename)` | Aktuelles Muster als PNG speichern |
-| `RunInfo()` | Gibt die Bedingungen des aktuellen Musters als englischen Text zurück: Kristall, Spannung oder Wellenlänge, Dicke, Anzahl der Strahlen, Kristallorientierung, Modelle und Detektorgeometrie. `SaveAsPng` und `SaveAsTif` schreiben denselben Text in die Datei. Im CBED-Modus sind es die Bedingungen der berechneten Scheiben |
+| `RunInfo()` | Gibt die Bedingungen des aktuellen Musters als englischen Text zurück: Kristall, Spannung oder Wellenlänge, Dicke, Anzahl der Strahlen, Kristallorientierung, Modelle und Detektorgeometrie. `SaveAsPng` und `SaveAsTif` speichern dieselben Bedingungen in der Datei. Im CBED-Modus sind es die Bedingungen der berechneten Scheiben |
 | `SpotInfo()` | Reflexdaten als CSV-String abrufen. Bei dynamischer SAED ist φ die komplexe Amplitude an der Austrittsfläche. Bei PED ist `φ_re` die Quadratwurzel der über die Orientierungen gemittelten Intensität und `φ_im` ist null |
 
 Beispiel: für den aktuellen Kristall TIFF-Bilder bei 10, 20 und 30 nm speichern.

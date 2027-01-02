@@ -1558,9 +1558,9 @@ public class Macro : MacroBase
         //[Help("Sets the detector-coordinate position of the image center in mm. (0, 0) corresponds to the foot of the perpendicular from the sample to the detector.", "double x, double y")] // 270102Cl 変更前 (符号が逆の説明だった)
         [Help("Sets the position in mm of the foot of the perpendicular from the sample to the detector, measured from the image center. Turns 'Fix' of the center off.", "double x, double y")] // 270102Cl 変更
         //public void Foot(double x, double y) { difSim.Foot = new PointD(x, y); } // 270102Cl 変更前
-        public void Foot(double x, double y) { difSim.IsCenterFixed = false; difSim.Foot = new PointD(x, y); difSim.SetVector(); } // 270102Cl 変更: 「中心を固定」を外す (外さないと、次に検出器の条件を変えたときに中心が戻る)。見える範囲の反射も作り直す
+        public void Foot(double x, double y) { difSim.IsCenterFixed = false; difSim.Foot = new PointD(x, y); difSim.DetectorChanged(); } // 270102Cl 変更: 「中心を固定」を外す (外さないと、次に検出器の条件を変えたときに中心が戻る)。見える範囲の反射も作り直して描く
 
-        [Help("Gets or sets whether the final screen rendering step is skipped. Spot positions are still calculated.")]
+        [Help("Gets or sets whether the drawing of the dynamical spots on the screen is skipped. The spots are still calculated, and saved images contain them.")] // 270102Cl 変更
         public bool SkipRendering { get => difSim.SkipRendering; set => difSim.SkipRendering = value; }
 
         // 260813Cl 追加: SpotInfo() の出力範囲 (|Sg| < ExcitationError) がGUI状態にしか無く、マクロから制御できなかった (清華大 Xinyue 氏指摘)
@@ -1585,7 +1585,7 @@ public class Macro : MacroBase
         public void SaveAsEmf(string filename = "") => Execute(() => difSim.SaveOrCopy(true, false, true, filename, failOnDynamicalFailure: true));
 
         // 270102Cl 追加
-        [Help("Returns the conditions of the current pattern as text: the crystal, voltage or wavelength, thickness, number of beams, crystal rotation, models and settings that differ from the default, and the geometry of the detector. SaveAsPng and SaveAsTif write the same text in the file. In the CBED mode, these are the conditions of the calculated disks.")]
+        [Help("Returns the conditions of the current pattern as text: the crystal, voltage or wavelength, thickness, number of beams, crystal rotation, models and settings that differ from the default, and the geometry of the detector. SaveAsPng and SaveAsTif record the same conditions in the file. In the CBED mode, these are the conditions of the calculated disks.")]
         public string RunInfo() => Execute(() => difSim.GetRunInfo());
 
         // 260723Cl Help文言更新 (旧: "Returns spot information for the current dynamical calculation as CSV text.")
@@ -1648,6 +1648,7 @@ public class Macro : MacroBase
             {
                 //描画ループ (FormDiffractionSimulator.Draw) と同じ規約で、結晶回転後の逆格子ベクトルから励起誤差 Sg を求め、
                 //|Sg| が Spot radius (ExcitationError) 以内の反射のみ出力する (描画される集合とは点広がり表示等で厳密には一致しない)。
+                difSim.SetVector(); // 270102Cl 追加: 画面を閉じている間に線源・波長を変えていても、今の条件の反射で
                 sb.Append("No.,H,K,L,d(nm),gX(1/nm),gY(1/nm),gZ(1/nm),|g|=1/d(1/nm),Sg(1/nm),|F|^2,RelativeIntensity,detX(mm),detY(mm)\n");
                 int n = 0;
                 double ewald = difSim.EwaldRadius;

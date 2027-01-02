@@ -147,7 +147,7 @@ Les angles d'Euler ne sont pas uniques pour θ = 0 ou 180° : `GetEuler()` peut 
 | `PrecessionSteps` | int | Nombre de directions du faisceau sur le cône de précession. 0 = automatique (par défaut), d'après l'angle de précession et l'épaisseur |
 | `CameraLength2` | double | Longueur de caméra (mm) |
 | `ExcitationError` | double | Rayon des taches (nm⁻¹) : en mode cinématique/erreur d'excitation, `SpotInfo()` exporte les réflexions dont \|Sg\| est inférieur ou égal à cette valeur |
-| `SkipRendering` | bool | Effectif uniquement en mode dynamique (`Calc_Dynamical()`) : le calcul s'exécute toujours (`SpotInfo()` reste valide), mais aucune tache n'est dessinée, ni à l'écran ni dans les images enregistrées pendant ce temps |
+| `SkipRendering` | bool | Effectif uniquement en mode dynamique (`Calc_Dynamical()`) : le calcul s'exécute toujours (`SpotInfo()` reste valide), mais les taches ne sont pas dessinées à l'écran. Les images enregistrées les contiennent |
 
 ### Mode de faisceau
 
@@ -227,7 +227,7 @@ Sans `filename`, une boîte de dialogue s'ouvre.
 | `SaveAsTif(filename)` | Enregistrer le cliché au format TIFF, avec les superpositions et les couleurs affichées |
 | `SaveAsEmf(filename)` | Enregistrer le cliché et les superpositions au format EMF (SVG ou PDF si le nom de fichier se termine par `.svg` ou `.pdf`) |
 | `SaveAsPng(filename)` | Enregistrer le diagramme actuel au format PNG |
-| `RunInfo()` | Renvoie sous forme de texte en anglais les conditions du cliché actuel : cristal, tension ou longueur d'onde, épaisseur, nombre de faisceaux, orientation du cristal, modèles et géométrie du détecteur. `SaveAsPng` et `SaveAsTif` écrivent le même texte dans le fichier. En mode CBED, ce sont les conditions des disques calculés |
+| `RunInfo()` | Renvoie sous forme de texte en anglais les conditions du cliché actuel : cristal, tension ou longueur d'onde, épaisseur, nombre de faisceaux, orientation du cristal, modèles et géométrie du détecteur. `SaveAsPng` et `SaveAsTif` enregistrent les mêmes conditions dans le fichier. En mode CBED, ce sont les conditions des disques calculés |
 | `SpotInfo()` | Obtenir les données des taches sous forme de chaîne CSV. En SAED dynamique, φ est l’amplitude complexe à la sortie. En PED, `φ_re` est la racine carrée de l’intensité moyennée sur les orientations et `φ_im` est nul |
 
 Exemple : enregistrer des images TIFF à 10, 20 et 30 nm pour le cristal actif.

@@ -111,8 +111,8 @@ public class AuthorDecisions261231Tests
                 field(form, "checkBoxSkipDrawing").Checked = field(form, "radioButton2019Model").Checked = True
                 field(form, "checkBoxOmegaStep").Checked = field(form, "checkBoxSaveSimulatedPattern").Checked = False
                 graph = field(form, "graphControl")
-                def run(front, back, rot):
-                    graph.Profile = Profile([PointD(x, 0) for x in (5, 5, 5, 5, 15, 15, 15, 15)])
+                def run(front, back, rot, layers=1):
+                    graph.Profile = Profile([PointD(5 + 10 * i, 0) for i in range(layers + 1) for _ in range(4)]) # 4 点ずつ平均される
                     graph.VerticalLines = Array[PointD]([PointD(front, 0), PointD(back, 0)])
                     main.Crystal.RotationMatrix = rot
                     call(form, "buttonSimulate_Click", None, EventArgs.Empty)
@@ -172,19 +172,53 @@ public class AuthorDecisions261231Tests
                 sim.Resolution = resolution; spots.Checked = False
                 assert diff(run(100, 200, base), free) < 1e-9
                 spots.Checked = True
-                # 270102Cl 追加: 計算の途中は条件の欄と主画面を使えない。検出器の中心を動かしても、始めたときの位置で計算する
+                # 270102Cl 追加: 計算の途中は、条件の欄とほかの画面を使えない。検出器の中心を動かしても、始めたときの位置で計算する
                 from System.Windows.Forms import Timer
-                seen = []
-                def tick(s, e):
-                    if field(form, "buttonSimulate").Enabled: return
-                    seen.append([field(form, "numericBoxMassAbsorption").Enabled, field(form, "numericBoxUp").Enabled, graph.Enabled, main.Enabled])
-                    geo.FootX = 60
-                timer = Timer(); timer.Interval = 1; timer.Tick += tick; timer.Start()
-                moved = run(0, 200, base); timer.Stop()
-                geo.FootX = 48
+                setv(ShockedPlaneH=1, ShockedPlaneK=0, ShockedPlaneL=0, MassAbsorption=0, CompressedOmega=10, Up=10)
+                geo.Visible = True
+                parts = [field(form, "numericBoxMassAbsorption"), field(form, "numericBoxUp"), graph, main, sim, geo]
+                def during(action, work):
+                    # work の計算の途中で、action を 1 回呼ぶ
+                    def tick(s, e):
+                        if not field(form, "buttonSimulate").Enabled: timer.Stop(); action()
+                    timer = Timer(); timer.Interval = 1; timer.Tick += tick; timer.Start()
+                    try: return work()
+                    finally: timer.Stop()
+                seen, done = [], []
+                def move():
+                    seen.append([x.Enabled for x in parts]); done.append(field(form, "toolStripProgressBar").Value); geo.FootX = 60
+                moved = during(move, lambda: run(0, 200, base, 3)); geo.FootX = 48
                 assert len(seen) > 0 and not any(any(x) for x in seen), seen
-                assert diff(moved, run(0, 200, base)) < 1e-9
-                assert all(x.Enabled for x in (field(form, "numericBoxMassAbsorption"), field(form, "numericBoxUp"), graph, main))
+                assert done[0] < 3, done # 最後の層より前に動かした
+                assert diff(moved, run(0, 200, base, 3)) < 1e-9
+                assert all(x.Enabled for x in parts)
+                # 270102Cl 追加: 途中で結晶が替わったら、止めて知らせる
+                al = main.Crystal
+                c.BeginCreate("Cu"); c.SetSpaceGroup("F m -3 m"); c.SetCellInAng(3.61); c.AddAtom("Cu1", "Cu", 0, 0, 0, 1, 0.5); c.Commit()
+                other = main.Crystal; main.crystalControl.Crystal = al
+                def message():
+                    try: run(0, 200, base, 3)
+                    except AssertionError as e: return str(e)
+                def swap(): main.crystalControl.Crystal = other
+                text = during(swap, message)
+                assert text and "replaced" in text and main.Crystal.Name.strip() == "Al" and all(x.Enabled for x in parts), (text, main.Crystal.Name)
+                # 270102Cl 追加: 揺動で検出器へ入ってくる反射も入る (回す前の位置では検出器の外)
+                geo.DetectorWidth = 20; geo.FootX = 10; geo.DetectorHeight = 40; geo.FootY = 20
+                setv(CompressedOmega=90, SlipPlaneH=1, SlipPlaneK=1, SlipPlaneL=0)
+                a, b = run(0, 100, unit), run(100, 200, rotation((0, 0, -1), Math.PI / 2))
+                assert max(b) > 0 and diff(a, b) < 1e-6, (max(a), max(b))
+                geo.DetectorWidth = geo.DetectorHeight = 96; geo.FootX = geo.FootY = 48; setv(CompressedOmega=10, SlipPlaneL=1)
+                # 270102Cl 追加: X 線の異常分散の設定に従う。後ろ側の検出器にも回折する
+                d.Source_Xray(); d.Wavelength = 0.15; sim.CameraLength2 = 20; sim.ExcitationError = 0.5
+                box = field(sim, "checkBoxAnomalousDispersion")
+                box.Checked = True; a = run(100, 200, base); box.Checked = False; b = run(100, 200, base); box.Checked = True
+                assert max(b) > 0 and diff(a, b) > 1e-6, (max(a), max(b))
+                d.TauInDeg = 180; assert max(run(100, 200, base)) > 0; d.TauInDeg = 0
+                # 270102Cl 追加: 計算が例外で終わっても、画面は使える
+                def lose(): form.OriginalCrystal = None
+                try: during(lose, lambda: run(0, 200, base, 3))
+                except Exception: pass
+                assert all(x.Enabled for x in parts + [field(form, "buttonSimulate")])
                 """);
             var start = new ProcessStartInfo(McpServerProcess.ExePath)
             {

@@ -119,9 +119,11 @@ namespace ReciPro
             if (e.RowIndex >= 0)
             {
                 int i = (int)((DataRowView)bindingSource1.Current).Row[0];
-                for (int j = 0; j < formTEMID.formMain.listBox.Items.Count; j++)
+                //for (int j = 0; j < formTEMID.formMain.listBox.Items.Count; j++) // 270102Cl 変更前
+                for (int j = 0; j < formTEMID.formMain.listBox.Items.Count && formTEMID.formMain.listBox.Enabled; j++) // 270102Cl 変更: 主画面が結晶の選択を止めている間 (EBSD のマスターパターンの構築中など) は、ここからも替えない
                 {
-                    if ((Crystal)formTEMID.formMain.listBox.Items[j] == zoneAxis[i].Phase)
+                    //if ((Crystal)formTEMID.formMain.listBox.Items[j] == zoneAxis[i].Phase) // 270102Cl 変更前: 中身が同じ別の行を選んでいた
+                    if (ReferenceEquals(formTEMID.formMain.listBox.Items[j], zoneAxis[i].Phase)) // 270102Cl 変更
                     {
                         formTEMID.formMain.listBox.SelectionMode = SelectionMode.One;
                         formTEMID.formMain.listBox.SelectedIndex = j;
@@ -146,9 +148,11 @@ namespace ReciPro
             int i = (int)((DataRowView)bindingSource2.Current).Row[0];
 
             //260801Cl 変更: 二重になっていた相の選択ループを 1 つにまとめた (旧は if/else の両方に同じループを持っていた)
-            for (int j = 0; j < formTEMID.formMain.listBox.Items.Count; j++)
+            //for (int j = 0; j < formTEMID.formMain.listBox.Items.Count; j++) // 270102Cl 変更前
+            for (int j = 0; j < formTEMID.formMain.listBox.Items.Count && formTEMID.formMain.listBox.Enabled; j++) // 270102Cl 変更 (上と同じ)
             {
-                if ((Crystal)formTEMID.formMain.listBox.Items[j] == zoneAxes[i].Za1.Phase)
+                //if ((Crystal)formTEMID.formMain.listBox.Items[j] == zoneAxes[i].Za1.Phase) // 270102Cl 変更前
+                if (ReferenceEquals(formTEMID.formMain.listBox.Items[j], zoneAxes[i].Za1.Phase)) // 270102Cl 変更
                 {
                     formTEMID.formMain.listBox.SelectionMode = SelectionMode.One;
                     formTEMID.formMain.listBox.SelectedIndex = j;

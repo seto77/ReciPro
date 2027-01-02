@@ -147,7 +147,7 @@ Euler angles are not unique at θ = 0 or 180°: `GetEuler()` may return other nu
 | `PrecessionSteps` | int | Number of beam directions on the precession cone. 0 = automatic (default), set from the precession angle and the thickness |
 | `CameraLength2` | double | Camera length (mm) |
 | `ExcitationError` | double | Spot radius (nm⁻¹): in kinematical/excitation mode, `SpotInfo()` exports reflections with \|Sg\| within this value |
-| `SkipRendering` | bool | Effective only in dynamical mode (`Calc_Dynamical()`): the calculation still runs (`SpotInfo()` is valid), but no spots are drawn, nor do they appear in images saved meanwhile |
+| `SkipRendering` | bool | Effective only in dynamical mode (`Calc_Dynamical()`): the calculation still runs (`SpotInfo()` is valid), but the spots are not drawn on the screen. Saved images do contain them |
 
 ### Beam mode
 
@@ -227,7 +227,7 @@ If you omit `filename`, a dialog opens.
 | `SaveAsTif(filename)` | Save the displayed colors and overlays as a TIFF image |
 | `SaveAsEmf(filename)` | Save the rendered pattern and overlays as an enhanced metafile (SVG or PDF if the filename ends in `.svg` or `.pdf`) |
 | `SaveAsPng(filename)` | Save current pattern as PNG |
-| `RunInfo()` | Return the conditions of the current pattern as text: crystal, voltage or wavelength, thickness, number of beams, crystal orientation, models, and detector geometry. `SaveAsPng` and `SaveAsTif` write the same text into the file. In CBED mode, these are the conditions of the calculated disks |
+| `RunInfo()` | Return the conditions of the current pattern as text: crystal, voltage or wavelength, thickness, number of beams, crystal orientation, models, and detector geometry. `SaveAsPng` and `SaveAsTif` record the same conditions in the file. In CBED mode, these are the conditions of the calculated disks |
 | `SpotInfo()` | Get the spot data as a CSV string. In dynamical SAED, φ is the complex exit-surface amplitude. In PED, `φ_re` is the square root of the orientation-averaged intensity and `φ_im` is zero |
 
 Example: save TIFF images at 10, 20 and 30 nm for the current crystal.

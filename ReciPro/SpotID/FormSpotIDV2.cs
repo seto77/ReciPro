@@ -2203,7 +2203,8 @@ public partial class FormSpotIDV2 : FormBase
                 //  ただし主画面に未登録の編集があるとき (主選択の行と編集中の結晶が別の参照) は切り替えない (選び直すと編集が消える)。
                 //  探す行は「登録行がこの相の登録行で、同定の後に替わっていない」もの (Matches(row, row))
                 var phase = g.Phase;
-                if (phase != null && phase.Matches(FormMain.listBox.SelectedItem, FormMain.Crystal) == false
+                //if (phase != null && phase.Matches(FormMain.listBox.SelectedItem, FormMain.Crystal) == false // 270102Cl 変更前
+                if (phase != null && FormMain.listBox.Enabled && phase.Matches(FormMain.listBox.SelectedItem, FormMain.Crystal) == false // 270102Cl 変更: 主画面が結晶の選択を止めている間 (EBSD のマスターパターンの構築中など) は替えない
                     && ReferenceEquals(FormMain.listBox.SelectedItem, FormMain.Crystal))
                     for (int i = 0; i < FormMain.listBox.Items.Count; i++)
                         if (FormMain.listBox.Items[i] is Crystal row && phase.Matches(row, row)) { listIndex = i; break; }
