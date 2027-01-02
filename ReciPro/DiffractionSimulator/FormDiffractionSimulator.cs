@@ -408,6 +408,9 @@ public partial class FormDiffractionSimulator : FormBase
     /// <summary>画像の中心。検出器(Detector)座標系(Foot原点)で表現</summary>
     public PointD Foot { get; set; } = new PointD(0, 0);
 
+    /// <summary>270102Cl 追加: 直接スポットを画像の中心にする <see cref="Foot"/>。検出器の傾きで投影できないときは (0, 0) (NaN を入れると、反射の探索が終わらない)</summary>
+    private PointD DirectSpotCenter => ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0)) is var p && p.IsNaN ? new PointD(0, 0) : -p;
+
     public PointD FixedCenter
     {
         get
@@ -416,7 +419,8 @@ public partial class FormDiffractionSimulator : FormBase
             if (comboBoxCenter.SelectedIndex == 0)//foot of perpendicular from sample (270102Cl 訂正: 次の行と逆だった)
                 return new PointD(0, 0);
             else if (comboBoxCenter.SelectedIndex == 1)//direct spot
-                return -ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0));
+                //return -ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0)); // 270102Cl 変更前
+                return DirectSpotCenter; // 270102Cl 変更
             else//検出器の中心
             {
                 var fdsg = FormDiffractionSimulatorGeometry;
@@ -996,8 +1000,9 @@ public partial class FormDiffractionSimulator : FormBase
         }
 
         //対物絞りの範囲を示す円
-        if (formMain.toolStripButtonImageSimulator.Checked && formMain.FormImageSimulator.ImageMode == FormImageSimulator.ImageModes.HRTEM
-            && !double.IsInfinity(formMain.FormImageSimulator.HRTEM_ObjAperRadius))
+        //if (formMain.toolStripButtonImageSimulator.Checked && formMain.FormImageSimulator.ImageMode == FormImageSimulator.ImageModes.HRTEM // 270102Cl 変更前
+        //    && !double.IsInfinity(formMain.FormImageSimulator.HRTEM_ObjAperRadius))
+        if (DrawsObjectiveAperture) // 270102Cl 変更
         {
             var aperR = CameraLength2 * Math.Tan(formMain.FormImageSimulator.HRTEM_ObjAperRadius);
             var aperX = CameraLength2 * Math.Tan(formMain.FormImageSimulator.HRTEM_ObjAperX);
@@ -2517,7 +2522,8 @@ public partial class FormDiffractionSimulator : FormBase
         var sw = new Stopwatch();
         sw.Start();
 
-        int width = graphicsBox.ClientSize.Width, height = graphicsBox.ClientSize.Height;
+        //int width = graphicsBox.ClientSize.Width, height = graphicsBox.ClientSize.Height; // 270102Cl 変更前: 0 だと、下の Max が例外になる
+        int width = Math.Max(1, graphicsBox.ClientSize.Width), height = Math.Max(1, graphicsBox.ClientSize.Height); // 270102Cl 変更
 
         //最大、最小のd値を決定
         double minD, maxD;
@@ -2555,7 +2561,7 @@ public partial class FormDiffractionSimulator : FormBase
 
         //260606Cl X線異常分散 f'/f'' を構造因子へ反映するか。上で設定した Enabled(単色X線=平行/X線歳差のみ。Back Laue 等で無効)に集約済みの条件を再利用し二重管理を避ける。
         //bool useAnomalousDispersion = checkBoxAnomalousDispersion.Checked && checkBoxAnomalousDispersion.Enabled; // 270102Cl 変更前
-        bool useAnomalousDispersion = checkBoxAnomalousDispersion.Checked && Source == WaveSource.Xray && !radioButtonBeamBackLaue.Checked; // 270102Cl 変更: 画面が無効の間 (動的圧縮の計算中など) は、子の Enabled も false になる
+        bool useAnomalousDispersion = UseAnomalousDispersion; // 270102Cl 変更: 画面が無効の間 (動的圧縮の計算中など) は、子の Enabled も false になる
 
         //if (toolStripButtonDiffractionSpots.Checked) // 261105Cl 変更前 (監査 C12): Spots を外して菊池線だけのとき、菊池線の候補の元 (VectorOfG) が作り直されず、波長などを変えても古いまま (未作成なら何も出ない)
         //if (toolStripButtonDiffractionSpots.Checked || toolStripButtonKikuchiLines.Checked) // 261105Cl // 270102Cl 変更前
@@ -2614,17 +2620,15 @@ public partial class FormDiffractionSimulator : FormBase
         {
             // 261212Cl 追加 (Q3、codex2 査読): 動力学のバンドでは、候補の反射を選ぶ構造因子も、B 未設定の席を 0.5 Å² で補った写しから求める (プロファイルの計算と同じ B)。
             //   元の結晶の VectorOfG (スポットと幾何・運動学の線) は変えない
-            var lineCrystal = formMain.Crystal;
-            // 270102Cl 変更: 直接スポットが画面の外にあると maxD が有限になり、低次の反射の (いちばん強い) 菊池線が候補から落ちていた。菊池線は直接スポットから離れた所も通るので、低次の側は切らない
+            //var lineCrystal = formMain.Crystal; // 270102Cl 変更前: 画面に見える範囲 (minD・maxD) の反射だけを候補にしていた
+            // 270102Cl 変更: 候補は、画面の範囲に依らずに選ぶ。線は |g| の半分ほどの所を通るので、拡大したり中心をずらしたりすると、画面の中の線が消えていた
+            var lineCrystal = new Crystal(formMain.Crystal);
             //if (KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron && lineCrystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf))) // 270102Cl 変更前
             var fillB = KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron && lineCrystal.Atoms.Any(a => DiffuseScatteringFactor.IsMissing(a.Dsf));
-            if (fillB || !double.IsInfinity(maxD))
-            {
-                lineCrystal = new Crystal(lineCrystal);
-                if (fillB) lineCrystal.FillMissingB();
-                //lineCrystal.SetVectorOfG(minD, maxD, Source); // 270102Cl 変更前
-                lineCrystal.SetVectorOfG(minD, double.PositiveInfinity, Source, xrayEnergyKeV: Energy, anomalousDispersion: useAnomalousDispersion);
-            }
+            if (fillB) lineCrystal.FillMissingB();
+            //lineCrystal.SetVectorOfG(minD, maxD, Source); // 270102Cl 変更前
+            lineCrystal.SetVectorOfG(Math.Max(WaveLength / 2, radioButtonKikuchiThresholdOfLength.Checked ? 1 / numericBoxKikuchiThresholdOfLength.Value : 0), double.PositiveInfinity, Source,
+                xrayEnergyKeV: Energy, anomalousDispersion: useAnomalousDispersion);
             // 261105Cl 変更 (監査 C8): formMain.Crystal.VectorOfG_KikuchiLine (EBSD と共有) でなく、この画面の kikuchiLines に入れる
             List<Vector3D> lines; // 261220Ch
             if (radioButtonKikuchiThresholdOfLength.Checked)
@@ -3079,15 +3083,9 @@ public partial class FormDiffractionSimulator : FormBase
     }
 
     //private void graphicsBox_Resize(object sender, EventArgs e) => Draw(); // 270102Cl 変更前
-    private bool resizing; // 270102Cl 追加
     private void graphicsBox_Resize(object sender, EventArgs e) // 270102Cl 変更: 見える範囲の反射も作り直す (画面を広げると、外側の斑点が抜けたままだった)
     {
-        if (Visible && !resizing && !skipDrawing)
-        {
-            resizing = true; // SetVector が状態の欄を書き換えると、レイアウトが変わってもう一度呼ばれうる
-            try { SetVector(); }
-            finally { resizing = false; }
-        }
+        ownVectorOfG.Clear(); // 次に描くとき (描画を止めている間・閉じている間なら、その後) に作り直す
         Draw();
     }
 
@@ -3798,6 +3796,14 @@ public partial class FormDiffractionSimulator : FormBase
 
     private void SaveCBEDasPngToolStripMenuItem_Click(object sender, EventArgs e) => SaveCBEDasTiffToolStripMenuItem_Click(sender, e);
 
+    /// <summary>270102Cl 追加: X 線の異常分散を構造因子に入れるか</summary>
+    internal bool UseAnomalousDispersion => checkBoxAnomalousDispersion.Checked && Source == WaveSource.Xray && !radioButtonBeamBackLaue.Checked;
+    /// <summary>270102Cl 追加: 消滅則で消える反射を描くか (励起誤差だけの計算で効く。強度のある計算では 0)</summary>
+    internal string AbsentReflectionsText => $"absent by the lattice centering {(checkBoxExtinctionLattice.Checked ? "hidden" : "drawn")}, by screw axes and glide planes {(checkBoxExtinctionAll.Checked ? "hidden" : "drawn")}";
+    /// <summary>270102Cl 追加: 像シミュレータの対物絞りの円を描くか</summary>
+    private bool DrawsObjectiveAperture => formMain.toolStripButtonImageSimulator.Checked && formMain.FormImageSimulator.ImageMode == FormImageSimulator.ImageModes.HRTEM
+        && !double.IsInfinity(formMain.FormImageSimulator.HRTEM_ObjAperRadius);
+
     /// <summary>270102Cl 追加: 直前の描画で動力学の斑点を計算した結晶と反射 (<see cref="DescribeFigure"/> が使う)</summary>
     private readonly List<(Crystal Crystal, BetheMethod.Beam[] Beams)> dynamicalSpots = [];
 
@@ -3826,33 +3832,39 @@ public partial class FormDiffractionSimulator : FormBase
             var drawn = spots && !cbed.Visible; // 斑点は全部の結晶、ほかの要素 (菊池線・デバイ環) は主の結晶だけ
             foreach (var crystal in drawn ? formMain.Crystals : [formMain.Crystal])
                 lines.AddRange([$"{(!drawn ? "Diffraction pattern" : IsBackLaue ? "Back-reflection Laue spots" : CalcMode == CalcModes.Excitation ? "Spots from the excitation error only" : "Kinematical diffraction spots")} of {RunConditions.CrystalText(crystal)}",
-                    RunConditions.RotationText(crystal.RotationMatrix)]);
+                    RunConditions.RotationText(crystal.RotationMatrix),
+                    .. drawn && IsBackLaue && crystal.VectorOfG.Length >= 50000 ? [FormattableString.Invariant($"only the reflections of |g| <= {crystal.VectorOfG.Max(g => g.Length):g4} nm^-1 are included")] : Array.Empty<string>()]); // SetVectorOfG の上限 (短い順に 25000 組)
             lines.Add(IsBackLaue ? "white X-rays (up to 50 keV, the intensities of reflections at the same position are added), projected onto a plane perpendicular to the beam"
                 : FormattableString.Invariant($"{Source} {Energy:g6} {(Source == WaveSource.Electron ? "kV" : Source == WaveSource.Xray ? "keV" : "meV")}, wavelength {WaveLength:g6} nm")
-                    + (BeamMode == BeamModes.PrecessionXray ? ", precession" : "") + (Source == WaveSource.Xray ? $", anomalous dispersion {(checkBoxAnomalousDispersion.Checked ? "on" : "off")}" : ""));
+                    + (BeamMode == BeamModes.PrecessionXray ? ", precession" : "") + (Source == WaveSource.Xray ? $", anomalous dispersion {(UseAnomalousDispersion ? "on" : "off")}" : ""));
             if (drawn && IsBackLaue)
                 lines.Add(radioButtonCircleArea.Checked ? FormattableString.Invariant($"radius of the spots {CameraLength2 * 0.07 * ExcitationError:g6} mm x (relative intensity)^(1/3)")
                     : FormattableString.Invariant($"sigma of the spots {CameraLength2 * Math.Tan(2 * Math.Asin(WaveLength * ExcitationError / 2)):g6} mm"));
             else if (drawn)
             {
                 lines.Add(FormattableString.Invariant($"{(radioButtonCircleArea.Checked ? "radius" : "sigma")} of the reciprocal-lattice spots {ExcitationError:g6} nm^-1"));
-                if (CalcMode == CalcModes.Excitation) // 強度のある計算では、消滅する反射は 0
-                    lines.Add($"reflections absent by the lattice centering {(checkBoxExtinctionLattice.Checked ? "hidden" : "drawn")}, by screw axes and glide planes {(checkBoxExtinctionAll.Checked ? "hidden" : "drawn")}");
+                if (CalcMode == CalcModes.Excitation) lines.Add($"reflections {AbsentReflectionsText}");
             }
         }
         if (cbed.Visible && spots && cbed.DrawGuideCircles)
-            lines.Add(FormattableString.Invariant($"guide circles: semi-angle {cbed.AlphaMax * 1000:g6} mrad{(cbed.LACBED ? " at 0 0 0, crosses at the other reflections" : "")}")
+            lines.Add(FormattableString.Invariant($"guide circles: semi-angle {cbed.AlphaMax * 1000:g6} mrad{(dynamicalSpots.Count > 0 ? $", {dynamicalSpots.Sum(s => s.Beams.Length)} reflections" : "")}{(cbed.LACBED ? " at 0 0 0, crosses at the other reflections" : "")}")
                 + (formMain.Crystals.Length > 1 ? $", for {string.Join(", ", formMain.Crystals.Select(c => c.Name?.Trim()))}" : ""));
+        var main = formMain.Crystals.Length > 1 ? $" of {formMain.Crystal.Name?.Trim()}" : ""; // 菊池線・デバイ環は主の結晶だけ
         if (toolStripButtonKikuchiLines.Checked && (bool)timerBlinkKikuchiLine.Tag)
-            lines.Add((KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron
-                ? FormattableString.Invariant($"Kikuchi bands: dynamical, thickness {Thickness:g6} nm, up to {numericBoxKikuchiBandNumber.ValueInteger} bands{(kikuchiUsedDefaultBiso ? ", B = 0.5 A^2 for the atoms without B" : "")}")
-                : $"Kikuchi lines: {(KikuchiModeSelected == KikuchiMode.Kinematical ? "kinematical" : "geometrical")}")
+            lines.Add((KikuchiModeSelected == KikuchiMode.DynamicalBand && Source == WaveSource.Electron && (kikuchiLines.Count == 0 || kikuchiProfiles is { Count: > 0 }) // 帯が 1 本も計算できない向きでは、幾何の線を描いている
+                ? FormattableString.Invariant($"Kikuchi bands{main}: dynamical, thickness {Thickness:g6} nm, up to {numericBoxKikuchiBandNumber.ValueInteger} bands{(kikuchiUsedDefaultBiso ? ", B = 0.5 A^2 for the atoms without B" : "")}")
+                : $"Kikuchi lines{main}: {(KikuchiModeSelected == KikuchiMode.Kinematical ? "kinematical" : "geometrical")}")
                 + (kikuchiLines.Count == 0 ? ", no reflection"
                     : radioButtonKikuchiThresholdOfLength.Checked ? FormattableString.Invariant($", reflections of |g| < {numericBoxKikuchiThresholdOfLength.Value:g6} nm^-1")
                     : $", the {numericBoxKikuchiThresholdOfStructureFactor.ValueInteger} strongest reflections and their equivalents"));
-        if (toolStripButtonDebyeRing.Checked && (bool)timerBlinkDebyeRing.Tag) lines.Add("Debye rings" + (checkBoxDebyeRingIgnoreIntensity.Checked ? " (intensities ignored)" : ""));
+        if (toolStripButtonDebyeRing.Checked && (bool)timerBlinkDebyeRing.Tag) lines.Add($"Debye rings{main}" + (checkBoxDebyeRingIgnoreIntensity.Checked ? " (intensities ignored)" : ""));
         if (drawOverlappedImage && FormDiffractionSimulatorGeometry is { ShowDetectorArea: true, OverlappedImage: not null } fdsg)
             lines.Add(FormattableString.Invariant($"overlapped with the image {Path.GetFileName(fdsg.textBoxFileName.Text)}, opacity {fdsg.ImageOpacity:g3}"));
+        if (DrawsObjectiveAperture)
+        {
+            var image = formMain.FormImageSimulator;
+            lines.Add(FormattableString.Invariant($"circle of the objective aperture: semi-angle {image.HRTEM_ObjAperRadius * 1000:g6} mrad, center {image.HRTEM_ObjAperX * 1000:g6}, {image.HRTEM_ObjAperY * 1000:g6} mrad"));
+        }
         if (FlipHorizontally) lines.Add("flipped horizontally");
         if (FlipVertically) lines.Add("flipped vertically");
         lines.Add(GeometryText(graphicsBox.ClientSize.Width, graphicsBox.ClientSize.Height, Resolution, convertDetectorToScreen(0, 0)));
@@ -4084,6 +4096,8 @@ public partial class FormDiffractionSimulator : FormBase
 
                     //if (!filename.EndsWith(".png")) // 旧: 大文字拡張子を重複付加
                     // if (!filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) // 261212Ch 変更前
+                    if (!Directory.Exists(Path.GetDirectoryName(Path.GetFullPath(filename)))) // 270102Cl 追加: PNG は何も知らせずに終わっていた (マクロ)
+                        throw new DirectoryNotFoundException($"The folder does not exist: {Path.GetDirectoryName(Path.GetFullPath(filename))}");
                     if (tiff)
                     {
                         if (!filename.EndsWith(".tif", StringComparison.OrdinalIgnoreCase) && !filename.EndsWith(".tiff", StringComparison.OrdinalIgnoreCase))
@@ -4095,8 +4109,8 @@ public partial class FormDiffractionSimulator : FormBase
                         filename += ".png";
 
                     //if (Path.Exists(Path.GetDirectoryName(filename))) // 旧: 相対ファイル名は DirectoryName が空になり保存されない
-                    if (Directory.Exists(Path.GetDirectoryName(Path.GetFullPath(filename)))) // (260715Ch)
-                        bmp.Save(filename, ImageFormat.Png);
+                    //if (Directory.Exists(Path.GetDirectoryName(Path.GetFullPath(filename)))) // (260715Ch) // 270102Cl 変更前
+                    bmp.Save(filename, ImageFormat.Png);
                 }
                 else
                 {
@@ -4229,18 +4243,26 @@ public partial class FormDiffractionSimulator : FormBase
             var originalResolution = Resolution;
             var originalFoot = new PointD(Foot.X, Foot.Y);
             var originalSkip = skipDrawing; // 261118Cl 追加 (codex2 第 14 回)
+            // 270102Cl 追加 (下の try の中から移動): 円盤の画素の大きさで、画面と同じ範囲を描く
+            var pixelSize = FormDiffractionSimulatorCBED.Disks[0].Size.Width / FormDiffractionSimulatorCBED.Disks[0].PixelSize.Width;
+            double columns = Math.Max(1, Math.Floor(originalSize.Width * originalResolution / pixelSize)), rows = Math.Max(1, Math.Floor(originalSize.Height * originalResolution / pixelSize));
+            if (columns * rows > 1 << 28)
+            {
+                MessageBox.Show(this, FormattableString.Invariant($"The image would be {columns:f0} x {rows:f0} pixels, which is too large. Zoom in, or calculate the disks with a coarser angular resolution."), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
             try // 261118Cl 変更 (codex2 第 12・13 回): 最初に表示を変えるところから保護し、例外でも表示の設定を戻して先に再表示する
             {
                 graphicsBox.Visible = false;
                 //Resolution = FormDiffractionSimulatorCBED.ImagePixelSize; // 270102Cl 変更前
-                Resolution = FormDiffractionSimulatorCBED.Disks[0].Size.Width / FormDiffractionSimulatorCBED.Disks[0].PixelSize.Width; // 270102Cl 変更: 円盤の画素の大きさ
+                Resolution = pixelSize; // 270102Cl 変更: 円盤の画素の大きさ
 
-                var coeff = originalResolution / Resolution;
-
-                graphicsBox.ClientSize = new Size((int)(originalSize.Width * coeff), (int)(originalSize.Height * coeff));
+                //var coeff = originalResolution / Resolution; // 270102Cl 変更前 (2 行)
+                //graphicsBox.ClientSize = new Size((int)(originalSize.Width * coeff), (int)(originalSize.Height * coeff));
+                graphicsBox.ClientSize = new Size((int)columns, (int)rows); // 270102Cl 変更
                 //Foot = new PointD(0, 0); // 270102Cl 変更前
-                Foot = -ConvertReciprocalToDetector(new Vector3DBase(0, 0, 0)); // 270102Cl 変更: 直接スポットを中心に (検出器の傾きが無ければ旧と同じ)
+                Foot = DirectSpotCenter; // 270102Cl 変更: 直接スポットを中心に (検出器の傾きが無ければ旧と同じ)
                 SetVector(); // 270102Cl 追加: この範囲に入る反射 (菊池線・デバイ環) を作り直す
 
                 SaveOrCopy(save, asImage, drawOverlappedImage, filename, tiff: asTiff); // 261220Ch

@@ -2561,7 +2561,8 @@ public partial class FormImageSimulator : FormBase
             if (thicknesses is { Length: > 0 })
             {
                 Beams = bethe.GetDifractedBeamAmpriltudes(BlochNum, AccVol, FormMain.Crystal.RotationMatrix, thicknesses[0]);
-                BeamsInside = BetheMethod.ExtractInsideBeams(Beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY);
+                //BeamsInside = BetheMethod.ExtractInsideBeams(Beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY); // 270102Cl 変更前: STEM・ポテンシャルの表も、HRTEM の絞りの中だけになっていた
+                BeamsInside = ImageMode == ImageModes.HRTEM ? BetheMethod.ExtractInsideBeams(Beams, AccVol, HRTEM_ObjAperRadius, HRTEM_ObjAperX, HRTEM_ObjAperY) : Beams; // 270102Cl 変更
                 // FormDiffractionSpotInfo.SetTable(AccVol, BeamsInside); // 261212Cl 変更前
                 // 261212Cl 変更: 表には写しを渡す。Bethe は同じ Beam の Psi を厚さごとに書き換えるので、別の厚さの計算 (連続膜厚の像・回折シミュレータ) の後に
                 //  表の単位 (Vg/Ug) を切り替えると、その厚さの Φ に入れ替わっていた
@@ -2726,7 +2727,8 @@ public partial class FormImageSimulator : FormBase
 
         FormCTF.Renew();
 
-        if (ImageMode == ImageModes.HRTEM) // 261212Cl 追加: ほかのモードの間の回転・結晶の変更は、本数の欄に届いていない
+        //if (ImageMode == ImageModes.HRTEM) // 261212Cl 追加: ほかのモードの間の回転・結晶の変更は、本数の欄に届いていない // 270102Cl 変更前
+        if (ImageMode == ImageModes.HRTEM || FormDiffractionSpotInfo is { Visible: true }) // 270102Cl 変更: 開いている表も、今のモードの反射に
             CalculateInsideSpotInfo(false);
         if (Visible && FormMain.FormDiffractionSimulator is { Visible: true } diffraction) diffraction.Draw(); // 270102Cl 追加: 回折の画面の絞りの円を、モードに合わせて出す・消す
     }
@@ -2882,7 +2884,8 @@ public partial class FormImageSimulator : FormBase
             //if (!Path.Exists(Path.GetDirectoryName(filename))) // 旧: 相対ファイル名は DirectoryName が空になり、保存せず無言 return
             filename = Path.GetFullPath(filename); // (260715Ch) 相対指定も現在ディレクトリ基準の保存先として扱う
             if (!Directory.Exists(Path.GetDirectoryName(filename))) // (260715Ch)
-                return;
+                //return; // 270102Cl 変更前: マクロで、何も知らせずに終わっていた
+                throw new DirectoryNotFoundException($"The folder does not exist: {Path.GetDirectoryName(filename)}"); // 270102Cl 変更
             //if (format == FormatEnum.PNG && !filename.ToLower().EndsWith(".png")) // 旧: CurrentCulture 依存
             if (format == FormatEnum.PNG && !filename.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) // (260715Ch)
                 filename += ".png";
@@ -2983,13 +2986,20 @@ public partial class FormImageSimulator : FormBase
         ToolStripMenuItemCopyMetafile_Click(this, EventArgs.Empty);
         return true;
     }
-    private void ToolStripMenuItemSavePNG_Click(object sender, EventArgs e) => Save(FormatEnum.PNG, ActionEnum.Save);
-    private void ToolStripMenuItemSaveTIFF_Click(object sender, EventArgs e) => Save(FormatEnum.TIFF, ActionEnum.Save);
+    //private void ToolStripMenuItemSavePNG_Click(object sender, EventArgs e) => Save(FormatEnum.PNG, ActionEnum.Save); // 270102Cl 変更前 (2 行): 書けないと、未処理の例外になっていた
+    //private void ToolStripMenuItemSaveTIFF_Click(object sender, EventArgs e) => Save(FormatEnum.TIFF, ActionEnum.Save);
+    private void ToolStripMenuItemSavePNG_Click(object sender, EventArgs e) => SaveOrTell(FormatEnum.PNG);
+    private void ToolStripMenuItemSaveTIFF_Click(object sender, EventArgs e) => SaveOrTell(FormatEnum.TIFF);
     // private void ToolStripMenuItemSaveMetafile_Click(object sender, EventArgs e) => Save(FormatEnum.Meta, ActionEnum.Save); 変更前
-    private void ToolStripMenuItemSaveMetafile_Click(object sender, EventArgs e)
+    private void ToolStripMenuItemSaveMetafile_Click(object sender, EventArgs e) => SaveOrTell(FormatEnum.Meta); // 270102Cl 変更: 中身は SaveOrTell へ
+
+    /// <summary>270102Cl 追加 (ToolStripMenuItemSaveMetafile_Click から切り出し): 画面からの保存。書けないときは、理由を知らせる</summary>
+    private void SaveOrTell(FormatEnum format)
     {
-        try { Save(FormatEnum.Meta, ActionEnum.Save); }
-        catch (IOException ex) { MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        //try { Save(FormatEnum.Meta, ActionEnum.Save); } // 270102Cl 変更前 (2 行)
+        //catch (IOException ex) { ... }
+        try { Save(format, ActionEnum.Save); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.ExternalException) { MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error); }
     } // 261220Ch
     private void ToolStripMenuItemCopyImage_Click(object sender, EventArgs e) => Save(FormatEnum.PNG, ActionEnum.Copy);
     private void ToolStripMenuItemCopyMetafile_Click(object sender, EventArgs e) => Save(FormatEnum.Meta, ActionEnum.Copy);

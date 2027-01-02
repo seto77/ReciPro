@@ -119,6 +119,7 @@ namespace ReciPro
             if (e.RowIndex >= 0)
             {
                 int i = (int)((DataRowView)bindingSource1.Current).Row[0];
+                bool found = false; // 270102Cl 追加
                 //for (int j = 0; j < formTEMID.formMain.listBox.Items.Count; j++) // 270102Cl 変更前
                 for (int j = 0; j < formTEMID.formMain.listBox.Items.Count && formTEMID.formMain.listBox.Enabled; j++) // 270102Cl 変更: 主画面が結晶の選択を止めている間 (EBSD のマスターパターンの構築中など) は、ここからも替えない
                 {
@@ -128,10 +129,11 @@ namespace ReciPro
                         formTEMID.formMain.listBox.SelectionMode = SelectionMode.One;
                         formTEMID.formMain.listBox.SelectedIndex = j;
                         formTEMID.formMain.listBox.SelectionMode = SelectionMode.MultiExtended;
+                        found = true; // 270102Cl 追加
                         break;
                     }
                 }
-                if (formTEMID.formMain.Crystal != zoneAxis[i].Phase) return; // 270102Cl 追加: 検索の後に一覧から消した・編集した結晶の候補で、別の結晶を回さない
+                if (formTEMID.formMain.Crystal != zoneAxis[i].Phase || !found && !ReferenceEquals(formTEMID.formMain.Crystal, zoneAxis[i].Phase)) return; // 270102Cl 追加: 検索の後に一覧から消した・編集した結晶の候補で、別の結晶を回さない (!= は温度因子を比べない)
                 formTEMID.formMain.SetRotation(Euler.SerchEulerAngleFromZoneAxes(zoneAxis[i], formTEMID.formMain.Crystal));
             }
         }
@@ -146,6 +148,7 @@ namespace ReciPro
             if (e.RowIndex < 0) return; // 261230Cl 追加: 見出しのダブルクリックでは結晶を回さない (dataGridView1 と同じ)
 
             int i = (int)((DataRowView)bindingSource2.Current).Row[0];
+            bool found = false; // 270102Cl 追加
 
             //260801Cl 変更: 二重になっていた相の選択ループを 1 つにまとめた (旧は if/else の両方に同じループを持っていた)
             //for (int j = 0; j < formTEMID.formMain.listBox.Items.Count; j++) // 270102Cl 変更前
@@ -157,11 +160,12 @@ namespace ReciPro
                     formTEMID.formMain.listBox.SelectionMode = SelectionMode.One;
                     formTEMID.formMain.listBox.SelectedIndex = j;
                     formTEMID.formMain.listBox.SelectionMode = SelectionMode.MultiExtended;
+                    found = true; // 270102Cl 追加
                     break;
                 }
             }
 
-            if (formTEMID.formMain.Crystal != zoneAxes[i].Za1.Phase) return; // 270102Cl 追加: 同上
+            if (formTEMID.formMain.Crystal != zoneAxes[i].Za1.Phase || !found && !ReferenceEquals(formTEMID.formMain.Crystal, zoneAxes[i].Za1.Phase)) return; // 270102Cl 追加: 同上
             if (zoneAxes[i].IsTwoPhoho)
                 formTEMID.formMain.SetRotation(Euler.SerchEulerAngleFromZoneAxes(zoneAxes[i].Za1, zoneAxes[i].Za2, formTEMID.formMain.Crystal));
             else

@@ -1649,6 +1649,7 @@ public class Macro : MacroBase
                 //描画ループ (FormDiffractionSimulator.Draw) と同じ規約で、結晶回転後の逆格子ベクトルから励起誤差 Sg を求め、
                 //|Sg| が Spot radius (ExcitationError) 以内の反射のみ出力する (描画される集合とは点広がり表示等で厳密には一致しない)。
                 difSim.SetVector(); // 270102Cl 追加: 画面を閉じている間に線源・波長を変えていても、今の条件の反射で
+                difSim.Draw(); // 270102Cl 追加: 描いた反射の印 (Flag2) を付け直す (反射の表が読む)
                 sb.Append("No.,H,K,L,d(nm),gX(1/nm),gY(1/nm),gZ(1/nm),|g|=1/d(1/nm),Sg(1/nm),|F|^2,RelativeIntensity,detX(mm),detY(mm)\n");
                 int n = 0;
                 double ewald = difSim.EwaldRadius;

@@ -192,7 +192,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             // 270102Cl 変更: 欄とほかの画面を先に戻す (下の復元・描画で例外が出ても、使えないまま残さない)
             buttonSimulate.Enabled = trackBarAdvancedTime.Enabled = AllowDrop = true; // 261231Cl 追加
             setInputs(true); // 270102Cl 追加
-            FormDiffractionSimulator.formMain.Crystal.RotationMatrix = initialRot;
+            //FormDiffractionSimulator.formMain.Crystal.RotationMatrix = initialRot; // 270102Cl 変更前: 途中で結晶が替わっていると、その結晶の方位を書き換えた
+            OriginalCrystal.RotationMatrix = initialRot; // 270102Cl 変更
             RevertCrystal();
             FormDiffractionSimulator.SkipDrawing = FormDiffractionSimulator.formMain.SkipDrawing = false;
         }
@@ -434,7 +435,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             //    if (v.Z > 0 && IsDetectorArea(new PointD(v.X * cameraLength2 / v.Z, v.Y * cameraLength2 / v.Z)))
             //        gVector.Add(g);
             //}//ここまで
-            var gVector = FormDiffractionSimulator.formMain.Crystal.VectorOfG.Where(g => g.Flag1 && g.RelativeIntensity > 1E-6).ToList(); // 270102Cl 変更: 検出器の外に落ちたものは getImageData が捨てる
+            var gVector = FormDiffractionSimulator.formMain.Crystal.VectorOfG.Where(g => g.Flag1 && g.RelativeIntensity > 1E-6).ToList(); // 270102Cl 変更: 検出器の外に落ちたものは、回した後に GetDiffractionSpots が除く
 
             //ここから揺動のループ
             //var effectiveThickness = states[i].thickness / (shockDirection * new Vector3DBase(0, 0, 1)); // 261231Cl 変更前: 圧縮面の法線が −z 側を向くと厚さが負になり、吸収で強くなった
@@ -466,6 +467,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
             Application.DoEvents();
             if (!ReferenceEquals(CrystalControl.Crystal, deformed)) // 270102Cl 追加: 姉妹アプリからクリップボードで届いた結晶など
                 throw new InvalidOperationException("the crystal was replaced during the calculation");
+            if (radiation != (FormDiffractionSimulator.Source, FormDiffractionSimulator.Energy, FormDiffractionSimulator.UseAnomalousDispersion)) // 270102Cl 追加: マクロからは、画面が無効でも変えられる
+                throw new InvalidOperationException("the radiation was changed during the calculation");
         }//メインループここまで
 
         for (int j = 0; j < compiledImage.Length; j++)//260717Cl 変更: Select+ToArray の再確保を in-place スケールに
@@ -489,7 +492,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
     {
         //var fdsg = FormDiffractionSimulator.FormDiffractionSimulatorGeometry; // 270102Cl 変更前 (フィールドの fdsg を使う)
         //Src (mm)をピクセル座標に変換
-        var convSrcToPixelInt = new Func<PointD, Point>(p => new Point((int)(p.X / fdsg.DetectorPixelSize + fdsg.FootX + 0.5), (int)(p.Y / fdsg.DetectorPixelSize + fdsg.FootY + 0.5)));
+        //var convSrcToPixelInt = new Func<PointD, Point>(p => new Point((int)(p.X / fdsg.DetectorPixelSize + fdsg.FootX + 0.5), (int)(p.Y / fdsg.DetectorPixelSize + fdsg.FootY + 0.5))); // 270102Cl 変更前: 負の側が 0 の向きに丸まり、左・上の外の斑点が 1 画素内側に描かれた
+        var convSrcToPixelInt = new Func<PointD, Point>(p => new Point((int)Math.Floor(p.X / fdsg.DetectorPixelSize + fdsg.FootX + 0.5), (int)Math.Floor(p.Y / fdsg.DetectorPixelSize + fdsg.FootY + 0.5))); // 270102Cl 変更
         //Pixel座標をSrc座標に変換
         var convPixelToSrc = new Func<int, int, PointD>((x, y) => new PointD((x - fdsg.FootX) * fdsg.DetectorPixelSize, (y - fdsg.FootY) * fdsg.DetectorPixelSize));
 
@@ -585,6 +589,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
     private (int DetectorWidth, int DetectorHeight, double DetectorPixelSize, double FootX, double FootY) fdsg;
     /// <summary>270102Cl 追加: 検出器に届く反射の面間隔の下限 (nm)</summary>
     private double detectorMinD;
+    /// <summary>270102Cl 追加: 始めたときの線源・エネルギー・異常分散</summary>
+    private (WaveSource Source, double Energy, bool Anomalous) radiation;
     /// <summary>261105Cl 追加 (監査 #17): 親の検出器の回転 (τ, φ) の逆行列 (<see cref="FormDiffractionSimulator.DetectorRotationInv"/>)。setParameter で控える</summary>
     private Matrix3D detectorRotationInv = new();
     //private double spotRadiusOnDetector, error2, error3; // 261230Cl 変更前: error3 は使われていない
@@ -679,6 +685,7 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
     {
         excitationError = FormDiffractionSimulator.ExcitationError;
         ewaldRadius = FormDiffractionSimulator.EwaldRadius;
+        radiation = (FormDiffractionSimulator.Source, FormDiffractionSimulator.Energy, FormDiffractionSimulator.UseAnomalousDispersion); // 270102Cl 追加
         cameraLength2 = FormDiffractionSimulator.CameraLength2;
         waveLength = FormDiffractionSimulator.WaveLength;
         //cosTau = FormDiffractionSimulator.CosTau; // 261105Cl 変更前
@@ -730,6 +737,8 @@ public partial class FormDiffractionSimulatorDynamicCompression : FormBase
                         PointD pt = new PointD(v.X * cameraLength2 / v.Z, v.Y * cameraLength2 / v.Z);
 
                         //if (IsDetectorArea(pt))
+                        double px = pt.X / fdsg.DetectorPixelSize + fdsg.FootX, py = pt.Y / fdsg.DetectorPixelSize + fdsg.FootY; // 270102Cl 追加
+                        if (px > -3 && py > -3 && px < fdsg.DetectorWidth + 3 && py < fdsg.DetectorHeight + 3) // 270102Cl 追加: getImageData の描き込み (半径 2 画素) が届かないものは控えない
                         {
                             double intensity = g.RelativeIntensity / (sigma * sqrt2PI) * Math.Exp(-dev2 / error2 / 2);
                             if (intensity > 1E-3)

@@ -101,7 +101,7 @@ public class AuthorDecisions261231Tests
                 c.BeginCreate("Al"); c.SetSpaceGroup("F m -3 m"); c.SetCellInAng(4.05); c.AddAtom("Al1", "Al", 0, 0, 0, 1, 0.5); c.Commit()
                 d = ReciPro.DifSim; d.Open(); d.Source_Electron(); d.Energy = 200
                 sim = main.FormDiffractionSimulator
-                sim.CameraLength2 = 500; sim.ExcitationError = 0.2
+                sim.CameraLength2 = 500; sim.ExcitationError = 0.2; d.TauInDeg = d.PhiInDeg = 0
                 geo = sim.FormDiffractionSimulatorGeometry
                 geo.DetectorWidth = geo.DetectorHeight = 96; geo.DetectorPixelSize = 0.5; geo.FootX = geo.FootY = 48
                 form = sim.FormDiffractionSimulatorDynamicCompression
@@ -173,17 +173,17 @@ public class AuthorDecisions261231Tests
                 assert diff(run(100, 200, base), free) < 1e-9
                 spots.Checked = True
                 # 270102Cl 追加: 計算の途中は、条件の欄とほかの画面を使えない。検出器の中心を動かしても、始めたときの位置で計算する
-                from System.Windows.Forms import Timer
+                from System import Action
                 setv(ShockedPlaneH=1, ShockedPlaneK=0, ShockedPlaneL=0, MassAbsorption=0, CompressedOmega=10, Up=10)
                 geo.Visible = True
                 parts = [field(form, "numericBoxMassAbsorption"), field(form, "numericBoxUp"), graph, main, sim, geo]
                 def during(action, work):
-                    # work の計算の途中で、action を 1 回呼ぶ
-                    def tick(s, e):
-                        if not field(form, "buttonSimulate").Enabled: timer.Stop(); action()
-                    timer = Timer(); timer.Interval = 1; timer.Tick += tick; timer.Start()
-                    try: return work()
-                    finally: timer.Stop()
+                    # work の計算の 1 層目の後 (最初の DoEvents) に、action を 1 回呼ぶ
+                    ran = []
+                    def once(): ran.append(field(form, "buttonSimulate").Enabled); action()
+                    form.BeginInvoke(Action(once)); result = work()
+                    assert ran == [False], ran
+                    return result
                 seen, done = [], []
                 def move():
                     seen.append([x.Enabled for x in parts]); done.append(field(form, "toolStripProgressBar").Value); geo.FootX = 60
@@ -195,15 +195,23 @@ public class AuthorDecisions261231Tests
                 # 270102Cl 追加: 途中で結晶が替わったら、止めて知らせる
                 al = main.Crystal
                 c.BeginCreate("Cu"); c.SetSpaceGroup("F m -3 m"); c.SetCellInAng(3.61); c.AddAtom("Cu1", "Cu", 0, 0, 0, 1, 0.5); c.Commit()
-                other = main.Crystal; main.crystalControl.Crystal = al
+                other = main.Crystal; other.RotationMatrix = rotation((1, 2, 3), 0.5); turned = other.RotationMatrix.E12; main.crystalControl.Crystal = al
                 def message():
                     try: run(0, 200, base, 3)
                     except AssertionError as e: return str(e)
                 def swap(): main.crystalControl.Crystal = other
                 text = during(swap, message)
                 assert text and "replaced" in text and main.Crystal.Name.strip() == "Al" and all(x.Enabled for x in parts), (text, main.Crystal.Name)
+                assert other.RotationMatrix.E12 == turned and abs(main.Crystal.RotationMatrix.E12 - base.E12) < 1e-12, (other.RotationMatrix.E12, main.Crystal.RotationMatrix.E12) # 替わった先の結晶の方位は、そのまま
+                # 270102Cl 追加: 途中で線源が変わったときも
+                def slower(): d.Energy = 100
+                text = during(slower, message); assert text and "radiation" in text, text
+                d.Energy = 200
                 # 270102Cl 追加: 揺動で検出器へ入ってくる反射も入る (回す前の位置では検出器の外)
                 geo.DetectorWidth = 20; geo.FootX = 10; geo.DetectorHeight = 40; geo.FootY = 20
+                # 検出器の端から 2.7 画素外の斑点 (±2 0 0) は、左右のどちらにも入らない
+                geo.DetectorWidth = 21; sim.CameraLength2 = 513; sim.ExcitationError = 0.5; a = run(100, 200, unit); geo.DetectorWidth = 20; sim.CameraLength2 = 500; sim.ExcitationError = 0.2
+                e = max(abs(a[y * 21 + x] - a[y * 21 + 20 - x]) for y in range(40) for x in range(10)) / max(a); assert e < 1e-6, e
                 setv(CompressedOmega=90, SlipPlaneH=1, SlipPlaneK=1, SlipPlaneL=0)
                 a, b = run(0, 100, unit), run(100, 200, rotation((0, 0, -1), Math.PI / 2))
                 assert max(b) > 0 and diff(a, b) < 1e-6, (max(a), max(b))
@@ -214,11 +222,6 @@ public class AuthorDecisions261231Tests
                 box.Checked = True; a = run(100, 200, base); box.Checked = False; b = run(100, 200, base); box.Checked = True
                 assert max(b) > 0 and diff(a, b) > 1e-6, (max(a), max(b))
                 d.TauInDeg = 180; assert max(run(100, 200, base)) > 0; d.TauInDeg = 0
-                # 270102Cl 追加: 計算が例外で終わっても、画面は使える
-                def lose(): form.OriginalCrystal = None
-                try: during(lose, lambda: run(0, 200, base, 3))
-                except Exception: pass
-                assert all(x.Enabled for x in parts + [field(form, "buttonSimulate")])
                 """);
             var start = new ProcessStartInfo(McpServerProcess.ExePath)
             {

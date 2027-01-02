@@ -143,11 +143,13 @@ public partial class FormDiffractionSpotInfo : FormBase
             add("calculation", (dynamical ? "Dynamical (Bloch wave)" : sim.CalcMode == FormDiffractionSimulator.CalcModes.Excitation ? "Only excitation error" : "Kinematical")
                 + " / " + (sim == null ? $"Parallel beam (Image simulator {FormImageSimulator.ImageMode})" : sim.IsBackLaue ? "Back Laue" : cbed != null ? $"Convergent beam ({cbed.CompletedRun?.Conditions.Method ?? "CBED"})" : sim.BeamMode switch
                 {
-                    FormDiffractionSimulator.BeamModes.PrecessionElectron => "Precession (electron)",
+                    FormDiffractionSimulator.BeamModes.PrecessionElectron when dynamical => "Precession (electron)", // ほかの計算の斑点は、歳差を入れていない
                     FormDiffractionSimulator.BeamModes.PrecessionXray => "Precession (X-ray)",
                     _ => "Parallel beam",
                 }));
-            if (dynamical && sim is { BeamMode: FormDiffractionSimulator.BeamModes.PrecessionElectron }) // 励起誤差のみ・運動学の斑点は、歳差を入れていない
+            if (source == WaveSource.Xray && !sim.IsBackLaue) add("anomalous_dispersion", sim.UseAnomalousDispersion ? "on" : "off");
+            if (!dynamical && !sim.IsBackLaue && sim.CalcMode == FormDiffractionSimulator.CalcModes.Excitation) add("reflections", sim.AbsentReflectionsText.Replace(", by", "; by")); // 値にカンマを入れない (CSV)
+            if (dynamical && sim is { BeamMode: FormDiffractionSimulator.BeamModes.PrecessionElectron })
             {
                 add("precession_angle_mrad", sim.PrecessionAngle);
                 add("precession_steps", sim.PrecessionStepsUsed);

@@ -86,6 +86,7 @@ public class CurrentConditionsTests
         button.Checked = True; assert table.Beams.Length > 0
         # 中心を動かすと、表も今の範囲の反射になる
         def rows(): return set((b.H, b.K, b.L) for b in table.Beams)
+        before = rows(); table.Visible = False; d.SpotInfo(); call(win, "ButtonDetailsOfSpots_Click", None, EventArgs.Empty); assert rows() == before # 反射の一覧を取った後に開いた表も同じ
         near = rows(); d.Foot(-2 * win.Resolution * field(win, "graphicsBox").ClientSize.Width, 0); assert not near <= rows()
         d.Foot(0, 0); assert near <= rows()
         table.Visible = False
@@ -187,6 +188,12 @@ public class CurrentConditionsTests
         bad = []
         def check(name, ok, *info):
             if not ok: bad.append((name,) + info)
+        def standard():
+            # 保存された画面の設定に依らないように
+            d = ReciPro.DifSim; win = main.FormDiffractionSimulator
+            d.TauInDeg = d.PhiInDeg = 0; win.FormDiffractionSimulatorGeometry.ShowDetectorArea = win.IsCenterFixed = False
+            field(win, "checkBoxFlipHorizontally").Checked = field(win, "checkBoxFlipVertically").Checked = False
+            win.Resolution = 0.05; d.ImageSize(800, 700); d.Foot(0, 0)
         def want(name, text, yes=(), no=()):
             for p in yes: check(name, p in text, "missing: " + p, text)
             for p in no: check(name, p not in text, "should not be there: " + p, text)
@@ -202,7 +209,7 @@ public class CurrentConditionsTests
         ReciPro.Dir.SetRotationMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1)
         d = ReciPro.DifSim; d.Source_Electron(); d.Energy = 200; d.CameraLength2 = 1000
         win = main.FormDiffractionSimulator; geo = win.FormDiffractionSimulatorGeometry; cbed = win.FormDiffractionSimulatorCBED
-        combo = field(win, "comboBoxCenter")
+        combo = field(win, "comboBoxCenter"); standard()
         spots, kikuchi = field(win, "toolStripButtonDiffractionSpots"), field(win, "toolStripButtonKikuchiLines")
 
         # 円盤の γ は、出射の向きが入射の中心となす角で決まる (円盤の中心でなく。円盤は 3 x 3 画素)
@@ -219,6 +226,9 @@ public class CurrentConditionsTests
         d.CameraLength2 = 2000; check("gamma camera", near(gain(2, 0), q), q, gain(2, 0)); d.CameraLength2 = 1000
         d.TauInDeg = 30; check("gamma tilt", near(gain(2, 0), q), q, gain(2, 0))
         bar.Value = 0; d.TauInDeg = 100; t = field(cbed, "trackBarIntensityBrightnessMax"); t.Value -= 1; t.Value += 1
+        # 直接スポットを投影できない傾きでは、中心は垂線の足 (デバイ環の探索が終わる)
+        ring = field(win, "toolStripButtonDebyeRing"); ring.Checked = True; combo.SelectedIndex = 1; win.IsCenterFixed = True
+        d.TauInDeg = 95; check("no direct spot", win.Foot.X == 0 and win.Foot.Y == 0, win.Foot); win.IsCenterFixed = False; combo.SelectedIndex = 0; ring.Checked = False; d.TauInDeg = 100
         check("gamma NaN", not any(math.isnan(v) for v in disk(2, 0).Item7.SrcValuesGray))
 
         # 円盤の位置 (画面の変換とは別の式で): φ = 0 の直接波は (0, L tan τ)、200 の円盤は L λ |G|
@@ -252,11 +262,15 @@ public class CurrentConditionsTests
         d.Close(); d.Source_Neutron(); d.Wavelength = 0.07
         d.RunInfo(); a = [(g.Index, g.RawIntensity) for g in main.Crystal.VectorOfG][:50]; win.SetVector(); b = [(g.Index, g.RawIntensity) for g in main.Crystal.VectorOfG][:50]
         check("closed window", a == b, a[:3], b[:3])
+        d.ImageSize(500, 500); d.RunInfo(); d.ImageSize(1500, 1400); d.RunInfo(); a = len(main.Crystal.VectorOfG); win.SetVector(); b = len(main.Crystal.VectorOfG); check("closed size", a == b, a, b)
         d.Open()
 
         # 画面を大きくすると、反射も増える
         d.Source_Electron(); d.Energy = 200; d.CameraLength2 = 1000; d.Calc_Kinematical(); d.ExcitationError = 0.5
         d.ImageSize(400, 400); d.ImageSize(800, 700); a = len(main.Crystal.VectorOfG); win.SetVector(); b = len(main.Crystal.VectorOfG); check("size", a == b, a, b)
+
+        win.SkipDrawing = True; d.ImageSize(1200, 950); win.SkipDrawing = False; d.RunInfo(); a = len(main.Crystal.VectorOfG); win.SetVector(); b = len(main.Crystal.VectorOfG); check("size while the drawing is suspended", a == b, a, b)
+        d.ImageSize(800, 700)
 
         # 菊池線は、中心から離れた所・拡大した所でも画面の端から端まで
         spots.Checked = False; kikuchi.Checked = True
@@ -272,16 +286,21 @@ public class CurrentConditionsTests
             return [y for y in left if any(abs(y - z) < 3 for z in right)]
         for foot, res, y in ((0, 0.025, 0), (15, 0.025, 0), (50, 0.025, 0), (12, 0.005, 4.62)): # 0 2 0 の線は中心から 4.62 mm
             check("kikuchi range", len(lines(foot, res, y)) > 0, foot, res)
-        kikuchi.Checked = False; spots.Checked = True; d.Foot(0, 0)
+        # 候補は、拡大・大きさ・中心に依らない
+        found = field(win, "kikuchiLines"); assert found.Count >= 100
+        for change in (lambda: setattr(win, "Resolution", 0.2), lambda: setattr(win, "Resolution", 0.004), lambda: d.ImageSize(700, 700), lambda: d.Foot(30, 0)):
+            change(); check("kikuchi candidates", Object.ReferenceEquals(found, field(win, "kikuchiLines")), win.Resolution)
+        win.Resolution = 0.05; kikuchi.Checked = False; spots.Checked = True; d.Foot(0, 0)
 
-        # CBED の像に重ねたデバイ環は、像の隅まで
-        ring = field(win, "toolStripButtonDebyeRing"); field(win, "checkBoxDebyeRingIgnoreIntensity").Checked = True
-        win.Resolution = 0.08; d.SetCBED(4, 0.02, 10, 20); field(cbed, "checkBoxDrawGuideCircles").Checked = False; spots.Checked = False
-        d.SimulateCBED()
+        # CBED の像に重ねたデバイ環は、像の隅まで。画面の範囲が円盤の 1 画素より小さくても保存できる
+        field(win, "checkBoxDebyeRingIgnoreIntensity").Checked = True
+        field(cbed, "checkBoxDrawGuideCircles").Checked = False; spots.Checked = False
         def copy(on):
             ring.Checked = on; path = folder + ("on.png" if on else "off.png")
             call(win, "SaveOrCopyDetector", True, True, False, True, path)
             return Bitmap(path)
+        d.SetCBED(4, 1, 10, 20); d.SimulateCBED(); win.Resolution = 0.0005; one = copy(False); check("tiny", one.Width == one.Height == 1, one.Width, one.Height); one.Dispose()
+        win.Resolution = 0.08; d.SetCBED(4, 0.02, 10, 20); d.SimulateCBED()
         on, off = copy(True), copy(False)
         w, h = on.Width, on.Height
         reach = max([0] + [math.hypot(x - w / 2.0, y - h / 2.0) for x in range(0, w, 7) for y in range(0, h, 7) if on.GetPixel(x, y).ToArgb() != off.GetPixel(x, y).ToArgb()])
@@ -299,7 +318,7 @@ public class CurrentConditionsTests
         d = ReciPro.DifSim; d.Source_Electron(); d.Energy = 200; d.CameraLength2 = 1000
         win = main.FormDiffractionSimulator; cbed = win.FormDiffractionSimulatorCBED; table = win.FormDiffractionBeamTable
         def head(): return "\n".join(l for l in (call(table, "BuildTableText", False) or "").split("\r\n") if l.startswith("#"))
-        spots = field(win, "toolStripButtonDiffractionSpots")
+        spots = field(win, "toolStripButtonDiffractionSpots"); standard()
 
         # CBED: 計算の前、弱いビームの補正、LACBED、表の計算方法、円盤の TIFF
         d.Open(); d.Beam_Convergence(); d.SetCBED(4, 1, 10, 20); field(cbed, "checkBoxDrawGuideCircles").Checked = True
@@ -330,13 +349,29 @@ public class CurrentConditionsTests
         want("electron", d.RunInfo(), [], ["anomalous", "flipped"])
         field(win, "checkBoxFlipHorizontally").Checked = True; want("flip", d.RunInfo(), ["flipped horizontally"]); field(win, "checkBoxFlipHorizontally").Checked = False
         d.Source_Xray(); d.Wavelength = 0.07; want("X-ray", d.RunInfo(), ["anomalous dispersion on"]); field(win, "checkBoxAnomalousDispersion").Checked = False; want("X-ray", d.RunInfo(), ["anomalous dispersion off"]); field(win, "checkBoxAnomalousDispersion").Checked = True
-        d.Calc_Excitation(); want("excitation", d.RunInfo(), ["lattice centering", "screw axes"])
+        d.CameraLength2 = 40; table.Visible = True; win.Draw(); want("X-ray table", head(), ["anomalous_dispersion: on"], ["reflections: "])
+        d.Calc_Excitation(); want("excitation", d.RunInfo(), ["lattice centering", "screw axes"]); want("excitation table", head(), ["reflections: absent by the lattice centering"])
+        d.CameraLength2 = 1000; d.Source_Electron(); d.Energy = 200; d.Beam_PrecessionElectron(); d.Calc_Excitation(); win.Draw(); want("no precession", head(), ["Parallel beam"], ["Precession", "anomalous"]); d.Calc_Dynamical(); win.Draw(); want("precession", head(), ["Precession (electron)", "precession_steps"])
+        table.Visible = False; d.Source_Xray(); d.Wavelength = 0.07; d.Beam_Parallel(); d.Calc_Excitation()
         d.Tau = 0.1; field(win, "radioButtonBeamBackLaue").Checked = True
-        want("back Laue", d.RunInfo(), ["white X-rays", "50 keV", "perpendicular to the beam"], ["excitation error only", "nm^-1", "detector tilt tau"])
+        want("back Laue", d.RunInfo(), ["white X-rays", "50 keV", "perpendicular to the beam", "only the reflections of |g| <= 42"], ["excitation error only", "reciprocal-lattice spots", "detector tilt tau"])
         d.Tau = 0; d.Source_Electron(); d.Energy = 200; d.Calc_Kinematical()
         field(win, "comboBoxKikuchiMode").SelectedIndex = 0; field(win, "toolStripButtonKikuchiLines").Checked = True; want("Kikuchi", d.RunInfo(), ["Kikuchi lines: geometrical"])
         field(win, "radioButtonKikuchiThresholdOfLength").Checked = True; field(win, "numericBoxKikuchiThresholdOfLength").Value = 0; want("no Kikuchi line", d.RunInfo(), ["no reflection"])
         field(win, "numericBoxKikuchiThresholdOfLength").Value = 5; want("Kikuchi threshold", d.RunInfo(), ["|g| < 5 nm^-1"])
+        # 帯が 1 本も計算できない向きでは、幾何の線
+        from System.Threading import Thread
+        c.BeginCreate("prim"); c.SetSpaceGroupByNumber(221); c.SetCellInAng(5.43); c.AddAtom("Si1", "Si", 0, 0, 0, 1, 0.4); c.Commit()
+        ReciPro.Dir.ProjectAlongAxis(1, 1, 1); field(win, "numericBoxKikuchiThresholdOfLength").Value = 2; field(win, "comboBoxKikuchiMode").SelectedIndex = 2
+        def wait():
+            for i in range(3000):
+                win.Draw()
+                if call(win, "KikuchiDynamicalLayerFailure") is None: return
+                Application.DoEvents(); Thread.CurrentThread.Join(20)
+            check("Kikuchi bands not finished", False)
+        wait(); want("no band", d.RunInfo(), ["Kikuchi lines: geometrical", "|g| < 2 nm^-1"], ["dynamical, thickness"])
+        ReciPro.Dir.ProjectAlongAxis(0, 0, 1); field(win, "numericBoxKikuchiThresholdOfLength").Value = 5; wait(); want("bands", d.RunInfo(), ["Kikuchi bands: dynamical, thickness"])
+        field(win, "comboBoxKikuchiMode").SelectedIndex = 0
         spots.Checked = False
         L = ReciPro.CrystalList
         crystal("other", 4.05); L.Add(); crystal("another", 4.05); L.Add()
@@ -345,8 +380,13 @@ public class CurrentConditionsTests
         main.listBox.ClearSelected()
         for i in [i for i, x in enumerate(main.listBox.Items) if x.Name in ("other", "another")]: main.listBox.SetSelected(i, True)
         check("two crystals", len(main.Crystals) == 2, len(main.Crystals))
+        field(win, "toolStripButtonDebyeRing").Checked = True
         text = d.RunInfo(); check("main crystal only", ("other (" in text) != ("another (" in text), text)
         spots.Checked = True; text = d.RunInfo(); check("all crystals", "other (" in text and "another (" in text, text)
+        name = main.Crystal.Name.strip(); want("main crystal", text, ["Kikuchi lines of " + name + ":", "Debye rings of " + name]); field(win, "toolStripButtonDebyeRing").Checked = False
+        for save in (d.SaveAsPng, d.SaveAsTif, d.SaveAsEmf):
+            try: save(folder + "none\\a"); check("no folder", False, save)
+            except IOError: pass
         d.Close()
 
         # 像の画面の反射の表の対物絞り。ASCII でない名前
@@ -358,6 +398,10 @@ public class CurrentConditionsTests
         text = "\n".join(l for l in call(field(img, "FormDiffractionSpotInfo") if img.GetType().GetField("FormDiffractionSpotInfo", flags) else prop(img, "FormDiffractionSpotInfo"), "BuildTableText", False).split("\r\n") if l.startswith("#"))
         want("aperture", text, ["objective_aperture", "Parallel beam", "Image simulator"])
         check("commas", not any("," in l for l in text.split("\n")), text)
+        sheet = img.FormDiffractionSpotInfo; w.ApertureSemiangle = 0.01; w.OpenAperture = False; inside = sheet.Beams.Length
+        want("aperture circle", d.RunInfo(), ["circle of the objective aperture: semi-angle 10 mrad"])
+        ReciPro.STEM.Open(); text = call(sheet, "BuildTableText", False); check("STEM table", sheet.Beams.Length > inside and "objective_aperture" not in text and "Image simulator STEM" in text, inside, sheet.Beams.Length, text[:1500])
+        w.Open(); w.Simulate()
         w.SaveImageAsTif(folder + "q.tif"); want("name", tif(folder + "q.tif")[0], ["\\u77f3\\u82f1"])
         w.Close()
         assert not bad, "\n".join(str(b) for b in bad)
