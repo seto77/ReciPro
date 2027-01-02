@@ -324,7 +324,7 @@ public class CurrentConditionsTests
     public void ConditionTexts() => MacroTests.Run(Common + Files + Checks + """
         crystal("test", 5.43)
         ReciPro.Dir.SetRotationMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1)
-        d = ReciPro.DifSim; d.Source_Electron(); d.Energy = 200; d.CameraLength2 = 1000
+        d = ReciPro.DifSim; d.Source_Electron(); d.Energy = 200; d.CameraLength2 = 1000; d.NumberOfDiffractedWaves = 30 # native の無い CI では、既定の波の数の歳差に数分かかる
         win = main.FormDiffractionSimulator; cbed = win.FormDiffractionSimulatorCBED; table = win.FormDiffractionBeamTable
         def head(): return "\n".join(l for l in (call(table, "BuildTableText", False) or "").split("\r\n") if l.startswith("#"))
         spots = field(win, "toolStripButtonDiffractionSpots"); standard()
