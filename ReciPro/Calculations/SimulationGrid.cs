@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using MathNet.Numerics; // Complex.MagnitudeSquared (270102Cl)
+using System.Globalization;
 
 namespace ReciPro;
 
@@ -24,6 +25,30 @@ internal static class CbedGrid
                 dirs[h * division + w] = new Vector3DBase(x, y, -Math.Sqrt(1 - x * x - y * y));
             }
         return dirs;
+    }
+
+    /// <summary>方向の正方格子 (一辺 div) の i 番目が円の中か (<see cref="BetheMethod"/> の CbedInside と同じ式)</summary>
+    // 270102Cl 移動: ReciPro/Mcp/CbedCalculation.cs から (本文は不変)
+    internal static bool Inside(int i, int div)
+    {
+        double r = div / 2.0, x = i % div - r + 0.5, y = i / div - r + 0.5;
+        return x * x + y * y <= r * r;
+    }
+
+    // 270102Cl 追加。円盤 1 枚の強度 |ψ_g|² (ほかの円盤との重なりを足す前)。並びは Directions と同じで、円の外は NaN。平均と最大は円の中だけ。マクロと MCP で共通。
+    internal static (double[] Values, double Mean, double Max) Intensity(BetheMethod.CBED_Disk disk, int div)
+    {
+        var values = new double[div * div];
+        double sum = 0, max = 0;
+        int count = 0;
+        for (int i = 0; i < values.Length; i++)
+        {
+            if (!Inside(i, div)) { values[i] = double.NaN; continue; }
+            var v = values[i] = disk.RawAmplitudes[i].MagnitudeSquared();
+            sum += v; count++;
+            if (v > max) max = v;
+        }
+        return (values, sum / count, max);
     }
 
     // 261212Ch 追加。方向ごとの振幅、円盤の生の振幅と重なりを足した振幅、出力用 float32。

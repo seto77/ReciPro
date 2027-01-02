@@ -48,6 +48,7 @@ ReciProマクロで使用可能な組み込みクラスと関数の一覧です�
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 実測した回折図形の指数付け。2 つの回折スポットの面間隔 (Å) と、透過スポットを頂点とするなす角 (度) から、許容誤差内の晶帯軸の候補を `score` のよい順に、行 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (面間隔と角度は計算値) で返す。既定は許容誤差 2 % と 2°、最大 10 件。`d3` (2 つのスポット間の距離を面間隔に換算した値) を指定すると、照合に加える。禁制反射は `includeForbidden` が True のときだけ含める |
 | `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 粉末回折のピークを、反射ごとの行 `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d は Å、2θ は度、強度は最強のピークを 100 とした相対値) で、d の大きい順に返す。d が等しい反射は同じピーク番号になる。`radiation` は `'xray'` (既定)・`'neutron'`・`'electron'`。`wavelengthInAng` が 0 なら、X 線は Cu Kα1、電子線は 200 kV の波長を使う (中性子線では指定が必要)。範囲は 2θ ≤ `twoThetaMaxDeg` (既定 120°) かつ d ≥ `dMinInAng` (電子線の既定は 0.8 Å)。強度は運動学的で、X 線ではローレンツ・偏光因子と、`anomalousDispersion` が `True` (既定) なら f′・f″ を含む。空間群で禁制の反射は除く |
 | `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 選択中の結晶の組成・密度をもつ、平坦で十分に厚い試料での電子飛程のモンテカルロ計算 (電子飛程シミュレータと同じモデル)。加速電圧 `voltageKv` (5〜30 kV、既定 20)、試料の傾斜角 `tiltDeg` (0〜80°、既定 0)、入射電子数 `electrons` (100〜20000、既定 5000) を指定する。戻り値は `[侵入深さ p50, p90, p95, 損失の深さ p50, p90, p95, 損失の半径 p50, p90, p95, 後方散乱係数, その 95% 区間の下, 上, 後方散乱電子の平均エネルギー (keV), Kanaya–Okayama の到達範囲]` (長さは nm、p50 などはパーセンタイル)。侵入深さは各電子が到達した最大深さ。損失の p90 は、試料に付与されたエネルギーの 90 % が含まれる深さ、または入射点からの半径。値は実行ごとに少し揺れる |
+| `Crystal.GetAtoms()` | 現在の結晶の原子を、原子リストの順に並べた配列で返す。各原子の項目は `Label`、`Element`、`X`・`Y`・`Z` (分率座標)、`Occ` (占有率)、`BIso` (B、Å²。異方性の原子では等価な値。0 = 値なし)、`UAniso` (`[U11, U22, U33, U12, U13, U23]`、Å²。等方性の原子では `None`)、`WyckoffLetter`、`Multiplicity` (多重度)、`SiteSymmetry` (サイト対称性)、`EquivalentPositions` (単位胞の中のすべての等価位置 `[x, y, z]`)。B = 8π²U。B の値が無いとき、EBSD と動力学的な菊池線の計算では 0.5 Å²、ほかの計算では 0 を使う |
 
 ### 結晶の作成・編集（Commit で確定）
 
@@ -63,6 +64,7 @@ ReciProマクロで使用可能な組み込みクラスと関数の一覧です�
 | `Crystal.SetSpaceGroup(symbol)` | 空間群を記号で設定（Hermann–Mauguin 記号の短縮形・完全形、または Hall 記号。空白と `_` は無視）。複数の設定がある空間群では、記号の末尾に設定を指定する（`'Fd-3m:2'`、`'R-3c:H'`、`'P21/c:b1'`）。一意に決められない場合は、候補の一覧を示すエラーになる |
 | `Crystal.SetSpaceGroupByNumber(itNumber, setting)` | 空間群を IT 番号（1–230）で設定。複数設定がある場合は `setting`（`'1'`、`'2'`、`'H'`、`'R'`、`'b1'` など）で選ぶ |
 | `Crystal.AddAtom(label, element, x, y, z, occ, bIso)` | 非対称単位の原子を追加: 元素記号・分率座標・占有率（0 < occ ≤ 1、既定 1）・等方性 B（Å²、既定 0）。等価位置・Wyckoff 記号・多重度は自動導出 |
+| `Crystal.UpdateAtom(index, x, y, z, occ, bIso)` | 編集用データの原子 1 つを変更。`index` は `BeginEdit()` 直後の `GetAtoms()` での番号 (0 から)。`AddAtom` で足した原子はその後に続く。指定した引数だけが変わる。単位と範囲は `AddAtom` と同じ。`bIso` を指定した原子は等方性になる。同じサイトのほかの原子は変わらないので、占有率の和が 1 を超えないように合わせて変える。`LoadCifText` で作った編集用データでは、先に `Commit()` と `BeginEdit()` を呼ぶ |
 | `Crystal.ClearAtoms()` | 編集用データからすべての原子を削除 |
 | `Crystal.Commit()` | 編集用データを検証し、現在の結晶として適用 |
 | `Crystal.Cancel()` | 編集用データを破棄 |
@@ -82,7 +84,7 @@ for k in range(-2, 3):
     ReciPro.Crystal.Commit()
 ```
 
-次の `BeginEdit()` は**更新後の**結晶から始まるので、変更は累積します。同じ値を基準に変化させるときは、上の例のようにループの前に基準値を取得してください。確定した結晶を結晶リストに登録するには `CrystalList.Add()` を呼びます。
+次の `BeginEdit()` は**更新後の**結晶から始まるので、変更は累積します。同じ値を基準に変化させるときは、上の例のようにループの前に基準値を取得してください。確定した結晶を結晶リストに登録するには `CrystalList.Add()` を呼びます。`CrystalList.SelectedIndex` を設定し直すと、リストにある結晶に戻ります。
 
 ---
 
@@ -91,7 +93,7 @@ for k in range(-2, 3):
 | 関数/プロパティ | 説明 |
 |----------------|------|
 | `CrystalList.SelectedIndex` | 選択中の結晶のインデックス（取得/設定） |
-| `CrystalList.SelectByName(name)` | 名前が完全一致する（大文字・小文字も区別）先頭の 1 件を選び、True を返す。該当しない名前や空の名前では、選択を変えずに False を返す |
+| `CrystalList.SelectByName(name)` | 名前が完全一致する（大文字・小文字も区別。前後の空白は無視）先頭の 1 件を選び、True を返す。該当しない名前や空の名前では、選択を変えずに False を返す |
 | `CrystalList.Count` | 結晶リストに登録されている結晶の数 |
 | `CrystalList.Add()` | 現在の結晶をリスト末尾に追加 |
 | `CrystalList.Replace()` | 選択中の結晶を現在の結晶で置換 |
@@ -110,8 +112,8 @@ for k in range(-2, 3):
 | `Dir.Rotate(axis_x, axis_y, axis_z, angle)` / `Dir.RotateInDeg(axis_x, axis_y, axis_z, angle)` | 任意軸周りに回転（ラジアン / 度） |
 | `Dir.RotateAroundAxis(u, v, w, angle)` / `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | 晶帯軸 [uvw] 周りに回転（ラジアン / 度） |
 | `Dir.RotateAroundPlane(h, k, l, angle)` / `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | 結晶面 (hkl) 法線周りに回転（ラジアン / 度） |
-| `Dir.ProjectAlongPlane(h, k, l)` | 結晶面 (hkl) の法線をスクリーン垂直方向に設定 |
-| `Dir.ProjectAlongAxis(u, v, w)` | 晶帯軸 [uvw] をスクリーン垂直方向に設定 |
+| `Dir.ProjectAlongPlane(h, k, l, upAxis)` | 結晶面 (hkl) の法線をスクリーン垂直方向に設定 (法線は手前向き)。`upAxis` は、この面の中の方向 `[u, v, w]` のうちスクリーンの上に向けるもの。省略すると、メインウィンドウに表示中の軸が面の中にあればその軸、なければ自動で決まる。EBSD の試料では、面に試料表面を、`upAxis` に斜面を下る方向を指定する |
+| `Dir.ProjectAlongAxis(u, v, w, upPlaneNormal)` | 晶帯軸 [uvw] をスクリーン垂直方向に設定。`upPlaneNormal` は、法線をスクリーンの上に向ける面 `[h, k, l]`。省略すると、メインウィンドウに表示中の面が軸を含めばその面、含まなければ自動で決まる |
 | `Dir.GetEuler()` / `Dir.GetEulerInDeg()` | 現在の方位を Z-X-Z オイラー角 `[phi, theta, psi]`（ラジアン / 度）で取得 |
 | `Dir.GetRotationMatrix()` | 現在の回転行列を 9 要素配列 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` で取得（`SpotID.CandidateList()` と同じ規約） |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 回転行列の 9 要素から方位を設定（検証と再直交化を経て適用） |
@@ -181,8 +183,40 @@ for k in range(-2, 3):
 | `DifSim.SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 収束半角と角度刻み（mrad）、最初の厚さ（nm）、ビーム数を設定する。endNm を省略すると、厚さは 1 つだけ。厚さシリーズでは、範囲を等分できる刻み幅を stepNm に指定する。`beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
 | `DifSim.SimulateCBED()` | 回折シミュレータを開いて CBED を計算し、完了すると厚さの個数を返す。画面には最初の厚さの図形を表示する |
 | `DifSim.SelectCBEDThickness(index)` | 0 から始まる番号で表示する厚さを選び、その値（nm）を返す |
+| `DifSim.CBEDDiskInfo()` | 各厚さ・各ディスクの平均強度と最大強度を、CSV のテキストで返す。指数・`d(nm)` (透過波では `Infinity`)・**g** の成分も付く。`ThicknessIndex` は `GetCBEDDiskValues` に渡す番号 |
+| `DifSim.CBEDDiskWidth` | ディスクの直径に相当するピクセル数 n (2 × `convergenceMrad` / `angularStepMrad` を切り上げた整数) |
+| `DifSim.GetCBEDDiskValues(h, k, l, thicknessIndex)` | 1 つのディスクの強度を n × n 個の値の配列で返す。並びは上の行から、各行は左から右で、`values[row * n + column]`。円の外は NaN。sin θ で測ったピクセルの間隔は 2 sin α/(n − 1) (α は収束半角)、中心は (n − 1)/2 なので、いちばん外側のピクセルは α をわずかに超える。`thicknessIndex=0` |
 
 CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · CBED ディスクの直径に相当するピクセル数 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
+最後の 3 つは `SimulateCBED()` の結果を返します。CBED ウィンドウを開いたまま呼んでください。強度は、各方向の入射波の強度を 1 とした値で、重なったディスクを足し合わせる前のものです。LACBED で得られるのは 000 のディスクだけです。`Energy` は `Source_Electron()` の後に設定してください。CBED ウィンドウの **弱い回折波の補正** の設定は、マクロの計算にも使われます。
+
+次のマクロは、苦土かんらん石 (forsterite) の M1 サイトの Mg の一部を Fe に置き換え、組成ごとにディスクの強度を保存します。
+
+```python
+if not ReciPro.CrystalList.SelectByName("Mg2SiO4 (forsterite)"):
+    raise ValueError("forsterite is not in the crystal list")
+c, d = ReciPro.Crystal, ReciPro.DifSim
+atoms = c.GetAtoms()
+m1 = [a.Label for a in atoms].index("Mg1")
+c.BeginEdit()
+c.UpdateAtom(m1, occ=0.999)
+c.AddAtom("Fe1", "Fe", atoms[m1].X, atoms[m1].Y, atoms[m1].Z, 0.001, atoms[m1].BIso)
+c.Commit()
+ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(3, 0.5, 50, 64)
+text = ""
+for x in [0.1, 0.2, 0.3]:
+    c.BeginEdit()
+    c.UpdateAtom(m1, occ=1 - x)
+    c.UpdateAtom(len(atoms), occ=x)
+    c.Commit()
+    d.SimulateCBED()
+    text += "# Fe on M1 = %g\n" % x + d.CBEDDiskInfo()
+ReciPro.File.SaveText(text)
+```
 
 ### 出力
 
@@ -369,11 +403,12 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ## EBSD クラス
 
-実測の EBSD 像に最も合う、現在の結晶の方位を求めます。計算は [実測の EBSD 像から方位を求める](4-ai-mcp.md#ebsd-image) と同じです。使える画像、判定の意味、1 枚の像からは見分けられないことがある誤り (結晶相・傾斜・左右反転) は、そちらを参照してください。マクロでは、そこにある図は保存されません。
+実測の EBSD 像に最も合う、現在の結晶の方位を求めます。また、現在の方位の像を計算します。方位の求め方は [実測の EBSD 像から方位を求める](4-ai-mcp.md#ebsd-image) と同じです。使える画像、判定の意味、1 枚の像からは見分けられないことがある誤り (結晶相・傾斜・左右反転) は、そちらを参照してください。
 
 | 関数 | 説明 |
 |----------|-------------|
-| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | 像に合う方位を返す。`voltageKv` 以降は省略できる。結晶・電圧・試料傾斜が前回の呼び出しと違うときは、先にマスターパターンを計算する (1〜2 分)。多くの像で複数の結晶相を比べるときは、結晶相を外側のループにする |
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow, figureFilename)` | 像に合う方位を返す。`voltageKv` 以降は省略できる。結晶・電圧・試料傾斜が前回の呼び出しと違うときは、先にマスターパターンを計算する (1〜2 分)。多くの像で複数の結晶相を比べるときは、結晶相を外側のループにする |
+| `EBSD.SimulatePattern(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, width, height, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight)` | 現在の結晶の、現在の方位での像を計算し、`.tif` (32 ビットの計算値)・`.csv` (計算値)・`.png` (見るための像。滑らかな背景を引き、濃淡は像ごとに自動) のどれかで保存。方位は試料に対する結晶の方位で、試料の傾斜は加えない。`width`・`height` は検出器のピクセル数 (32〜2048)。値は滑らかな背景を含み、単位は任意なので、比べられるのは、同じ結晶を同じ引数で計算した、方位だけが違う像の間に限る。電子が届かないピクセルは 0。ほかの引数と、マスターパターンにかかる時間は `FitOrientation` と同じ |
 
 | 引数 | 説明 |
 |----------|-------------|
@@ -387,29 +422,33 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `flipLeftRight` | 検出器側から試料を見た向きと比べて、画像が左右反転していれば `True` (既定 `False`) |
 | `refineDetector` | 検出器の位置も同時に合わせるか (既定 `True`)。合わせると時間が 10 倍ほどかかる。同じ配置で撮った像が何枚もあるときは、1 枚で合わせ、得られた値と `False` を残りの像に使う |
 | `maskRadius`, `maskColumn`, `maskRow` | 円の内側だけを使うときの、円の半径と中心 (ピクセル。左上のピクセルが 0, 0)。半径 0 (既定) では画像全体を使う。中心を省略すると画像の中央になる |
+| `figureFilename` | 実測像と、合わせた計算像を並べた図を保存する PNG ファイル。2 番目以降の候補では、拡張子の前に `_2`、`_3`、… が付く。以前の図のファイルは消さないので、今回の図は `FigurePaths` で確かめる。省略すると保存しない |
 
 | 戻り値の項目 | 説明 |
 |----------|-------------|
 | `Status` | 判定: `"found"`、`"ambiguous"`、`"not_found"` |
 | `Warning` | 注意を示すコード。複数あるときは `"; "` で区切った 1 つの文字列 (なければ空)。`"EBSD_ORIENTATION_AMBIGUOUS"` = 同じくらい合う方位がほかにある、`"EBSD_FIT_NOT_CLEAR"` = 合い方がはっきりしない、`"EBSD_DETECTOR_AT_LIMIT"` = 検出器の位置が範囲の端に達した、`"IMAGE_SATURATED"` = 画像が飽和している可能性がある |
+| `PatternWidth`, `PatternHeight` | 画像の幅と高さ (ピクセル) |
+| `FigurePaths` | 保存した図のファイル (`Candidates` の順) |
 | `Candidates` | 方位の候補の配列 (よく合う順。`"not_found"` では空)。各候補は次の項目をもつ |
 | `Rotation` | 回転行列の 9 要素 (結晶座標系 → 試料座標系)。`Dir.SetRotationMatrix()` に渡すと、EBSD シミュレータ (マスターパターンを計算し、試料傾斜と検出器の条件を同じにしておく) にその方位のパターンが表示される。このときメインウィンドウでは、試料表面の法線が手前を向く |
 | `Rmse`, `Correlation` | 実測と計算の残差 (画像の階調の単位) と相関係数 |
 | `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | 合わせた後のパターン中心と距離 (引数と同じ表し方) |
 | `DetectorX`, `DetectorY`, `DetectorZ` | 合わせた後の検出器中心の位置 (mm)。EBSD シミュレータの X・Y・Z |
 
-次のマクロは、選んだ画像に現在の結晶の方位を合わせ、1 枚ごとに結果を保存します。
+次のマクロは、選んだ画像に現在の結晶の方位を合わせ、1 枚ごとに結果と計算像を保存します。
 
 ```python
-files = ReciPro.File.GetFileNames()
+files = [f for f in ReciPro.File.GetFileNames() if not f.endswith("_calc.tif")]
 csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
 for f in files:
     r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
-    row = ['"%s"' % f, r.Status, r.Warning]
+    row = ['"%s"' % f, r.Status, r.Warning] + [""] * 10
     if len(r.Candidates) > 0:
         c = r.Candidates[0]
         ReciPro.Dir.SetRotationMatrix(*c.Rotation)
-        row += [c.Rmse] + list(c.Rotation)
+        ReciPro.EBSD.SimulatePattern(f + "_calc.tif", 0.05, c.PatternCenterX, c.PatternCenterY, c.DistanceInMM, r.PatternWidth, r.PatternHeight)
+        row[3:] = [c.Rmse] + list(c.Rotation)
     csv += ",".join(str(v) for v in row) + "\n"
     ReciPro.File.SaveText(csv, files[0] + ".csv")
 ```
@@ -420,7 +459,7 @@ for f in files:
 
 | 関数 | 説明 |
 |------|------|
-| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止、`SpotID.SearchIncomplete`、`DifSim.PrecessionAngle`、`DifSim.PrecessionSteps`、`EBSD.FitOrientation` を追加 |
+| `ReciPro.ApiVersion` | マクロ API のバージョン番号 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`、`STEM.ElasticLimit`、`STEM.TdsKernel` の `"momentum"` を廃止、`SpotID.SearchIncomplete`、`DifSim.PrecessionAngle`、`DifSim.PrecessionSteps`、`Crystal.GetAtoms`、`Crystal.UpdateAtom`、`DifSim.CBEDDiskInfo`、`DifSim.CBEDDiskWidth`、`DifSim.GetCBEDDiskValues`、`upAxis`、`upPlaneNormal`、`EBSD.SimulatePattern`、`EBSD.FitOrientation` を追加 |
 | `ReciPro.Sleep(ms)` | 指定ミリ秒だけ待機 |
 
 ---

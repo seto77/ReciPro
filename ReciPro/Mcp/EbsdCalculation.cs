@@ -160,10 +160,7 @@ internal static class EbsdCalculation
         if (electrons < 0) { electrons = DefaultElectrons; addDefault($"{DefaultElectrons / 1_000_000} million incident electrons (Monte Carlo)", $"モンテカルロ計算の入射電子数 {DefaultElectrons / 10_000} 万個"); }
 
         // 試料の陰に入らない画素があること
-        int shadowed = 0, pixels = detector.WidthPx * detector.HeightPx;
-        for (int row = 0; row < detector.HeightPx; row++)
-            for (int col = 0; col < detector.WidthPx; col++)
-                if (-detector.PixelToSampleDirection(col, row).Z <= 0) shadowed++; // 試料から画素へ向かう向きが、表面より下
+        int shadowed = ShadowedPixels(detector), pixels = detector.WidthPx * detector.HeightPx; // 270102Cl 変更: 数え方はマクロ (EBSD.SimulatePattern) と共通
         if (shadowed == pixels)
             throw Bad("/detector", "The whole detector lies below the plane of the specimen surface, so no backscattered electron can reach it.", "Use a steeper sample tilt (such as -70) or move the detector; ReciPro's defaults are y -35 and z 30 mm.");
         if (shadowed > 0)
@@ -192,6 +189,16 @@ internal static class EbsdCalculation
                 // "/master_grid", Suggestion: "Use master_grid 128 or 256.")); // 261223Cl 変更前
                 "/master_grid", Suggestion: grid > 128 ? "Use a smaller master_grid." : "Use fewer beams.")); // 261223Cl 変更
         return (new EbsdSimulationConditions { Detector = detector, VoltageKeV = voltage, Beams = beams, GridSize = grid, IncidentElectrons = electrons }, sampleTilt, detectorTilt, (double)shadowed / pixels);
+    }
+
+    /// <summary>270102Cl 追加 (ReadConditions から移した): 試料の表面の延長面より下にあって、電子の届かない画素の数</summary>
+    internal static int ShadowedPixels(EbsdDetectorGeometry detector)
+    {
+        int shadowed = 0;
+        for (int row = 0; row < detector.HeightPx; row++)
+            for (int col = 0; col < detector.WidthPx; col++)
+                if (-detector.PixelToSampleDirection(col, row).Z <= 0) shadowed++; // 試料から画素へ向かう向きが、表面より下
+        return shadowed;
     }
 
     static Orientation[] ReadOrientations(McpArgs args, Crystal crystal, bool hex, bool fourIndexNote, Action<string, string> addDefault)

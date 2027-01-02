@@ -48,6 +48,7 @@ ReciPro 매크로에서 사용할 수 있는 클래스와 함수의 전체 레�
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 측정한 스폿 패턴을 지수화합니다. 두 스폿의 면간 거리 (Å)와 투과 스폿을 꼭짓점으로 하는 사잇각 (도)으로부터 허용 오차 안에 드는 정대축 후보를 `score`가 좋은 순서로 행 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (계산값)로 반환합니다. 기본값은 2 %, 2°, 10개. `d3` (두 스폿 사이의 거리를 면간 거리로 나타낸 값)은 생략할 수 있는 확인입니다. 금지 스폿은 `includeForbidden`이 아니면 제외합니다 |
 | `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 분말 회절 피크를 반사마다 한 행 `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d는 Å, 2θ는 도, 가장 강한 피크 = 100)으로, d가 큰 순서로 반환합니다. d가 같은 반사는 같은 피크 번호입니다. `radiation`은 `'xray'` (기본값), `'neutron'`, `'electron'`; `wavelengthInAng`가 0이면 X선은 Cu Kα1, 전자는 200 kV (중성자는 필수); 범위는 2θ ≤ `twoThetaMaxDeg` (기본값 120°)와 d ≥ `dMinInAng` (전자의 기본값 0.8 Å)입니다. 강도는 운동학적이며 X선은 로렌츠-편광 인자와, `anomalousDispersion`이 `True` (기본값)이면 f′와 f″를 포함합니다. 공간군으로 금지된 반사는 제외합니다 |
 | `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 선택한 결정의 조성과 밀도를 가진 평평하고 두꺼운 시료에 가속 전압 `voltageKv` (5~30 kV, 기본값 20), 기울기 `tiltDeg` (0~80°, 기본값 0)로 전자 `electrons`개 (100~20000, 기본값 5000)를 넣는 몬테카를로 (전자 궤적 창과 같은 모델)의 통계를 `[침투 깊이 p50, p90, p95, 손실 깊이 p50, p90, p95, 손실 반경 p50, p90, p95, 후방 산란 계수, 그 95% 구간의 하한, 상한, 후방 산란 전자의 평균 에너지 (keV), Kanaya–Okayama 도달 범위]` (길이는 nm, p50 등은 백분위수)로 반환합니다. 침투 깊이는 각 전자의 가장 깊은 점, 손실의 p90은 시료에 남은 에너지의 90%가 들어가는 깊이 (반경은 입사점으로부터의 거리)입니다. 값은 실행마다 조금씩 달라집니다 |
+| `Crystal.GetAtoms()` | 현재 결정의 원자를 원자 목록 순서의 배열로 반환. 각 원자의 항목은 `Label`, `Element`, `X`, `Y`, `Z`(분율 좌표), `Occ`(점유율), `BIso`(B, Å². 이방성 원자는 등가값. 0 = 값 없음), `UAniso`(`[U11, U22, U33, U12, U13, U23]`, Å². 등방성 원자는 `None`), `WyckoffLetter`, `Multiplicity`(다중도), `SiteSymmetry`(자리 대칭), `EquivalentPositions`(단위 격자 안의 모든 등가 위치 `[x, y, z]`). B = 8π²U. B 값이 없으면 EBSD와 동역학적 기쿠치 선 계산에서는 0.5 Å²를, 다른 계산에서는 0을 사용한다 |
 
 ### 생성과 편집 (초안 → Commit)
 
@@ -63,6 +64,7 @@ ReciPro 매크로에서 사용할 수 있는 클래스와 함수의 전체 레�
 | `Crystal.SetSpaceGroup(symbol)` | 공간군을 기호로 설정(HM 짧은/전체 표기 또는 Hall. 공백과 `_` 무시). 설정이 여러 개인 군에서는 설정을 붙인다(`'Fd-3m:2'`, `'R-3c:H'`, `'P21/c:b1'`) — 모호한 기호는 후보 목록과 함께 오류 |
 | `Crystal.SetSpaceGroupByNumber(itNumber, setting)` | 공간군을 IT 번호(1–230)로 설정. 설정이 여러 개이면 `setting`(`'1'`, `'2'`, `'H'`, `'R'`, `'b1'` 등)으로 선택 |
 | `Crystal.AddAtom(label, element, x, y, z, occ, bIso)` | 비대칭 단위의 원자를 추가: 원소 기호·분율 좌표·점유율(0 < occ ≤ 1, 기본 1)·등방성 B(Å², 기본 0). 등가 위치·Wyckoff 기호·다중도는 자동 도출 |
+| `Crystal.UpdateAtom(index, x, y, z, occ, bIso)` | 초안의 원자 하나를 변경. `index`는 `BeginEdit()` 직후 `GetAtoms()`에서의 번호(0부터)이고, `AddAtom`으로 추가한 원자가 그 뒤에 이어진다. 지정한 인수만 바뀌며, 단위와 범위는 `AddAtom`과 같다. `bIso`를 지정하면 등방성 원자가 된다. 같은 자리의 다른 원자는 바뀌지 않으므로 점유율의 합이 1을 넘지 않도록 함께 변경한다. `LoadCifText`로 만든 초안에서는 먼저 `Commit()`과 `BeginEdit()`을 호출한다 |
 | `Crystal.ClearAtoms()` | 초안의 원자를 전부 삭제 |
 | `Crystal.Commit()` | 초안을 검증하고 현재 결정으로 적용 |
 | `Crystal.Cancel()` | 초안을 파기 |
@@ -82,7 +84,7 @@ for k in range(-2, 3):
     ReciPro.Crystal.Commit()
 ```
 
-다음 `BeginEdit()` 은 **갱신된** 결정을 기점으로 하므로 변경이 누적됩니다 — 절대값으로 스캔할 때는 위 예처럼 루프 전에 기준값을 읽어 두십시오. Commit 한 결정을 결정 목록에 등록하려면 `CrystalList.Add()` 를 호출합니다.
+다음 `BeginEdit()` 은 **갱신된** 결정을 기점으로 하므로 변경이 누적됩니다 — 절대값으로 스캔할 때는 위 예처럼 루프 전에 기준값을 읽어 두십시오. Commit 한 결정을 결정 목록에 등록하려면 `CrystalList.Add()` 를 호출합니다. `CrystalList.SelectedIndex`를 다시 설정하면 목록에 있는 결정으로 돌아갑니다.
 
 ---
 
@@ -91,7 +93,7 @@ for k in range(-2, 3):
 | 함수 / 속성 | 설명 |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | 선택한 결정의 인덱스를 가져오기/설정 |
-| `CrystalList.SelectByName(name)` | 대소문자를 구분하여 이름이 정확히 일치하는 첫 번째 항목만 선택하고 True를 반환합니다. 이름이 비어 있거나 일치하는 항목이 없으면 선택을 유지하고 False를 반환합니다. |
+| `CrystalList.SelectByName(name)` | 대소문자를 구분하고 앞뒤 공백을 무시하여 이름이 정확히 일치하는 첫 번째 항목만 선택하고 True를 반환합니다. 이름이 비어 있거나 일치하는 항목이 없으면 선택을 유지하고 False를 반환합니다. |
 | `CrystalList.Count` | 결정 목록에 등록된 결정의 수 |
 | `CrystalList.Add()` | 현재 결정을 목록에 추가 |
 | `CrystalList.Replace()` | 선택한 결정을 교체 |
@@ -110,8 +112,8 @@ for k in range(-2, 3):
 | `Dir.Rotate(ax, ay, az, angle)` / `Dir.RotateInDeg(ax, ay, az, angle)` | 임의의 축을 중심으로 회전 (라디안 / 도) |
 | `Dir.RotateAroundAxis(u, v, w, angle)` / `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | 정대축 [uvw]을 중심으로 회전 (라디안 / 도) |
 | `Dir.RotateAroundPlane(h, k, l, angle)` / `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | 면 법선 (hkl)을 중심으로 회전 (라디안 / 도) |
-| `Dir.ProjectAlongPlane(h, k, l)` | 면 법선을 화면에 수직으로 설정 |
-| `Dir.ProjectAlongAxis(u, v, w)` | 정대축을 화면에 수직으로 설정 |
+| `Dir.ProjectAlongPlane(h, k, l, upAxis)` | 면 법선을 화면에 수직으로 설정(법선은 보는 사람 쪽). `upAxis`는 이 면 안에서 화면 위쪽을 향하게 할 방향 `[u, v, w]`. 생략하면 메인 창에 표시된 축이 면 안에 있을 때는 그 축을 쓰고, 그렇지 않으면 자동으로 정한다. EBSD 시료에서는 면에 시료 표면을, `upAxis`에 경사면을 내려가는 방향을 지정한다 |
+| `Dir.ProjectAlongAxis(u, v, w, upPlaneNormal)` | 정대축을 화면에 수직으로 설정. `upPlaneNormal`은 법선이 화면 위쪽을 향하게 할 면 `[h, k, l]`. 생략하면 메인 창에 표시된 면이 축을 포함할 때는 그 면을 쓰고, 그렇지 않으면 자동으로 정한다 |
 | `Dir.GetEuler()` / `Dir.GetEulerInDeg()` | 현재 방위를 Z-X-Z 오일러 각 `[phi, theta, psi]`(라디안 / 도)으로 가져오기 |
 | `Dir.GetRotationMatrix()` | 현재 회전 행렬을 9 요소 배열 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` 로 가져오기(`SpotID.CandidateList()` 와 같은 규약) |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 회전 행렬의 9 요소로 방위를 설정(검증과 재직교화를 거쳐 적용) |
@@ -181,8 +183,40 @@ for k in range(-2, 3):
 | `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 수렴 반각과 각도 간격(mrad), 첫 두께(nm), 빔 수를 설정합니다. endNm을 생략하면 한 두께만 사용합니다. 연속 계산 시 범위를 stepNm으로 정확히 나눌 수 있어야 합니다. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
 | `SimulateCBED()` | 전자 회절 창을 열고 CBED 계산이 끝날 때까지 기다립니다. 두께 개수를 반환하고 첫 두께를 표시합니다. |
 | `SelectCBEDThickness(index)` | 0부터 시작하는 인덱스로 두께를 선택하고 그 값(nm)을 반환합니다. |
+| `CBEDDiskInfo()` | 각 두께에서 각 디스크의 평균 강도와 최대 강도를 CSV 텍스트로 반환합니다. 지수, `d(nm)`(투과빔은 `Infinity`), **g** 의 성분도 포함합니다. `ThicknessIndex`는 `GetCBEDDiskValues`에 전달할 번호입니다. |
+| `CBEDDiskWidth` | 디스크 지름 방향의 픽셀 수 n(2 × `convergenceMrad` / `angularStepMrad`를 올림한 정수) |
+| `GetCBEDDiskValues(h, k, l, thicknessIndex)` | 디스크 하나의 강도를 n × n개의 값을 담은 배열로 반환합니다. 위쪽 행부터, 각 행은 왼쪽에서 오른쪽 순서이며 `values[row * n + column]`입니다. 원 밖의 픽셀은 NaN입니다. sin θ로 잰 픽셀 간격은 2 sin α/(n − 1)(α: 수렴 반각), 중심은 (n − 1)/2이므로 가장 바깥쪽 픽셀은 α를 조금 넘습니다. `thicknessIndex=0` |
 
 CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 디스크 지름 방향의 픽셀 수 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
+마지막 세 가지는 `SimulateCBED()`의 결과를 반환합니다. CBED 창을 연 상태에서 호출하세요. 강도는 각 방향의 입사파 강도를 1로 한 값이며, 겹친 디스크를 더하기 전의 값입니다. LACBED에서는 000 디스크만 얻을 수 있습니다. `Energy`는 `Source_Electron()`을 호출한 뒤에 설정하세요. CBED 창의 **약한 회절파 보정** 설정은 매크로에도 적용됩니다.
+
+다음 매크로는 포스테라이트 M1 자리의 Mg 일부를 Fe로 바꾸고, 조성마다 디스크의 강도를 저장합니다.
+
+```python
+if not ReciPro.CrystalList.SelectByName("Mg2SiO4 (forsterite)"):
+    raise ValueError("forsterite is not in the crystal list")
+c, d = ReciPro.Crystal, ReciPro.DifSim
+atoms = c.GetAtoms()
+m1 = [a.Label for a in atoms].index("Mg1")
+c.BeginEdit()
+c.UpdateAtom(m1, occ=0.999)
+c.AddAtom("Fe1", "Fe", atoms[m1].X, atoms[m1].Y, atoms[m1].Z, 0.001, atoms[m1].BIso)
+c.Commit()
+ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(3, 0.5, 50, 64)
+text = ""
+for x in [0.1, 0.2, 0.3]:
+    c.BeginEdit()
+    c.UpdateAtom(m1, occ=1 - x)
+    c.UpdateAtom(len(atoms), occ=x)
+    c.Commit()
+    d.SimulateCBED()
+    text += "# Fe on M1 = %g\n" % x + d.CBEDDiskInfo()
+ReciPro.File.SaveText(text)
+```
 
 ### 출력
 
@@ -369,11 +403,12 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ## EBSD 클래스
 
-측정한 EBSD 패턴에 가장 잘 맞는 현재 결정의 방위를 구합니다. 계산은 [측정한 EBSD 패턴에서 방위 구하기](4-ai-mcp.md#ebsd-image)와 같습니다. 사용할 수 있는 이미지, 판정의 의미, 패턴 하나로는 알아내지 못할 수 있는 오류(결정상, 기울기, 좌우 반전)는 그곳을 참조하세요. 그곳에서 설명하는 그림은 매크로에서는 저장되지 않습니다.
+측정한 EBSD 패턴에 가장 잘 맞는 현재 결정의 방위를 구합니다. 또한 현재 방위의 패턴을 계산합니다. 방위를 구하는 방법은 [측정한 EBSD 패턴에서 방위 구하기](4-ai-mcp.md#ebsd-image)와 같습니다. 사용할 수 있는 이미지, 판정의 의미, 패턴 하나로는 알아내지 못할 수 있는 오류(결정상, 기울기, 좌우 반전)는 그곳을 참조하세요.
 
 | 함수 | 설명 |
 |----------|-------------|
-| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | 패턴에 맞는 방위를 반환. `voltageKv` 이후의 인수는 생략할 수 있다. 결정, 전압, 시료 기울기가 이전 호출과 다르면 먼저 마스터 패턴을 계산한다(1~2분). 여러 결정상을 많은 이미지로 비교할 때는 결정상을 바깥쪽 루프에 둔다 |
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow, figureFilename)` | 패턴에 맞는 방위를 반환. `voltageKv` 이후의 인수는 생략할 수 있다. 결정, 전압, 시료 기울기가 이전 호출과 다르면 먼저 마스터 패턴을 계산한다(1~2분). 여러 결정상을 많은 이미지로 비교할 때는 결정상을 바깥쪽 루프에 둔다 |
+| `EBSD.SimulatePattern(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, width, height, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight)` | 현재 결정의 현재 방위에서의 패턴을 계산해 `.tif`(32비트 계산값), `.csv`(계산값), `.png`(보기 위한 이미지. 완만한 배경을 빼고, 명암은 이미지마다 자동 조정) 중 하나로 저장한다. 방위는 시료에 대한 결정의 방위이므로 시료 기울기를 더하지 않는다. `width`와 `height`는 검출기의 픽셀 수(32~2048). 값은 완만한 배경을 포함하며 단위는 임의이므로, 같은 결정을 같은 인수로 계산한 방위 사이에서만 비교한다. 전자가 도달하지 않는 픽셀은 0이다. 다른 인수와 마스터 패턴에 걸리는 시간은 `FitOrientation`과 같다 |
 
 | 인수 | 설명 |
 |----------|-------------|
@@ -387,29 +422,33 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `flipLeftRight` | 검출기에서 시료를 바라본 방향과 비교해 이미지가 좌우 반전되었으면 `True` (기본값 `False`) |
 | `refineDetector` | 검출기 위치도 함께 맞출지 여부(기본값 `True`). 맞추면 시간이 약 10배 걸린다. 같은 배치로 찍은 이미지가 여러 장이면 한 장에서 맞춘 뒤, 얻은 값과 `False` 를 나머지 이미지에 사용한다 |
 | `maskRadius`, `maskColumn`, `maskRow` | 원의 안쪽만 사용할 때 원의 반지름과 중심(픽셀, 왼쪽 위 픽셀이 0, 0). 반지름 0(기본값)이면 이미지 전체를 사용한다. 중심을 생략하면 이미지의 중앙이 된다 |
+| `figureFilename` | 측정한 패턴과, 이에 맞춘 계산 패턴을 나란히 놓은 그림을 저장할 PNG 파일. 두 번째 후보부터는 확장자 앞에 `_2`, `_3`, …이 붙는다. 이전 호출의 파일은 지우지 않으므로 이번 그림은 `FigurePaths`로 확인한다. 생략하면 저장하지 않는다 |
 
 | 반환값의 항목 | 설명 |
 |----------|-------------|
 | `Status` | 판정: `"found"`, `"ambiguous"`, `"not_found"` |
 | `Warning` | 주의를 나타내는 코드. 여러 개이면 `"; "` 로 구분한 하나의 문자열(없으면 비어 있음): `"EBSD_ORIENTATION_AMBIGUOUS"` = 거의 똑같이 잘 맞는 방위가 더 있음, `"EBSD_FIT_NOT_CLEAR"` = 일치 정도가 뚜렷하지 않음, `"EBSD_DETECTOR_AT_LIMIT"` = 검출기 위치가 조정 범위의 끝에 도달함, `"IMAGE_SATURATED"` = 이미지가 포화되었을 수 있음 |
+| `PatternWidth`, `PatternHeight` | 이미지의 너비와 높이(픽셀) |
+| `FigurePaths` | 저장한 그림 파일(`Candidates` 순서) |
 | `Candidates` | 방위 후보의 배열(잘 맞는 순서. `"not_found"` 이면 비어 있음). 각 후보에는 다음 항목이 있다 |
 | `Rotation` | 회전 행렬의 9개 요소(결정 좌표계 → 시료 좌표계). `Dir.SetRotationMatrix()` 에 전달하면 EBSD 시뮬레이터(이 결정의 마스터 패턴을 계산하고 시료 기울기와 검출기 조건을 같게 해 둔다)가 그 방위의 패턴을 그린다. 이때 메인 창에서는 시료 표면의 법선이 보는 사람 쪽을 향한다 |
 | `Rmse`, `Correlation` | 측정한 패턴과 계산한 패턴의 잔차(이미지의 계조 단위)와 상관 계수 |
 | `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | 맞춘 후의 패턴 중심과 거리(인수와 같은 형식) |
 | `DetectorX`, `DetectorY`, `DetectorZ` | 맞춘 후의 검출기 중심 위치(mm). EBSD 시뮬레이터의 X, Y, Z |
 
-다음 매크로는 선택한 이미지에 현재 결정의 방위를 맞추고, 이미지마다 결과를 저장합니다.
+다음 매크로는 선택한 이미지에 현재 결정의 방위를 맞추고, 이미지마다 결과와 계산한 패턴을 저장합니다.
 
 ```python
-files = ReciPro.File.GetFileNames()
+files = [f for f in ReciPro.File.GetFileNames() if not f.endswith("_calc.tif")]
 csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
 for f in files:
     r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
-    row = ['"%s"' % f, r.Status, r.Warning]
+    row = ['"%s"' % f, r.Status, r.Warning] + [""] * 10
     if len(r.Candidates) > 0:
         c = r.Candidates[0]
         ReciPro.Dir.SetRotationMatrix(*c.Rotation)
-        row += [c.Rmse] + list(c.Rotation)
+        ReciPro.EBSD.SimulatePattern(f + "_calc.tif", 0.05, c.PatternCenterX, c.PatternCenterY, c.DistanceInMM, r.PatternWidth, r.PatternHeight)
+        row[3:] = [c.Rmse] + list(c.Rotation)
     csv += ",".join(str(v) for v in row) + "\n"
     ReciPro.File.SaveText(csv, files[0] + ".csv")
 ```
@@ -420,7 +459,7 @@ for f in files:
 
 | 함수 | 설명 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit`와 `STEM.TdsKernel`의 선택지 `"momentum"`을 삭제, `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps`, `EBSD.FitOrientation` 추가 |
+| `ReciPro.ApiVersion` | 매크로 API 버전 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit`와 `STEM.TdsKernel`의 선택지 `"momentum"`을 삭제, `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps`, `Crystal.GetAtoms`, `Crystal.UpdateAtom`, `DifSim.CBEDDiskInfo`, `DifSim.CBEDDiskWidth`, `DifSim.GetCBEDDiskValues`, `upAxis`, `upPlaneNormal`, `EBSD.SimulatePattern`, `EBSD.FitOrientation` 추가 |
 | `ReciPro.Sleep(ms)` | 지정한 밀리초만큼 대기 |
 
 ---

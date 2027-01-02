@@ -221,6 +221,7 @@ public partial class FormDiffractionSimulatorCBED : FormBase
         numericBoxDiskResolution.Value = angularStepMrad;
         numericBoxAlphaMax.Value = convergenceMrad;
         numericBoxMaxNumOfG.Value = beams;
+        if (checkBoxDressedTail.Checked) legacyMaxNumOfG = beams; // 270102Cl 追加: 弱い回折波の補正が使えず従来の方式に戻ったとき、前に画面で決めた本数でなく、指定した本数で計算する
         numericBoxWholeThicknessStart.Value = thicknessNm;
         numericBoxThicknessEnd.Value = endNm;
         numericBoxThicknessStep.Value = stepNm;
@@ -232,6 +233,9 @@ public partial class FormDiffractionSimulatorCBED : FormBase
             thicknesses.Length != (int)Math.Round(intervals) + 1 || Math.Abs(thicknesses[^1] - endNm) > 1e-8)
             throw new ArgumentException("The CBED controls cannot represent the requested angles or thickness series.");
     }
+
+    /// <summary>270102Cl 追加: マクロが強度を読む円盤 [厚さ][円盤] (LACBED は 000 の 1 枚)。今の条件で最後まで計算したものだけ</summary>
+    internal BetheMethod.CBED_Disk[][] DisksForMacro => Visible && CurrentTableBeams.Reason == null ? completedDisks : throw new InvalidOperationException("Run SimulateCBED first with the current settings, and read the results before the CBED window is closed or the beam is changed.");
 
     bool macroRunning;
     // 261212Ch 追加。画面の実行ボタンと同じ経路。完了・途中停止の通知は UI スレッドで処理する。

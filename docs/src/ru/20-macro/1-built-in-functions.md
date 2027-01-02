@@ -48,6 +48,7 @@
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | Индицирует экспериментальную дифракционную картину: по межплоскостным расстояниям (Å) двух рефлексов и углу (градусы) между ними с вершиной в прямом пучке возвращает возможные оси зон в пределах допусков, начиная с лучшей по `score`, строками `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (расчётные значения). По умолчанию: 2 %, 2°, 10 результатов; `d3` (расстояние между рефлексами в виде межплоскостного расстояния) — необязательная проверка; запрещённые рефлексы исключаются без `includeForbidden` |
 | `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | Пики порошковой дифракции, по строке на рефлекс: `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d в Å, 2θ в градусах, самый сильный пик = 100), в порядке убывания d; рефлексы с одинаковым d имеют общий номер пика. `radiation` — `'xray'` (по умолчанию), `'neutron'` или `'electron'`; `wavelengthInAng` 0 означает Cu Kα1 для рентгеновских лучей и 200 кВ для электронов (для нейтронов обязателен); диапазон — 2θ ≤ `twoThetaMaxDeg` (по умолчанию 120°) и d ≥ `dMinInAng` (по умолчанию 0,8 Å для электронов). Кинематические интенсивности; для рентгеновских лучей — с фактором Лоренца — поляризации и, если `anomalousDispersion` равно `True` (по умолчанию), с f′ и f″; рефлексы, запрещённые пространственной группой, опускаются |
 | `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | Траектории электронов методом Монте-Карло (модель окна траекторий электронов) в плоском толстом образце с составом и плотностью текущего кристалла при `voltageKv` (5–30 кВ, по умолчанию 20), наклоне `tiltDeg` (0–80°, по умолчанию 0) и числе электронов `electrons` (100–20000, по умолчанию 5000). Возвращает `[глубина проникновения p50, p90, p95, глубина потерь p50, p90, p95, радиус потерь p50, p90, p95, коэффициент отражения, нижняя и верхняя границы его 95%-ного интервала, средняя энергия отражённых электронов (кэВ), пробег по Канайе–Окаяме]` (длины в нм, p50 и т. д. — процентили). Глубина проникновения — самая глубокая точка каждого электрона; p90 потерь — глубина (или расстояние от точки входа), в пределах которой лежит 90 % энергии, выделенной в образце. Значения немного меняются от запуска к запуску |
+| `Crystal.GetAtoms()` | Атомы текущего кристалла в виде массива объектов в порядке списка атомов: `Label`, `Element`, `X`, `Y`, `Z` (дробные координаты), `Occ` (заселённость), `BIso` (B в Å²; для анизотропного атома — эквивалентное значение; 0 = не задано), `UAniso` (`[U11, U22, U33, U12, U13, U23]` в Å²; `None` для изотропного атома), `WyckoffLetter`, `Multiplicity`, `SiteSymmetry` и `EquivalentPositions` (все эквивалентные позиции `[x, y, z]` в элементарной ячейке). B = 8π²U. Если B не задано, расчёты EBSD и динамических линий Кикучи используют 0,5 Å², остальные — 0 |
 
 ### Создание и редактирование (черновик → Commit)
 
@@ -63,6 +64,7 @@
 | `Crystal.SetSpaceGroup(symbol)` | Пространственная группа по символу (HM краткий/полный или Холла; пробелы и `_` игнорируются). При нескольких установках добавьте установку (`'Fd-3m:2'`, `'R-3c:H'`, `'P21/c:b1'`) — неоднозначный символ вызывает ошибку со списком кандидатов |
 | `Crystal.SetSpaceGroupByNumber(itNumber, setting)` | Пространственная группа по номеру IT (1–230); `setting` (`'1'`, `'2'`, `'H'`, `'R'`, `'b1'`, …) выбирает среди нескольких установок |
 | `Crystal.AddAtom(label, element, x, y, z, occ, bIso)` | Добавить атом асимметричной единицы: символ элемента, дробные координаты, заселённость (0 < occ ≤ 1, по умолчанию 1) и изотропный B в Å² (по умолчанию 0). Эквивалентные позиции, буквы Уайкоффа и кратности выводятся автоматически |
+| `Crystal.UpdateAtom(index, x, y, z, occ, bIso)` | Изменить один атом черновика. `index` — его номер (от 0) в `GetAtoms()` сразу после `BeginEdit()`; атомы, добавленные через `AddAtom`, нумеруются следом. Меняются только указанные аргументы; единицы и диапазоны те же, что у `AddAtom`. Если задать `bIso`, атом становится изотропным. Другие атомы в той же позиции не меняются: измените и их, чтобы сумма заселённостей не превышала 1. Для черновика из `LoadCifText` сначала вызовите `Commit()` и `BeginEdit()` |
 | `Crystal.ClearAtoms()` | Удалить все атомы из черновика |
 | `Crystal.Commit()` | Проверить черновик и применить его как текущий кристалл |
 | `Crystal.Cancel()` | Отбросить черновик |
@@ -82,7 +84,7 @@ for k in range(-2, 3):
     ReciPro.Crystal.Commit()
 ```
 
-Следующий `BeginEdit()` начинается с **обновлённого** кристалла, поэтому изменения накапливаются — для абсолютных сканов считайте базовые значения перед циклом, как выше. Чтобы занести кристалл в список кристаллов, вызовите `CrystalList.Add()`.
+Следующий `BeginEdit()` начинается с **обновлённого** кристалла, поэтому изменения накапливаются — для абсолютных сканов считайте базовые значения перед циклом, как выше. Чтобы занести кристалл в список кристаллов, вызовите `CrystalList.Add()`. Если снова задать `CrystalList.SelectedIndex`, вернётся кристалл из списка.
 
 ---
 
@@ -91,7 +93,7 @@ for k in range(-2, 3):
 | Функция / Свойство | Описание |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | Получить/задать индекс выбранного кристалла |
-| `CrystalList.SelectByName(name)` | Выбрать первое точное совпадение (с учётом регистра) и вернуть True. Если имя пусто или не найдено, возвращает False, сохраняя выбор |
+| `CrystalList.SelectByName(name)` | Выбрать первое точное совпадение (с учётом регистра; пробелы в начале и в конце не учитываются) и вернуть True. Если имя пусто или не найдено, возвращает False, сохраняя выбор |
 | `CrystalList.Count` | Число кристаллов в списке |
 | `CrystalList.Add()` | Добавить текущий кристалл в список |
 | `CrystalList.Replace()` | Заменить выбранный кристалл |
@@ -110,8 +112,8 @@ for k in range(-2, 3):
 | `Dir.Rotate(ax, ay, az, angle)` / `Dir.RotateInDeg(ax, ay, az, angle)` | Поворот вокруг произвольной оси (радианы / градусы) |
 | `Dir.RotateAroundAxis(u, v, w, angle)` / `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | Поворот вокруг оси зоны [uvw] (радианы / градусы) |
 | `Dir.RotateAroundPlane(h, k, l, angle)` / `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | Поворот вокруг нормали к плоскости (hkl) (радианы / градусы) |
-| `Dir.ProjectAlongPlane(h, k, l)` | Установить нормаль к плоскости перпендикулярно экрану |
-| `Dir.ProjectAlongAxis(u, v, w)` | Установить ось зоны перпендикулярно экрану |
+| `Dir.ProjectAlongPlane(h, k, l, upAxis)` | Установить нормаль к плоскости перпендикулярно экрану (нормаль направлена к наблюдателю). `upAxis` — направление `[u, v, w]` в этой плоскости, обращённое к верху экрана. Если не задано, берётся ось, показанная в главном окне, когда она лежит в плоскости; иначе выбор автоматический. Для образца EBSD в качестве плоскости задайте его поверхность, а в качестве `upAxis` — направление вниз по склону |
+| `Dir.ProjectAlongAxis(u, v, w, upPlaneNormal)` | Установить ось зоны перпендикулярно экрану. `upPlaneNormal` — плоскость `[h, k, l]`, нормаль которой направлена к верху экрана. Если не задана, берётся плоскость, показанная в главном окне, когда она содержит ось; иначе выбор автоматический |
 | `Dir.GetEuler()` / `Dir.GetEulerInDeg()` | Получить текущую ориентацию как углы Эйлера Z-X-Z `[phi, theta, psi]` (радианы / градусы) |
 | `Dir.GetRotationMatrix()` | Получить текущую матрицу поворота как массив из девяти элементов `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` — то же соглашение, что и в `SpotID.CandidateList()` |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | Задать ориентацию по девяти элементам матрицы поворота (перед применением проверяются и реортонормируются) |
@@ -181,8 +183,40 @@ for k in range(-2, 3):
 | `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | Задаёт полуугол сходимости и шаг (мрад), начальную толщину (нм) и число пучков. Без endNm используется одна толщина. Для серии интервал должен делиться на stepNm без остатка. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
 | `SimulateCBED()` | Открыть окно электронной дифракции, запустить расчёт CBED и дождаться его завершения. Возвращает число толщин и показывает первую |
 | `SelectCBEDThickness(index)` | Показать толщину по индексу от 0 и вернуть её значение в нм |
+| `CBEDDiskInfo()` | Возвращает среднюю и максимальную интенсивность каждого диска при каждой толщине в виде текста CSV, а также индексы, `d(nm)` (`Infinity` для прямого пучка) и компоненты **g**. `ThicknessIndex` — номер для `GetCBEDDiskValues` |
+| `CBEDDiskWidth` | Число пикселей по диаметру диска, n (2 × `convergenceMrad` / `angularStepMrad` с округлением вверх) |
+| `GetCBEDDiskValues(h, k, l, thicknessIndex)` | Возвращает интенсивности одного диска в виде массива из n × n значений, построчно сверху вниз и слева направо: `values[row * n + column]`. Пиксели вне круга — NaN. В единицах sin θ шаг пикселей равен 2 sin α/(n − 1) (α — полуугол сходимости), а центр находится в (n − 1)/2, поэтому крайние пиксели немного выходят за α. `thicknessIndex=0` |
 
 CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · Пиксели по диаметру диска 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
+Последние три возвращают результаты `SimulateCBED()`; вызывайте их, пока открыто окно CBED. Интенсивности даны для падающей волны с интенсивностью 1 в каждом направлении, до сложения перекрывающихся дисков. При LACBED доступен только диск 000. Вызовите `Source_Electron()` до того, как задать `Energy`. Настройка **Учёт слабых пучков** в окне CBED действует и для макросов.
+
+Следующий макрос заменяет часть Mg в позиции M1 форстерита на Fe и сохраняет интенсивности дисков для каждого состава.
+
+```python
+if not ReciPro.CrystalList.SelectByName("Mg2SiO4 (forsterite)"):
+    raise ValueError("forsterite is not in the crystal list")
+c, d = ReciPro.Crystal, ReciPro.DifSim
+atoms = c.GetAtoms()
+m1 = [a.Label for a in atoms].index("Mg1")
+c.BeginEdit()
+c.UpdateAtom(m1, occ=0.999)
+c.AddAtom("Fe1", "Fe", atoms[m1].X, atoms[m1].Y, atoms[m1].Z, 0.001, atoms[m1].BIso)
+c.Commit()
+ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(3, 0.5, 50, 64)
+text = ""
+for x in [0.1, 0.2, 0.3]:
+    c.BeginEdit()
+    c.UpdateAtom(m1, occ=1 - x)
+    c.UpdateAtom(len(atoms), occ=x)
+    c.Commit()
+    d.SimulateCBED()
+    text += "# Fe on M1 = %g\n" % x + d.CBEDDiskInfo()
+ReciPro.File.SaveText(text)
+```
 
 ### Вывод
 
@@ -369,11 +403,12 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ## Класс EBSD
 
-Находит ориентацию текущего кристалла, которая лучше всего объясняет измеренную картину EBSD. Расчёт тот же, что в разделе [Ориентация по измеренной картине EBSD](4-ai-mcp.md#ebsd-image). Там описаны подходящие изображения, значение результатов и ошибки, которые не всегда видны по одной картине (фаза, наклоны, зеркальное отражение). Описанные там рисунки макрос не сохраняет.
+Находит ориентацию текущего кристалла, которая лучше всего объясняет измеренную картину EBSD, и рассчитывает картину для текущей ориентации. Ориентация находится так же, как в разделе [Ориентация по измеренной картине EBSD](4-ai-mcp.md#ebsd-image). Там описаны подходящие изображения, значение результатов и ошибки, которые не всегда видны по одной картине (фаза, наклоны, зеркальное отражение).
 
 | Функция | Описание |
 |----------|-------------|
-| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | Возвращает ориентации, подходящие к картине. Аргументы, начиная с `voltageKv`, можно опустить. Если кристалл, напряжение или наклон образца отличаются от предыдущего вызова, сначала рассчитывается мастер-картина (одна-две минуты), поэтому при сравнении нескольких фаз на многих изображениях делайте цикл по фазам внешним |
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow, figureFilename)` | Возвращает ориентации, подходящие к картине. Аргументы, начиная с `voltageKv`, можно опустить. Если кристалл, напряжение или наклон образца отличаются от предыдущего вызова, сначала рассчитывается мастер-картина (одна-две минуты), поэтому при сравнении нескольких фаз на многих изображениях делайте цикл по фазам внешним |
+| `EBSD.SimulatePattern(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, width, height, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight)` | Рассчитывает картину текущего кристалла в его текущей ориентации и сохраняет её как `.tif` (32-битные значения), `.csv` (значения) или `.png` (для просмотра; плавный фон вычитается, а шкала серого подбирается для каждого изображения). Ориентация — это ориентация кристалла относительно образца, поэтому не добавляйте к ней наклон образца. `width` и `height` — число пикселей детектора (от 32 до 2048). Значения включают плавный фон и даны в произвольных единицах: сравнивайте их только между ориентациями одного кристалла, рассчитанными с одинаковыми аргументами. Пиксели, до которых не доходят электроны, равны 0. Остальные аргументы и время расчёта мастер-картины — как у `FitOrientation` |
 
 | Аргумент | Описание |
 |----------|-------------|
@@ -387,29 +422,33 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `flipLeftRight` | `True`, если изображение отражено слева направо относительно вида со стороны детектора на образец (по умолчанию `False`) |
 | `refineDetector` | Уточнять также положение детектора (по умолчанию `True`). Это занимает примерно в десять раз больше времени: если несколько изображений сняты при одной геометрии, уточните положение по одному из них и передайте полученные значения остальным с `False` |
 | `maskRadius`, `maskColumn`, `maskRow` | Чтобы использовать только внутреннюю часть круга: его радиус и центр (пиксели; левый верхний пиксель — 0, 0). При радиусе 0 (по умолчанию) используется всё изображение. Если центр не указан, берётся центр изображения |
+| `figureFilename` | Файл PNG для рисунка с измеренной и подобранной картинами рядом. Начиная со второй ориентации, перед расширением добавляется `_2`, `_3`, …; файлы прежнего вызова не удаляются, поэтому смотрите `FigurePaths`. Если не указан, рисунок не сохраняется |
 
 | Результат | Описание |
 |----------|-------------|
 | `Status` | Результат: `"found"`, `"ambiguous"` или `"not_found"` |
 | `Warning` | Коды предупреждений одной строкой через `"; "` (пустая, если их нет): `"EBSD_ORIENTATION_AMBIGUOUS"` = другая ориентация подходит почти так же хорошо, `"EBSD_FIT_NOT_CLEAR"` = совпадение недостаточно чёткое, `"EBSD_DETECTOR_AT_LIMIT"` = положение детектора достигло границы диапазона, `"IMAGE_SATURATED"` = изображение, возможно, насыщено |
+| `PatternWidth`, `PatternHeight` | Ширина и высота изображения (пиксели) |
+| `FigurePaths` | Файлы сохранённых рисунков в порядке `Candidates` |
 | `Candidates` | Массив возможных ориентаций, лучшая первая (пустой при `"not_found"`). У каждой есть следующие значения |
 | `Rotation` | Девять элементов матрицы поворота (из системы кристалла в систему образца). Если передать их в `Dir.SetRotationMatrix()`, симулятор EBSD построит картину этой ориентации, если в нём рассчитана мастер-картина кристалла; задайте там тот же наклон образца и те же параметры детектора. В главном окне нормаль к поверхности образца при этом направлена к наблюдателю |
 | `Rmse`, `Correlation` | Невязка между измеренной и рассчитанной картинами (в уровнях серого изображения) и их коэффициент корреляции |
 | `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | Центр картины и расстояние после уточнения, в том же виде, что и аргументы |
 | `DetectorX`, `DetectorY`, `DetectorZ` | Положение центра детектора после уточнения (мм): X, Y и Z симулятора EBSD |
 
-Следующий макрос подбирает ориентацию текущего кристалла для выбранных изображений и сохраняет результаты после каждого изображения.
+Следующий макрос подбирает ориентацию текущего кристалла для выбранных изображений и после каждого изображения сохраняет результаты и рассчитанную картину.
 
 ```python
-files = ReciPro.File.GetFileNames()
+files = [f for f in ReciPro.File.GetFileNames() if not f.endswith("_calc.tif")]
 csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
 for f in files:
     r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
-    row = ['"%s"' % f, r.Status, r.Warning]
+    row = ['"%s"' % f, r.Status, r.Warning] + [""] * 10
     if len(r.Candidates) > 0:
         c = r.Candidates[0]
         ReciPro.Dir.SetRotationMatrix(*c.Rotation)
-        row += [c.Rmse] + list(c.Rotation)
+        ReciPro.EBSD.SimulatePattern(f + "_calc.tif", 0.05, c.PatternCenterX, c.PatternCenterY, c.DistanceInMM, r.PatternWidth, r.PatternHeight)
+        row[3:] = [c.Rmse] + list(c.Rotation)
     csv += ",".join(str(v) for v in row) + "\n"
     ReciPro.File.SaveText(csv, files[0] + ".csv")
 ```
@@ -420,7 +459,7 @@ for f in files:
 
 | Функция | Описание |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → удалены `STEM.HolzLayers`, `STEM.ElasticLimit` и вариант `"momentum"` для `STEM.TdsKernel`; добавлены `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps` и `EBSD.FitOrientation` |
+| `ReciPro.ApiVersion` | Версия API макросов (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → удалены `STEM.HolzLayers`, `STEM.ElasticLimit` и вариант `"momentum"` для `STEM.TdsKernel`; добавлены `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps`, `Crystal.GetAtoms`, `Crystal.UpdateAtom`, `DifSim.CBEDDiskInfo`, `DifSim.CBEDDiskWidth`, `DifSim.GetCBEDDiskValues`, `upAxis`, `upPlaneNormal`, `EBSD.SimulatePattern` и `EBSD.FitOrientation` |
 | `ReciPro.Sleep(ms)` | Ожидать указанное число миллисекунд |
 
 ---

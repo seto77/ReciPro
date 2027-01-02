@@ -112,7 +112,7 @@ ReciPro.StructureViewer.*  # Экспорт изображений и 3D-мод�
 ReciPro.HRTEM.*        # HRTEM simulation
 ReciPro.STEM.*         # STEM simulation
 ReciPro.Potential.*    # Potential simulation
-ReciPro.EBSD.*         # Ориентация по измеренной картине EBSD
+ReciPro.EBSD.*         # EBSD: ориентация по измеренной картине, расчёт картин
 ReciPro.ApiVersion     # Версия API макросов (int)
 ReciPro.Sleep(ms)      # Pause execution (milliseconds)
 ```

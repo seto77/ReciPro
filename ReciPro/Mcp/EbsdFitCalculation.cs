@@ -194,9 +194,7 @@ internal static class EbsdFitCalculation
         var name = q.Crystal.Record.name?.Trim();
         var title = string.Create(inv, $"{name}  {sim.Conditions.VoltageKeV:0.###} kV  sample tilt {q.SampleTiltDeg:0.###}°");
         var mask = fit.Residual.Used;
-        float[] raw(double[] v) => [.. v.Select((x, i) => mask[i] ? (float)x : float.NaN)];
-        double[] shown(double[] v) => ImageProcess.GaussianBlurFast(v, w, Math.Max(w, h) / 240.0); // 背景で割った像は、雑音の中の帯が見えるように少しぼかす (図だけ)
-        var flat = shown(fit.Residual.Flattened());
+        var flat = Shown(fit.Residual.Flattened(), mask, w, h); // 270102Cl 変更: Shown へ分けた
         var fitted = new double[(long)n * w * h];
         for (int i = 0; i < n; i++)
         {
@@ -204,13 +202,11 @@ internal static class EbsdFitCalculation
             var f = fit.Residual.Fitted(fit.Simulated(x));
             f.CopyTo(fitted, (long)i * w * h);
             var suffix = i == 0 ? "" : $"_{i + 1}";
-            var caption = string.Create(inv, $"candidate {i + 1} of {n}: RMSE {x.Residual.Rmse:0.####} (background only {fit.Residual.BackgroundRmse:0.####}), correlation {x.Residual.Correlation:0.###}");
             JsonObject meta(string description, bool onRequest = true) { var m = new JsonObject { ["candidate"] = i + 1, ["description"] = description }; if (onRequest) m[McpJobs.OnRequest] = true; return m; } // 応答が 1 MB を超えないよう、頼まれなくても返すのは最良の方位の比較の図だけ
-            var flatFit = shown(fit.Residual.Flattened(f));
-            artifacts.Add(ResultStore.Write(dir, "comparison" + suffix, "figure", "image/png", $"comparison{suffix}.png", DrawComparison(raw(q.Image), raw(f), raw(flat), raw(flatFit), w, h, title, caption),
-                meta("Measured image and fitted image (gain x calculated + smooth background) with the same gray scale; below, both divided by the smooth background of the measured image and slightly blurred, each with its own gray scale.", i > 0)));
-            artifacts.Add(ResultStore.Write(dir, "indexed" + suffix, "figure", "image/png", $"indexed{suffix}.png", EbsdCalculation.DrawPattern(raw(flat), w, h, x.Detector, EbsdSimulation.ZoneAxes(crystal, x.Rotation, x.Detector), axis, true, title, $"measured / smooth background, slightly blurred; zone axes of candidate {i + 1}", FigureScale),
-                meta("Measured image divided by its smooth background and slightly blurred, with the zone axes of the fitted orientation: they must lie on the crossings of the bands.")));
+            artifacts.Add(ResultStore.Write(dir, "comparison" + suffix, "figure", "image/png", $"comparison{suffix}.png", Comparison(fit, q.Image, i, f, title), // 270102Cl 変更: 図に渡す値の作り方も、マクロと共通の Comparison へ
+                meta("Measured image and fitted image (gain x calculated + smooth background) with the same gray scale; below, both without the smooth background of the measured image and slightly blurred, each with its own gray scale.", i > 0)));
+            artifacts.Add(ResultStore.Write(dir, "indexed" + suffix, "figure", "image/png", $"indexed{suffix}.png", EbsdCalculation.DrawPattern(flat, w, h, x.Detector, EbsdSimulation.ZoneAxes(crystal, x.Rotation, x.Detector), axis, true, title, $"measured, without the smooth background, slightly blurred; zone axes of candidate {i + 1}", FigureScale),
+                meta("Measured image without its smooth background and slightly blurred, with the zone axes of the fitted orientation: they must lie on the crossings of the bands.")));
         }
         artifacts.Add(ResultStore.WriteNpy(dir, "measured", "data", "measured.npy", q.Image, [h, w], new JsonObject { ["shape"] = new JsonArray(h, w), ["dtype"] = "float64", ["description"] = "The image as read, [row][column] from the top left." }));
         artifacts.Add(ResultStore.WriteNpy(dir, "fitted", "data", "fitted.npy", fitted, [n, h, w], new JsonObject { ["shape"] = new JsonArray(n, h, w), ["dtype"] = "float64", ["description"] = "Fitted image of each candidate, in the units of the measured image. RMSE = sqrt(mean((measured - fitted)^2)) over the pixels where mask is 1." }));
@@ -283,6 +279,20 @@ internal static class EbsdFitCalculation
 
     const float FigureScale = 2; // ほかの道具の図 (3) より粗く: 実測の像は雑音で PNG が縮まず、3 では図 1 枚で 1 MB を超える
 
+    /// <summary>270102Cl 追加 (Run から移した): 背景で割った像を、雑音の中の帯が見えるように少しぼかす (図だけ)。使わなかった画素は NaN</summary>
+    static float[] Shown(double[] flattened, bool[] mask, int w, int h) => Masked(ImageProcess.GaussianBlurFast(flattened, w, Math.Max(w, h) / 240.0), mask);
+    static float[] Masked(double[] v, bool[] mask) => [.. v.Select((x, i) => mask[i] ? (float)x : float.NaN)];
+
+    /// <summary>270102Cl 追加 (Run から移した): 候補 i の比較図 (PNG)。マクロの EBSD.FitOrientation と共通</summary>
+    /// <param name="fitted">当てはめた像 (Residual.Fitted)</param>
+    internal static byte[] Comparison(EbsdOrientationFit fit, double[] image, int i, double[] fitted, string title)
+    {
+        var (r, best) = (fit.Residual, fit.Candidates[i].Residual);
+        var (w, h, mask) = (r.Width, r.Height, r.Used);
+        var caption = FormattableString.Invariant($"candidate {i + 1} of {fit.Candidates.Count}: RMSE {best.Rmse:G5} (background only {r.BackgroundRmse:G5}), correlation {best.Correlation:0.###}");
+        return DrawComparison(Masked(image, mask), Masked(fitted, mask), Shown(r.Flattened(), mask, w, h), Shown(r.Flattened(fitted), mask, w, h), w, h, title, caption);
+    }
+
     /// <summary>上の段に実測と当てはめた像 (同じ濃淡の範囲)、下の段にどちらも背景で割ったもの (それぞれの範囲)</summary>
     static byte[] DrawComparison(float[] measured, float[] fitted, float[] flat, float[] flatFitted, int w, int h, string title, string caption)
     {
@@ -305,8 +315,9 @@ internal static class EbsdFitCalculation
         }
         panel(0, measured, "measured");
         panel(1, fitted, "fitted", measured);
-        panel(2, flat, "measured / smooth background, slightly blurred");
-        panel(3, flatFitted, "fitted / smooth background, slightly blurred");
+        // 270102Cl 変更: 背景をすでに引いてある像では、割り算でなく規格化した残りなので (旧 "measured / smooth background, slightly blurred")
+        panel(2, flat, "measured, without the smooth background, slightly blurred");
+        panel(3, flatFitted, "fitted, without the smooth background, slightly blurred");
         g.DrawString("linear gray (0.5–99.5 %); fitted: the same range as measured", small, ink2, 8, bmp.Height / S - 13);
         return SaedCalculation.Png(bmp);
     }

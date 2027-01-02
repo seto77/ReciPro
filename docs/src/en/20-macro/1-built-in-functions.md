@@ -48,6 +48,7 @@ Reads the currently selected crystal, and creates and edits crystals.
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | Indexes a measured spot pattern: from the d-spacings (Å) of two spots and the angle (degrees) between them, with the direct beam as the vertex, returns the candidate zone axes within the tolerances, best `score` first, as rows `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]` (calculated values). Defaults: 2 %, 2°, 10 results; `d3` (the distance between the spots as a d-spacing) is an optional check; forbidden spots are excluded unless `includeForbidden` |
 | `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | Powder diffraction peaks, one row per reflection: `[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]` (d in Å, 2θ in degrees, strongest peak = 100), in order of decreasing d; reflections with the same d share the peak number. `radiation` is `'xray'` (default), `'neutron'` or `'electron'`; `wavelengthInAng` 0 means Cu Kα1 for X-rays and 200 kV for electrons (required for neutrons); the range is 2θ ≤ `twoThetaMaxDeg` (default 120°) and d ≥ `dMinInAng` (default 0.8 Å for electrons). Kinematical intensities; for X-rays with the Lorentz-polarization factor and, if `anomalousDispersion` is `True` (default), f′ and f″; reflections forbidden by the space group are left out |
 | `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | Monte Carlo electron trajectories (the model of the electron trajectory window) in a flat, thick sample of the current crystal's composition and density, at `voltageKv` (5 to 30 kV, default 20), tilt `tiltDeg` (0 to 80°, default 0) and `electrons` electrons (100 to 20000, default 5000). Returns `[penetration depth p50, p90, p95, energy-loss depth p50, p90, p95, energy-loss radius p50, p90, p95, backscatter coefficient, its 95% interval low, high, mean energy of the backscattered electrons (keV), Kanaya–Okayama range]` (lengths in nm, p50 etc. are percentiles). The penetration depth is the deepest point of each electron; the p90 of the energy loss is the depth (or distance from the beam entry point) within which 90% of the energy deposited in the sample lies. The values change slightly from run to run |
+| `Crystal.GetAtoms()` | Atoms of the current crystal as an array of objects in the order of the atom list, with `Label`, `Element`, `X`, `Y`, `Z` (fractional coordinates), `Occ` (occupancy), `BIso` (B in Å²; the equivalent value for an anisotropic atom; 0 = not given), `UAniso` (`[U11, U22, U33, U12, U13, U23]` in Å²; `None` for an isotropic atom), `WyckoffLetter`, `Multiplicity`, `SiteSymmetry` and `EquivalentPositions` (all equivalent positions `[x, y, z]` in the unit cell). B = 8π²U. If B is not given, the calculations of EBSD and of dynamical Kikuchi lines use 0.5 Å², the others 0 |
 
 ### Creating and editing (draft → Commit)
 
@@ -63,6 +64,7 @@ Start a **pending draft**, fill it with the setters, and call `Commit()`: it val
 | `Crystal.SetSpaceGroup(symbol)` | Space group by symbol (HM short/full or Hall; spaces and `_` are ignored). Append the setting (`'Fd-3m:2'`, `'R-3c:H'`, `'P21/c:b1'`) when the group has several — ambiguous symbols raise an error listing the candidates |
 | `Crystal.SetSpaceGroupByNumber(itNumber, setting)` | Space group by IT number (1–230); `setting` (`'1'`, `'2'`, `'H'`, `'R'`, `'b1'`, …) picks among multiple settings |
 | `Crystal.AddAtom(label, element, x, y, z, occ, bIso)` | Add an atom of the asymmetric unit: element symbol, fractional coordinates, occupancy (0 < occ ≤ 1, default 1) and isotropic B in Å² (default 0). Equivalent positions, Wyckoff letters and multiplicities are derived automatically |
+| `Crystal.UpdateAtom(index, x, y, z, occ, bIso)` | Change one atom of the draft. `index` is its zero-based position in `GetAtoms()` right after `BeginEdit()`; atoms added by `AddAtom` follow. Only the arguments you give are changed; their units and ranges are those of `AddAtom`. Giving `bIso` makes the atom isotropic. Other atoms on the same site are not changed, so update them too to keep the sum of the occupancies at 1 or less. For a draft from `LoadCifText`, call `Commit()` and `BeginEdit()` first |
 | `Crystal.ClearAtoms()` | Remove all atoms from the draft |
 | `Crystal.Commit()` | Validate the draft and apply it as the current crystal |
 | `Crystal.Cancel()` | Discard the draft |
@@ -82,7 +84,7 @@ for k in range(-2, 3):
     ReciPro.Crystal.Commit()
 ```
 
-The next `BeginEdit()` starts from the **updated** crystal, so changes accumulate — for absolute scans, read the base values before the loop, as above. To register the committed crystal in the crystal list, call `CrystalList.Add()`.
+The next `BeginEdit()` starts from the **updated** crystal, so changes accumulate — for absolute scans, read the base values before the loop, as above. To register the committed crystal in the crystal list, call `CrystalList.Add()`. Setting `CrystalList.SelectedIndex` again returns to the crystal in the list.
 
 ---
 
@@ -91,7 +93,7 @@ The next `BeginEdit()` starts from the **updated** crystal, so changes accumulat
 | Function / Property | Description |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | Get/set selected crystal index |
-| `CrystalList.SelectByName(name)` | Select the first exact match (case-sensitive) and return True. A blank or missing name returns False and leaves the selection unchanged |
+| `CrystalList.SelectByName(name)` | Select the first exact match (case-sensitive; spaces at both ends are ignored) and return True. A blank or missing name returns False and leaves the selection unchanged |
 | `CrystalList.Count` | Number of crystals currently in the list |
 | `CrystalList.Add()` | Append current crystal to list |
 | `CrystalList.Replace()` | Replace selected crystal |
@@ -110,8 +112,8 @@ The next `BeginEdit()` starts from the **updated** crystal, so changes accumulat
 | `Dir.Rotate(ax, ay, az, angle)` / `Dir.RotateInDeg(ax, ay, az, angle)` | Rotate around arbitrary axis (radians / degrees) |
 | `Dir.RotateAroundAxis(u, v, w, angle)` / `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | Rotate around zone axis [uvw] (radians / degrees) |
 | `Dir.RotateAroundPlane(h, k, l, angle)` / `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | Rotate around plane normal (hkl) (radians / degrees) |
-| `Dir.ProjectAlongPlane(h, k, l)` | Set plane normal perpendicular to screen |
-| `Dir.ProjectAlongAxis(u, v, w)` | Set zone axis perpendicular to screen |
+| `Dir.ProjectAlongPlane(h, k, l, upAxis)` | Set plane normal perpendicular to screen, pointing toward you. `upAxis`: the direction `[u, v, w]` in this plane that points to the top of the screen. If omitted, the axis shown in the main window is used when it lies in the plane; otherwise the top is chosen automatically. For an EBSD specimen, give the surface as the plane and the direction down the slope as `upAxis` |
+| `Dir.ProjectAlongAxis(u, v, w, upPlaneNormal)` | Set zone axis perpendicular to screen. `upPlaneNormal`: the plane `[h, k, l]` whose normal points to the top of the screen. If omitted, the plane shown in the main window is used when it contains the axis; otherwise the top is chosen automatically |
 | `Dir.GetEuler()` / `Dir.GetEulerInDeg()` | Get the current orientation as Z-X-Z Euler angles `[phi, theta, psi]` (radians / degrees) |
 | `Dir.GetRotationMatrix()` | Get the current rotation matrix as a nine-element array `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` — the same convention as `SpotID.CandidateList()` |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | Set the orientation from nine rotation-matrix elements (validated and re-orthonormalized before use) |
@@ -181,8 +183,40 @@ Euler angles are not unique at θ = 0 or 180°: `GetEuler()` may return other nu
 | `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | Set the convergence semi-angle and step (mrad), first thickness (nm) and beam count. Omit endNm for one thickness. For a series, stepNm must divide the range exactly. `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
 | `SimulateCBED()` | Open the electron diffraction window, run CBED and wait. Returns the number of thicknesses and displays the first |
 | `SelectCBEDThickness(index)` | Display the thickness at the zero-based index and return its value in nm |
+| `CBEDDiskInfo()` | Return the mean and maximum intensity of each disk at each thickness as CSV text, with the indices, `d(nm)` (`Infinity` for the direct beam) and the components of **g**. `ThicknessIndex` is the number to give to `GetCBEDDiskValues` |
+| `CBEDDiskWidth` | Number of pixels across a disk, n (2 × `convergenceMrad` / `angularStepMrad`, rounded up) |
+| `GetCBEDDiskValues(h, k, l, thicknessIndex)` | Return the intensities of one disk as an array of n × n values, row by row from the top and from left to right: `values[row * n + column]`. Pixels outside the circle are NaN. In sin θ, the pixel spacing is 2 sin α/(n − 1) (α: convergence semi-angle), and the center is at (n − 1)/2, so the outermost pixels lie slightly outside α. `thicknessIndex=0` |
 
 CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · Samples across a disk 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
+The last three return the results of `SimulateCBED()`; call them while the CBED window is open. The intensities are for an incident wave of intensity 1 in each direction, before overlapping disks are added. With LACBED, only the 000 disk is available. Call `Source_Electron()` before setting `Energy`. The **Weak-beam correction** setting of the CBED window also applies to macros.
+
+The following macro replaces part of the Mg on the M1 site of forsterite by Fe and saves the disk intensities for each composition.
+
+```python
+if not ReciPro.CrystalList.SelectByName("Mg2SiO4 (forsterite)"):
+    raise ValueError("forsterite is not in the crystal list")
+c, d = ReciPro.Crystal, ReciPro.DifSim
+atoms = c.GetAtoms()
+m1 = [a.Label for a in atoms].index("Mg1")
+c.BeginEdit()
+c.UpdateAtom(m1, occ=0.999)
+c.AddAtom("Fe1", "Fe", atoms[m1].X, atoms[m1].Y, atoms[m1].Z, 0.001, atoms[m1].BIso)
+c.Commit()
+ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(3, 0.5, 50, 64)
+text = ""
+for x in [0.1, 0.2, 0.3]:
+    c.BeginEdit()
+    c.UpdateAtom(m1, occ=1 - x)
+    c.UpdateAtom(len(atoms), occ=x)
+    c.Commit()
+    d.SimulateCBED()
+    text += "# Fe on M1 = %g\n" % x + d.CBEDDiskInfo()
+ReciPro.File.SaveText(text)
+```
 
 ### Output
 
@@ -369,11 +403,12 @@ These classes share many members, so the tables below use placeholders:
 
 ## EBSD class
 
-Finds the orientation of the current crystal that best explains a measured EBSD pattern. The calculation is the same as in [Orientation from a measured EBSD pattern](4-ai-mcp.md#ebsd-image). See there for the images that can be used, the meaning of the verdicts, and the errors that a single pattern may not reveal (phase, tilts, left-right flip). The macro does not save the figures described there.
+Finds the orientation of the current crystal that best explains a measured EBSD pattern, and calculates the pattern of the current orientation. The orientation is found in the same way as in [Orientation from a measured EBSD pattern](4-ai-mcp.md#ebsd-image). See there for the images that can be used, the meaning of the verdicts, and the errors that a single pattern may not reveal (phase, tilts, left-right flip).
 
 | Function | Description |
 |----------|-------------|
-| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | Return the orientations that fit the pattern. The arguments from `voltageKv` on can be omitted. If the crystal, the voltage or the specimen tilt differs from the previous call, the master pattern is calculated first (one or two minutes), so when you compare several phases on many images, put the loop over the phases outside |
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow, figureFilename)` | Return the orientations that fit the pattern. The arguments from `voltageKv` on can be omitted. If the crystal, the voltage or the specimen tilt differs from the previous call, the master pattern is calculated first (one or two minutes), so when you compare several phases on many images, put the loop over the phases outside |
+| `EBSD.SimulatePattern(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, width, height, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight)` | Calculate the pattern of the current crystal in its current orientation and save it as `.tif` (32-bit values), `.csv` (values) or `.png` (for viewing; the smooth background is subtracted and the gray scale is stretched for each image). The orientation is that of the crystal relative to the specimen, so do not add the specimen tilt to it. `width` and `height` are the numbers of pixels of the detector (32 to 2048). The values include the smooth background and are in arbitrary units: compare them only between orientations of the same crystal calculated with the same arguments. Pixels that no electron reaches are 0. The other arguments and the time for the master pattern are as for `FitOrientation` |
 
 | Argument | Description |
 |----------|-------------|
@@ -387,29 +422,33 @@ Finds the orientation of the current crystal that best explains a measured EBSD 
 | `flipLeftRight` | `True` if the image is mirrored left to right compared with the view from the detector toward the specimen (default `False`) |
 | `refineDetector` | Refine the detector position too (default `True`). This takes about ten times as long: for several images of the same geometry, refine it on one image, then give the refined values to the others with `False` |
 | `maskRadius`, `maskColumn`, `maskRow` | To use only the inside of a circle: its radius and its center (pixels; the top-left pixel is 0, 0). Radius 0 (default) uses the whole image. If the center is omitted, it is the center of the image |
+| `figureFilename` | PNG file for a figure of the measured and the fitted pattern side by side. For the second and later candidates, `_2`, `_3`, … is added before the extension; files left from an earlier call are not deleted, so see `FigurePaths`. If omitted, no figure is saved |
 
 | Result | Description |
 |----------|-------------|
 | `Status` | Verdict: `"found"`, `"ambiguous"` or `"not_found"` |
 | `Warning` | Codes of warnings as one string, separated by `"; "` (empty if there is none): `"EBSD_ORIENTATION_AMBIGUOUS"` = another orientation fits almost as well, `"EBSD_FIT_NOT_CLEAR"` = the fit is not clear enough, `"EBSD_DETECTOR_AT_LIMIT"` = the detector position reached the end of its range, `"IMAGE_SATURATED"` = the image may be saturated |
+| `PatternWidth`, `PatternHeight` | Width and height of the image (pixels) |
+| `FigurePaths` | Files of the saved figures, in the order of `Candidates` |
 | `Candidates` | Array of the candidate orientations, best first (empty for `"not_found"`). Each candidate has the following items |
 | `Rotation` | Nine elements of the rotation matrix (crystal frame to specimen frame). If you pass them to `Dir.SetRotationMatrix()`, the EBSD simulator draws the pattern of this orientation, provided that it has a master pattern of the crystal; give it the same specimen tilt and detector settings. In the main window, the surface normal of the specimen then points toward the viewer |
 | `Rmse`, `Correlation` | Misfit between the measured and the calculated pattern (in gray levels of the image) and their correlation coefficient |
 | `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | Pattern center and distance after the refinement, in the same form as the arguments |
 | `DetectorX`, `DetectorY`, `DetectorZ` | Position of the detector center after the refinement (mm): the X, Y and Z of the EBSD simulator |
 
-The following macro fits the current crystal to the selected images and saves the results after each image.
+The following macro fits the current crystal to the selected images and saves the results and the calculated pattern after each image.
 
 ```python
-files = ReciPro.File.GetFileNames()
+files = [f for f in ReciPro.File.GetFileNames() if not f.endswith("_calc.tif")]
 csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
 for f in files:
     r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
-    row = ['"%s"' % f, r.Status, r.Warning]
+    row = ['"%s"' % f, r.Status, r.Warning] + [""] * 10
     if len(r.Candidates) > 0:
         c = r.Candidates[0]
         ReciPro.Dir.SetRotationMatrix(*c.Rotation)
-        row += [c.Rmse] + list(c.Rotation)
+        ReciPro.EBSD.SimulatePattern(f + "_calc.tif", 0.05, c.PatternCenterX, c.PatternCenterY, c.DistanceInMM, r.PatternWidth, r.PatternHeight)
+        row[3:] = [c.Rmse] + list(c.Rotation)
     csv += ",".join(str(v) for v in row) + "\n"
     ReciPro.File.SaveText(csv, files[0] + ".csv")
 ```
@@ -420,7 +459,7 @@ for f in files:
 
 | Function | Description |
 |----------|-------------|
-| `ReciPro.ApiVersion` | Macro API revision (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` and the `"momentum"` choice of `STEM.TdsKernel` were removed; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps` and `EBSD.FitOrientation` were added |
+| `ReciPro.ApiVersion` | Macro API revision (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → `STEM.HolzLayers`, `STEM.ElasticLimit` and the `"momentum"` choice of `STEM.TdsKernel` were removed; `SpotID.SearchIncomplete`, `DifSim.PrecessionAngle`, `DifSim.PrecessionSteps`, `Crystal.GetAtoms`, `Crystal.UpdateAtom`, `DifSim.CBEDDiskInfo`, `DifSim.CBEDDiskWidth`, `DifSim.GetCBEDDiskValues`, `upAxis`, `upPlaneNormal`, `EBSD.SimulatePattern` and `EBSD.FitOrientation` were added |
 | `ReciPro.Sleep(ms)` | Wait for specified milliseconds |
 
 ---

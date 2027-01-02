@@ -57,6 +57,8 @@ while i < len(lines):
             warns.append(f"[Help] を解釈できない (行 {i + 1})")  # 黙って飛ばさない
             i += 1
             continue
+        if "#" in hm.group(1).replace("###", ""):  # ### はクラスの名前に置き換わる
+            warns.append(f"[Help] の説明に # がある (行 {i + 1})。マクロの画面は # で名前と説明を分けるので、そこで切れる")  # 270102Cl 追加
         help_args = hm.group(2) or ""
         j += 1
         while j < len(lines) and (lines[j].strip() == "" or lines[j].strip().startswith("//")):
@@ -139,8 +141,10 @@ KNOWN_OK = {"#", "$", "ReciPro", "True", "False", "None", "Step", "Num", "filena
 
 # 説明の散文が参照する引数名は、実在するメソッドの引数なら可。戻り値の欄の名前と定数は明示で許す
 KNOWN_OK |= {a.split("=")[0].split()[-1] for mems in api.values() for _, _, cs in mems.values() for a in cs.split(",") if a.split("=")[0].split()}
-KNOWN_OK |= {"score", "reachable", "true"}
+KNOWN_OK |= {"score", "reachable", "true", "Infinity", "ThicknessIndex", "d", "png", "tif", "_2", "_3"}
 KNOWN_OK |= {a.split()[-1] for m in re.finditer(r"^\s*public sealed record \w+\((.*?)\)", src, re.M) for a in m.group(1).split(",")}  # 270101Cl 追加: 関数が返す record の欄 (EBSD.FitOrientation)
+atom_site = os.path.join(ROOT, "Crystallography", "Atom", "AtomSite.cs")
+KNOWN_OK |= set(re.findall(r"^\s*public \S+ (\w+) \{ get; \}", io.open(atom_site, encoding="utf-8-sig").read(), re.M))  # 270102Cl 追加: Crystal.GetAtoms の値の欄
 REMOVED = {"HolzLayers", "ElasticLimit"}  # ApiVersion の欄が「版 4 で消した名前」として挙げる
 KNOWN_OK |= REMOVED
 KNOWN_OK |= {"electron_trajectory", "stereonet", "pdf", "svg", "emf", "glb"}  # 説明の文が挙げる MCP のツール名と拡張子 (API の名前ではない)

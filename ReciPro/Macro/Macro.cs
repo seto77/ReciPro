@@ -87,7 +87,7 @@ public class Macro : MacroBase
     // public int ApiVersion => 2;
     // [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics.")] // 261230Cl 変更前
     // public int ApiVersion => 3; // 261218Cl 変更: ステレオ投影の位置と電子の軌跡の統計を足した
-    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics. Revision 4 removes STEM.HolzLayers, STEM.ElasticLimit and the \"momentum\" value of STEM.TdsKernel, allows 0 (automatic) for STEM.AngularResolution, and adds SpotID.SearchIncomplete, DifSim.PrecessionAngle, DifSim.PrecessionSteps and EBSD.FitOrientation.")] // 261231Cl SearchIncomplete 追加、270101Cl EBSD.FitOrientation 追加
+    [Help("Gets the macro API revision as an integer. Revision 1 includes CrystalList.SelectByName. Revision 2 adds DifSim holder tilts, CBED, TIFF and EMF. Revision 3 adds Dir.StereonetPosition and Crystal.ElectronTrajectoryStatistics. Revision 4 removes STEM.HolzLayers, STEM.ElasticLimit and the \"momentum\" value of STEM.TdsKernel, allows 0 (automatic) for STEM.AngularResolution, and adds SpotID.SearchIncomplete, DifSim.PrecessionAngle, DifSim.PrecessionSteps, Crystal.GetAtoms, Crystal.UpdateAtom, DifSim.CBEDDiskInfo, DifSim.CBEDDiskWidth, DifSim.GetCBEDDiskValues, the upAxis and upPlaneNormal of Dir.ProjectAlongPlane and Dir.ProjectAlongAxis, EBSD.FitOrientation and EBSD.SimulatePattern.")] // 261231Cl SearchIncomplete 追加、270101Cl EBSD.FitOrientation 追加、270102Cl Crystal.GetAtoms 以降を追加
     public int ApiVersion => 4; // 261230Cl 変更: 4 = STEM の HolzLayers・ElasticLimit・TdsKernel の "momentum" を消し、AngularResolution の 0 (自動) を足した (261225Cl の変更。番号 3 は v.4.957 まで)
 
     #region マクロサンプル集
@@ -699,6 +699,12 @@ public class Macro : MacroBase
                 s.EnergyLossRadiusNm.P50, s.EnergyLossRadiusNm.P90, s.EnergyLossRadiusNm.P95, s.BackscatterCoefficient, s.BackscatterLow95, s.BackscatterHigh95,
                 s.BseMeanEnergyKev ?? double.NaN, s.KanayaOkayamaRangeNm];
         }
+
+        // 270102Cl 追加
+        [Help("Returns the atoms of the current crystal as an array of objects, in the order of the atom list: Label, Element, X, Y, Z (fractional coordinates), Occ (occupancy), BIso (B in angstrom^2; the equivalent value for an anisotropic atom), " +
+            "UAniso ([U11, U22, U33, U12, U13, U23] in angstrom^2; None for an isotropic atom), WyckoffLetter, Multiplicity, SiteSymmetry and EquivalentPositions (all equivalent positions [x, y, z] in the unit cell). The same values as the MCP tool crystal_structure; they are read-only, use UpdateAtom() to change an atom. " +
+            "B = 8 * pi^2 * U. BIso = 0 of an isotropic atom means that no value is given: the calculations of EBSD patterns and of dynamical Kikuchi lines then use 0.5 angstrom^2, the others 0 as it is (no thermal vibration). Changes in a pending draft appear only after Commit().")]
+        public AtomSite[] GetAtoms() => [.. (main.Crystal ?? throw new InvalidOperationException("GetAtoms: no crystal is selected.")).Atoms.Select(a => new AtomSite(a))];
         #endregion
 
         [Help("Gets whether a pending crystal draft (started by BeginCreate(), BeginEdit(), or LoadCifText()) is open.")]
@@ -789,6 +795,35 @@ public class Macro : MacroBase
         [Help("Adds an atom to the pending draft: 'label' is a free label, 'element' is the element symbol (e.g. 'Mg'), x/y/z are fractional coordinates, 'occ' is the occupancy (0 < occ <= 1), and 'bIso' is the isotropic displacement parameter B in A^2. Equivalent positions, Wyckoff letters and multiplicities are derived automatically at Commit().", "string label, string element, double x, double y, double z, double occ, double bIso")]
         public void AddAtom(string label, string element, double x, double y, double z, double occ = 1.0, double bIso = 0.0)
             => RequirePending("AddAtom").Added.Add(new NewAtom(label ?? "", element ?? "", x, y, z, occ, bIso));
+
+        // 270102Cl 追加
+        [Help("Changes one atom of the pending draft. 'index' is the zero-based position in GetAtoms() right after BeginEdit(); atoms added by AddAtom follow. Only the arguments that are given are changed, e.g. UpdateAtom(0, occ=0.3); the units are those of AddAtom. Other atoms on the same site are not changed: update them too, so that the sum of the occupancies stays at most 1. " +
+            "Anisotropic displacement parameters are kept unless 'bIso' is given, which makes the atom isotropic; at Commit() they are averaged over the symmetry of the site if they do not fit it (e.g. after the atom was moved to a special position). An atom with occupancy 0 is not allowed (0 < occ <= 1): use a small value such as 1e-6. " +
+            "Multiplicity, Wyckoff letter and site symmetry are derived again at Commit(). For a draft made by LoadCifText(), Commit() it first and then use GetAtoms() and BeginEdit().", "int index, double x, double y, double z, double occ, double bIso")]
+        public void UpdateAtom(int index, double? x = null, double? y = null, double? z = null, double? occ = null, double? bIso = null)
+        {
+            var p = RequirePending("UpdateAtom");
+            var count = p.Carried.Count + p.Added.Count;
+            if ((uint)index >= count) throw new ArgumentOutOfRangeException(nameof(index), $"UpdateAtom: index must be from 0 to {count - 1} (got {index}).");
+            if ((x ?? y ?? z ?? occ ?? bIso) == null) throw new ArgumentException("UpdateAtom: give at least one of x, y, z, occ and bIso.");
+            if (!double.IsFinite(x ?? 0) || !double.IsFinite(y ?? 0) || !double.IsFinite(z ?? 0)) throw new ArgumentException("UpdateAtom: x, y and z must be finite.");
+            if (!((occ ?? 1) > 0 && (occ ?? 1) <= 1)) throw new ArgumentException(Invariant($"UpdateAtom: occupancy must be 0 < occ <= 1 (got {occ})."));
+            if (!((bIso ?? 0) >= 0 && double.IsFinite(bIso ?? 0))) throw new ArgumentException(Invariant($"UpdateAtom: bIso must be >= 0 A^2 (got {bIso})."));
+
+            if (index >= p.Carried.Count)
+            {
+                var n = p.Added[index - p.Carried.Count];
+                p.Added[index - p.Carried.Count] = n with { X = x ?? n.X, Y = y ?? n.Y, Zf = z ?? n.Zf, Occ = occ ?? n.Occ, BisoAng2 = bIso ?? n.BisoAng2 };
+                return;
+            }
+            var a = p.Carried[index]; // BeginEdit で複製したもの。変えた値の標準不確かさは 0 (不明) に戻す
+            if (x is { } x1) (a.X, a.X_err) = (x1, 0);
+            if (y is { } y1) (a.Y, a.Y_err) = (y1, 0);
+            if (z is { } z1) (a.Z, a.Z_err) = (z1, 0);
+            if (occ is { } occ1) (a.Occ, a.Occ_err) = (occ1, 0);
+            // B 型・等方のものに置き換える (U 型のまま Iso に書くと 8π² 倍になる)。係数の格子は Commit の Crystal のコンストラクタが入れる
+            if (bIso is { } b) (a.Dsf, a.AdpSymmetrized) = (new DiffuseScatteringFactor { UseIso = true, Iso = b / 100 }, false);
+        }
 
         [Help("Removes all atoms from the pending draft (e.g. to replace them after BeginEdit()). Bonds are regenerated from the new atoms at Commit().")]
         public void ClearAtoms()
@@ -1026,20 +1061,38 @@ public class Macro : MacroBase
         private FormMain main => _p.main;
 
         // (260414Ch) Help text revised to use consistent property/method wording.
-        [Help("Gets or sets the index of the selected crystal in the crystal list.")]
-        public int SelectedIndex { get => main.SelectedCrystalIndex; set => main.SelectedCrystalIndex = value; }
+        //[Help("Gets or sets the index of the selected crystal in the crystal list.")] // 270102Cl 変更前 (2 行)
+        //public int SelectedIndex { get => main.SelectedCrystalIndex; set => main.SelectedCrystalIndex = value; }
+        [Help("Gets or sets the index of the selected crystal in the crystal list. Setting it always reads the crystal from the list again, so changes that were committed but not put in the list are discarded.")]
+        public int SelectedIndex
+        {
+            get => main.SelectedCrystalIndex;
+            set
+            {
+                // 270102Cl 変更: 同じ番号では選択の変化が起きず、Commit した結晶が残って、変更が黙って積み重なっていた。一覧の結晶を直接読み直す
+                // (選択を外して選び直すと、変わっていない結晶でも、EBSD の画面のマスターパターンや、多結晶回折の画面の一覧まで作り直しになる)
+                if (main.listBox.SelectedItems.Count == 1 && main.SelectedCrystalIndex == value)
+                {
+                    if (!ReferenceEquals(main.Crystal, main.listBox.SelectedItem)) main.Crystal = (Crystal)main.listBox.SelectedItem;
+                }
+                else main.SelectedCrystalIndex = value;
+            }
+        }
 
         // 261212Ch 追加。探索中に選択を変えず、複数選択モードでも一致した 1 件だけを選ぶ。
-        [Help("Selects the first exact, case-sensitive crystal name. Returns true on success or false without changing the selection if no name matches.", "string name")]
+        //[Help("Selects the first exact, case-sensitive crystal name. Returns true on success or false without changing the selection if no name matches.", "string name")] // 270102Cl 変更前
+        [Help("Selects the first exact, case-sensitive crystal name (spaces at both ends are ignored). Returns true on success or false without changing the selection if no name matches.", "string name")]
         public bool SelectByName(string name) => Execute(() =>
         {
             if (string.IsNullOrWhiteSpace(name)) return false;
             var list = main.listBox;
             for (int i = 0; i < list.Items.Count; i++)
-                if (list.Items[i] is Crystal item && string.Equals(item.Name, name, StringComparison.Ordinal))
+                //if (list.Items[i] is Crystal item && string.Equals(item.Name, name, StringComparison.Ordinal)) // 270102Cl 変更前
+                if (list.Items[i] is Crystal item && item.Name?.Trim() == name.Trim()) // 270102Cl 変更: 画面では見えない末尾の空白 (同梱の "Fe (alpha) ") で見つからず、前の結晶のまま進んでいた
                 {
-                    list.ClearSelected();
-                    list.SelectedIndex = i;
+                    //list.ClearSelected(); // 270102Cl 変更前 (2 行)
+                    //list.SelectedIndex = i;
+                    SelectedIndex = i;
                     return true;
                 }
             return false;
@@ -1099,7 +1152,8 @@ public class Macro : MacroBase
 
         [Help("Rotates the current crystal around the specified axis vector (vX, vY, vZ) by the specified angle in radians.", 
             "double vX, double vY, double vZ, double angle")]
-        public void Rotate(double vX, double vY, double vZ, double angle) => main.Rotate((vX, vY, vZ), angle);
+        //public void Rotate(double vX, double vY, double vZ, double angle) => main.Rotate((vX, vY, vZ), angle); // 270102Cl 変更前: 画面の「固定」がオンだと、指定した軸でなく固定した軸のまわりに回っていた (下の 2 つも)
+        public void Rotate(double vX, double vY, double vZ, double angle) => main.Rotate((vX, vY, vZ), angle, ignoreFixedAxis: true);
 
         [Help("Rotates the current crystal around the specified axis vector (vX, vY, vZ) by the specified angle in degrees."
             , "double vX, double vY, double vZ, double angle")]
@@ -1111,7 +1165,7 @@ public class Macro : MacroBase
         {
             Vector3DBase a = main.Crystal.A_Axis, b = main.Crystal.B_Axis, c = main.Crystal.C_Axis;
             var axis = main.Crystal.RotationMatrix * (u * a + v * b + w * c);
-            main.Rotate(axis, angle);
+            main.Rotate(axis, angle, ignoreFixedAxis: true); // 270102Cl 変更
         }
         [Help("Rotates the current crystal around the crystallographic direction [uvw] by the specified angle in degrees."
             , "int u, int v, int w, double angle")]
@@ -1123,26 +1177,74 @@ public class Macro : MacroBase
         {
             var rot = main.Crystal.MatrixInverse;
             var axis = main.Crystal.RotationMatrix * (h * rot.Row1 + k * rot.Row2 + l * rot.Row3);
-            main.Rotate(axis, angle);
+            main.Rotate(axis, angle, ignoreFixedAxis: true); // 270102Cl 変更
         }
 
         [Help("Rotates the current crystal around the normal of the crystallographic plane (hkl) by the specified angle in degrees.", "int h, int k, int l, double angle")]
         public void RotateAroundPlaneInDeg(int h, int k, int l, double angle)=>RotateAroundPlane(h, k, l, angle * Math.PI / 180.0);
 
-        [Help("Rotates the current crystal so that the specified plane (hkl) becomes parallel to the screen.", "int h, int k, int l")]
-        public void ProjectAlongPlane(int h, int k, int l)
+        //[Help("Rotates the current crystal so that the specified plane (hkl) becomes parallel to the screen.", "int h, int k, int l")] // 270102Cl 変更前 (2 行)
+        //public void ProjectAlongPlane(int h, int k, int l)
+        [Help("Rotates the current crystal so that the specified plane (hkl) becomes parallel to the screen, with its normal toward you. 'upAxis' is the direction [u, v, w] in this plane that points to the top of the screen, e.g. ProjectAlongPlane(1, 1, 0, upAxis=[1, -1, 0]); hu + kv + lw must be 0. " +
+            "If it is omitted, the axis shown in the main window is used when it lies in the plane; otherwise the top is chosen automatically. For EBSD, the plane is the sample surface and upAxis points down the slope of the tilted sample.", "int h, int k, int l, IList<int> upAxis")]
+        public void ProjectAlongPlane(int h, int k, int l, IList<int> upAxis = null) // 270102Cl 引数 upAxis を追加
         {
+            (h, k, l) = Fit((h, k, l));
+            if (upAxis != null)
+            {
+                var up = Fit(Indices(upAxis, "ProjectAlongPlane: upAxis must be three integers [u, v, w]."));
+                var rotation = CrystalOrientation.FromSurface(main.Crystal, (h, k, l), up); // 零・晶帯則の検査もここ
+                main.SetPlane(h, k, l); // 引数を省いたときと同じく、画面の指数の欄も変える
+                main.SetAxis(up.Item1, up.Item2, up.Item3);
+                main.SetRotation(rotation);
+                Application.DoEvents();
+                return;
+            }
             main.SetPlane(h, k, l);
             main.ProjectAlongPlane();
             Application.DoEvents();
         }
 
-        [Help("Rotates the current crystal so that the specified direction [uvw] is normal to the screen.", "int u, int v, int w")]
-        public void ProjectAlongAxis(int u, int v, int w)
+        //[Help("Rotates the current crystal so that the specified direction [uvw] is normal to the screen.", "int u, int v, int w")] // 270102Cl 変更前 (2 行)
+        //public void ProjectAlongAxis(int u, int v, int w)
+        [Help("Rotates the current crystal so that the specified direction [uvw] is normal to the screen. 'upPlaneNormal' is the plane [h, k, l] whose normal points to the top of the screen, e.g. ProjectAlongAxis(1, -1, 0, upPlaneNormal=[1, 1, 0]); hu + kv + lw must be 0. " +
+            "If it is omitted, the plane shown in the main window is used when it contains the direction; otherwise the top is chosen automatically.", "int u, int v, int w, IList<int> upPlaneNormal")]
+        public void ProjectAlongAxis(int u, int v, int w, IList<int> upPlaneNormal = null) // 270102Cl 引数 upPlaneNormal を追加
         {
+            (u, v, w) = Fit((u, v, w));
+            if (upPlaneNormal != null)
+            {
+                var (h, k, l) = Fit(Indices(upPlaneNormal, "ProjectAlongAxis: upPlaneNormal must be three integers [h, k, l]."));
+                if ((h, k, l) == (0, 0, 0) || (long)h * u + (long)k * v + (long)l * w != 0) // FromZoneAxis は黙って別の面を選ぶ
+                    throw new ArgumentException("ProjectAlongAxis: the plane must not be zero and must contain the direction (hu+kv+lw must be 0).");
+                var rotation = CrystalOrientation.FromZoneAxis(main.Crystal, (u, v, w), (h, k, l)).Rotation; // 零の検査もここ
+                main.SetAxis(u, v, w);
+                main.SetPlane(h, k, l);
+                main.SetRotation(rotation);
+                Application.DoEvents();
+                return;
+            }
             main.SetAxis(u, v, w);
             main.ProjectAlongAxis();
             Application.DoEvents();
+        }
+
+        // 270102Cl 追加: マクロのリストの 3 つの整数
+        private static (int, int, int) Indices(IList<int> v, string message)
+        {
+            try { if (v.Count == 3) return (v[0], v[1], v[2]); }
+            catch (InvalidCastException) { } // 整数でない要素
+            throw new ArgumentException(message);
+        }
+
+        // 270102Cl 追加: 画面の指数の欄は -20〜20 で、はみ出す値は黙って切られ、別の面や軸になっていた。公約数で割っても収まらなければ止める
+        private static (int, int, int) Fit((int, int, int) v)
+        {
+            static bool inside((int A, int B, int C) p) => p.A is >= -20 and <= 20 && p.B is >= -20 and <= 20 && p.C is >= -20 and <= 20;
+            if (inside(v)) return v;
+            var g = (int)MathNet.Numerics.Euclid.GreatestCommonDivisor(v.Item1, v.Item2, v.Item3);
+            v = (v.Item1 / g, v.Item2 / g, v.Item3 / g);
+            return inside(v) ? v : throw new ArgumentException("The indices must be from -20 to 20, apart from a common factor.");
         }
 
         //260805Cl 追加 (マクロ整備方針 P1-2): 現在方位の取得系。正本は回転行列 — Euler は gimbal 位置 (θ=0, π) で
@@ -1338,7 +1440,7 @@ public class Macro : MacroBase
             => Array.ConvertAll(SetHolderTiltsInDeg(tiltX * 180 / Math.PI, tiltY * 180 / Math.PI, tiltXDirection * 180 / Math.PI, tiltYPlus, linkOnly), x => x * Math.PI / 180);
 
         // 261212Ch 追加
-        [Help("Sets the convergence semi-angle and angular step (mrad), thickness (nm), beam count (64), optional last thickness and step (nm), threads (1), LACBED and guide circles (both false). Call SimulateCBED to run.", "double convergenceMrad, double angularStepMrad, double thicknessNm, int beams, double endNm, double stepNm, int threads, bool lacbed, bool guideCircles")]
+        [Help("Sets the convergence semi-angle and angular step (mrad; the disk is calculated with n = 2 * semi-angle / step pixels across, rounded up), thickness (nm), beam count (64), optional last thickness and step (nm), threads (1), LACBED and guide circles (both false). Call SimulateCBED to run. CBED is calculated for electrons: call Source_Electron() before setting Energy.", "double convergenceMrad, double angularStepMrad, double thicknessNm, int beams, double endNm, double stepNm, int threads, bool lacbed, bool guideCircles")]
         public void SetCBED(double convergenceMrad, double angularStepMrad, double thicknessNm, int beams = 64, double endNm = double.NaN, double stepNm = 1, int threads = 1, bool lacbed = false, bool guideCircles = false)
             => Execute(() => difSim.FormDiffractionSimulatorCBED.ConfigureMacro(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles));
 
@@ -1361,6 +1463,41 @@ public class Macro : MacroBase
             if ((uint)index >= cbed.CompletedThicknesses.Length) throw new ArgumentOutOfRangeException(nameof(index));
             cbed.trackBarOutputThickness.Value = index;
             return cbed.CompletedThicknesses[index];
+        });
+
+        // 270102Cl 追加
+        [Help("Returns the intensity of every disk of the completed CBED calculation at every thickness as CSV text. Mean and maximum are taken over the calculated directions (the pixels inside the circle of GetCBEDDiskValues()), for an incident wave of intensity 1 in each direction, before overlapping disks are added. " +
+            "No. is the number of the disk, ThicknessIndex the index for GetCBEDDiskValues(); d is Infinity for the direct beam. The same quantities as the table of the MCP tool simulate_cbed. LACBED gives the 000 disk only. Call SimulateCBED first and keep its window open.")]
+        public string CBEDDiskInfo() => Execute(() =>
+        {
+            var cbed = difSim.FormDiffractionSimulatorCBED;
+            var disks = cbed.DisksForMacro;
+            var n = CBEDDiskWidth;
+            var sb = new StringBuilder("No.,H,K,L,d(nm),gX(1/nm),gY(1/nm),gZ(1/nm),ThicknessIndex,Thickness(nm),MeanIntensity,MaxIntensity\n");
+            for (int t = 0; t < disks.Length; t++)
+                for (int i = 0; i < disks[t].Length; i++)
+                {
+                    var b = disks[t][i];
+                    var (_, mean, max) = CbedGrid.Intensity(b, n);
+                    sb.Append(Invariant($"{i},{b.H},{b.K},{b.L},{1 / b.G.Length},{b.G.X},{b.G.Y},{b.G.Z},{t},{cbed.CompletedThicknesses[t]},{mean},{max}\n"));
+                }
+            return sb.ToString();
+        });
+
+        // 270102Cl 追加
+        [Help("Gets the number of pixels across a disk of the completed CBED calculation (the n of GetCBEDDiskValues()).")]
+        public int CBEDDiskWidth => Execute(() => (int)Math.Sqrt(difSim.FormDiffractionSimulatorCBED.DisksForMacro[0][0].RawAmplitudes.Length));
+
+        // 270102Cl 追加
+        [Help("Returns the intensity of one disk of the completed CBED calculation, for an incident wave of intensity 1 in each direction and before overlapping disks are added. The disk is a square of n * n pixels (n = CBEDDiskWidth), returned row by row from the top, left to right: values[row * n + column]; pixels farther than n / 2 from the center are NaN. " +
+            "The pixel spacing is 2 * sin(convergence semi-angle) / (n - 1) as the sine of the angle, and the center of the disk is at row = column = (n - 1) / 2, so the outermost pixels lie slightly outside the semi-angle (less with a finer step). 'thicknessIndex' is the zero-based index of the thickness. Fails if the reflection was not among the calculated beams. Call SimulateCBED first.", "int h, int k, int l, int thicknessIndex")]
+        public double[] GetCBEDDiskValues(int h, int k, int l, int thicknessIndex = 0) => Execute(() =>
+        {
+            var disks = difSim.FormDiffractionSimulatorCBED.DisksForMacro;
+            if ((uint)thicknessIndex >= disks.Length) throw new ArgumentOutOfRangeException(nameof(thicknessIndex), $"GetCBEDDiskValues: thicknessIndex must be from 0 to {disks.Length - 1} (got {thicknessIndex}).");
+            var disk = disks[thicknessIndex].FirstOrDefault(b => b.H == h && b.K == k && b.L == l)
+                ?? throw new ArgumentException($"GetCBEDDiskValues: ({h} {k} {l}) is not among the {disks[thicknessIndex].Length} calculated disks. See CBEDDiskInfo().");
+            return CbedGrid.Intensity(disk, CBEDDiskWidth).Values;
         });
 
         [Help("Gets or sets the image resolution in mm/pixel.")]
@@ -2092,48 +2229,37 @@ public class Macro : MacroBase
         }
 
         /// <summary>FitOrientation の結果</summary>
-        public sealed record FitResult(string Status, string Warning, Candidate[] Candidates)
+        // public sealed record FitResult(string Status, string Warning, Candidate[] Candidates) // 270102Cl 変更前
+        public sealed record FitResult(string Status, string Warning, Candidate[] Candidates, int PatternWidth, int PatternHeight, string[] FigurePaths)
         {
             public override string ToString() => string.Join("\n", Candidates.Select(c => c.ToString()).Prepend(Warning == "" ? Status : $"{Status} ({Warning})"));
         }
 
-        [Help("Finds the orientation of the current crystal that best explains a measured EBSD pattern, with the same calculation as the MCP tool fit_ebsd_orientation. filename: the pattern of one grain as a grayscale image (TIFF, PNG, BMP or JPEG, 64 to 2048 pixels on each side); no background correction is needed. " +
-            "pixelSizeInMM: width of the detector / width of the image. patternCenterX, patternCenterY: pattern center from the left and the top edges, as fractions of the image width and height (if your value is counted from the bottom, give 1 - y). distanceInMM: from the beam spot to the detector. " +
-            "voltageKv: 5 to 30. sampleTiltDeg: -80 to 0; the usual tilt of 70 degrees toward the detector is -70. detectorTiltDeg: 90 is vertical. flipLeftRight: False for an image seen from the detector toward the specimen. refineDetector: also refines the detector position, which takes about ten times as long; for several images of the same geometry, refine it on one image and pass the result to the others with False. " +
-            "maskRadius, maskColumn, maskRow: only the pixels inside this circle are used (pixels; radius 0 = the whole image; the center is that of the image if omitted). " +
-            "voltageKv and the arguments after it can be omitted: 20, -70, 90, False, True and the whole image. " +
-            "Returns an object with Status (\"found\", \"ambiguous\" or \"not_found\"), Warning (codes; empty if there is none) and Candidates (best first; empty if not found). Each candidate has Rotation (nine elements from crystal to specimen frame, in the order of Dir.SetRotationMatrix), Rmse (gray levels), Correlation, " +
-            "PatternCenterX, PatternCenterY and DistanceInMM (refined, in the units of the arguments), and DetectorX, DetectorY and DetectorZ (mm, the detector center in the EBSD window). " +
-            "A wrong phase, tilt or flip can go unnoticed even if Status is \"found\". Atoms without a temperature factor are calculated with B = 0.5 angstrom^2. " +
-            "If the crystal, the voltage or the sample tilt differs from the previous call, the master pattern is calculated first (one or two minutes). Only the latest one is kept (about 1 GB of memory), so put a loop over phases outside a loop over images.",
-            "string filename, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM, double voltageKv, double sampleTiltDeg, double detectorTiltDeg, bool flipLeftRight, bool refineDetector, double maskRadius, double maskColumn, double maskRow")]
-        public FitResult FitOrientation(string filename, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM,
-            double voltageKv = 20, double sampleTiltDeg = -70, double detectorTiltDeg = 90, bool flipLeftRight = false, bool refineDetector = true,
-            double maskRadius = 0, double maskColumn = double.NaN, double maskRow = double.NaN) => Execute(() =>
+        // 270102Cl 追加 (この下の 4 つ): FitOrientation に直接書いていたものを、SimulatePattern と共通にするために分けた
+        private static void Check(string caller, bool ok, string message) { if (!ok) throw new ArgumentException($"{caller}: {message}"); }
+
+        private void CheckConditions(string caller, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM, double voltageKv, double sampleTiltDeg, double detectorTiltDeg)
         {
-            static void check(bool ok, string message) { if (!ok) throw new ArgumentException("FitOrientation: " + message); }
+            void check(bool ok, string message) => Check(caller, ok, message);
             check(pixelSizeInMM is > 0 and <= 10, "pixelSizeInMM must be greater than 0 and at most 10 (mm).");
             check(patternCenterX is >= -5 and <= 6 && patternCenterY is >= -5 and <= 6, "patternCenterX and patternCenterY are fractions of the image width and height (0.5 = the center), not pixels or mm.");
             check(distanceInMM >= pixelSizeInMM && distanceInMM <= 1000, "distanceInMM must be from pixelSizeInMM to 1000 (mm).");
             check(voltageKv is >= 5 and <= 30, "voltageKv must be from 5 to 30.");
             check(sampleTiltDeg is >= -80 and <= 0, "sampleTiltDeg must be from -80 to 0; the usual tilt of 70 degrees toward the detector is -70.");
             check(detectorTiltDeg is >= 0 and <= 180, "detectorTiltDeg must be from 0 to 180; 90 is a vertical detector.");
-            check(maskRadius is >= 0 and <= 10000, "maskRadius must be from 0 (the whole image) to 10000 (pixels).");
-            check(maskRadius > 0 || double.IsNaN(maskColumn) && double.IsNaN(maskRow), "maskColumn and maskRow need maskRadius.");
             check(main.Crystal is { Atoms.Length: > 0 }, "the current crystal has no atoms.");
-            if (running) throw new InvalidOperationException("FitOrientation: another calculation is in progress."); // 待つ間に Timer などから呼ばれた
+            if (running) throw new InvalidOperationException($"{caller}: another calculation is in progress."); // 待つ間に Timer などから呼ばれた
+        }
 
-            var name = System.IO.Path.GetFileName(filename);
-            double[] image;
-            int width, height;
-            check(new System.IO.FileInfo(filename).Length <= EbsdMeasuredPattern.MaxBytes, $"{name}: the file is larger than {EbsdMeasuredPattern.MaxBytes >> 20} MB.");
-            try { (image, width, height) = EbsdMeasuredPattern.Decode(System.IO.File.ReadAllBytes(filename)); }
-            catch (EbsdImageException e) { throw new ArgumentException($"FitOrientation: {name}: {e.Message} {e.Suggestion}".TrimEnd(), e); }
-            var valid = maskRadius == 0 ? null : EbsdMeasuredPattern.Circle(width, height, double.IsNaN(maskColumn) ? (width - 1) / 2.0 : maskColumn, double.IsNaN(maskRow) ? (height - 1) / 2.0 : maskRow, maskRadius);
-            check(maskRadius == 0 || valid != null, $"{name}: less than a tenth of the image lies inside the circle.");
-            var (detX, detY, detZ) = EbsdMeasuredPattern.DetectorCenter(patternCenterX, patternCenterY, distanceInMM, pixelSizeInMM, width, height, detectorTiltDeg, flipLeftRight);
-            var detector = new EbsdDetectorGeometry(detectorTiltDeg * Math.PI / 180, detX, detY, detZ, pixelSizeInMM, width, height, flipLeftRight ? 1 : -1, sampleTiltDeg * Math.PI / 180);
+        private static EbsdDetectorGeometry Geometry(double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM, int width, int height, double sampleTiltDeg, double detectorTiltDeg, bool flipLeftRight)
+        {
+            var (x, y, z) = EbsdMeasuredPattern.DetectorCenter(patternCenterX, patternCenterY, distanceInMM, pixelSizeInMM, width, height, detectorTiltDeg, flipLeftRight);
+            return new EbsdDetectorGeometry(detectorTiltDeg * Math.PI / 180, x, y, z, pixelSizeInMM, width, height, flipLeftRight ? 1 : -1, sampleTiltDeg * Math.PI / 180);
+        }
 
+        /// <summary>今の結晶のマスターパターンを (無ければ作って) work に渡し、別のスレッドで計算して終わるまで待つ。結晶の写し・取り消し・進み具合の知らせも渡す</summary>
+        private T Calculate<T>(string caller, double voltageKv, double sampleTiltDeg, Func<EbsdSimulation, Crystal, CancellationToken, Action<string, int>, T> work)
+        {
             var crystal = new Crystal(main.Crystal); // 計算の間に画面の結晶が変わっても影響しないように、写しで計算する
             string key() => main.Crystal is not { } c ? "" : Invariant($"{MasterPatternFile.CrystalFingerprint(c, fullPrecision: true)} {voltageKv:R} {sampleTiltDeg:R}"); // イオン散乱因子の種類も入る
             var wanted = key();
@@ -2145,14 +2271,13 @@ public class Macro : MacroBase
             var status = label;
             void progress(string stage, int percent) => status = $"EBSD: {stage}, {percent} %"; // 計算の糸から呼ばれる
             running = true;
-            EbsdOrientationFit fit;
             try
             {
                 var task = Task.Run(() =>
                 {
                     // マスターパターンは検出器によらない。電子の集計の範囲だけが検出器の位置で少し変わるので、像の順番で結果が変わらないように、標準の位置で作る
                     kept ??= EbsdSimulation.Run(crystal, conditions with { Detector = EbsdSimulationConditions.DefaultDetector(sampleTiltDeg), VoltageKeV = voltageKv }, progress: progress, cancellationToken: cancel.Token);
-                    return EbsdOrientationFit.Run(kept, crystal, image, valid, refineDetector, cancel.Token, progress, detector);
+                    return work(kept, crystal, cancel.Token, progress);
                 });
                 while (!task.IsCompleted) // STEM のマクロと同じ待ち方
                 {
@@ -2163,27 +2288,127 @@ public class Macro : MacroBase
                     else if (main.toolStripStatusLabel.Text != status) main.toolStripStatusLabel.Text = status;
                     Thread.Sleep(50);
                 }
-                if (changed) throw new InvalidOperationException("FitOrientation: the current crystal or the kind of electron scattering factors was changed during the calculation.");
+                if (changed) throw new InvalidOperationException($"{caller}: the current crystal or the kind of electron scattering factors was changed during the calculation.");
                 cancel.Token.ThrowIfCancellationRequested();
                 (simulation, simulationKey) = (kept, wanted);
-                fit = task.GetAwaiter().GetResult();
-            }
-            catch (ArgumentException e) when (e.ParamName is "measured" or "valid")
-            {
-                throw new ArgumentException($"FitOrientation: {name}: the image is uniform, or too few of its pixels can be used. Check the pattern center, the distance, the tilts and the circle.", e);
+                return task.GetAwaiter().GetResult();
             }
             finally
             {
                 running = false;
                 if (!main.IsDisposed) (main.listBox.Enabled, main.crystalControl.Enabled, main.toolStripStatusLabel.Text) = (list, editor, label);
             }
+        }
 
-            if (fit.Status == EbsdOrientationFitStatus.NotFound) return new FitResult("not_found", string.Join("; ", EbsdMeasuredPattern.Warnings(fit, image)), []);
+        // 270102Cl 追加
+        [Help("Calculates the EBSD pattern of the current crystal in its current orientation (Dir) and saves it to filename: .tif (the calculated values as 32-bit floating-point numbers), .png (for viewing: the smooth background is subtracted, and the gray scale is stretched for each image) or .csv (the values, one line per row of the detector, after comment lines with the conditions). " +
+            "width and height: the number of pixels of the detector (32 to 2048). The other arguments are those of FitOrientation(), so an orientation and a pattern center found there can be used as they are; voltageKv and the arguments after it can be omitted. " +
+            "The values in .tif and .csv include the smooth background of backscattered electrons, in arbitrary units that do not include the backscattering yield: compare values only between orientations of the same crystal calculated with the same arguments. They change slightly each time the master pattern is calculated again (Monte Carlo). Pixels below the plane of the sample surface are 0. " +
+            "The orientation is that of the crystal relative to the sample, so do not add the sample tilt to it: in the main window, the sample surface is parallel to the screen and the top of the screen points down the slope of the tilted sample; see Dir.ProjectAlongPlane(). " +
+            "The master pattern is calculated first if the crystal, the voltage or the sample tilt differs from the previous call (one or two minutes), and is shared with FitOrientation().",
+            "string filename, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM, int width, int height, double voltageKv, double sampleTiltDeg, double detectorTiltDeg, bool flipLeftRight")]
+        public void SimulatePattern(string filename, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM, int width, int height,
+            double voltageKv = 20, double sampleTiltDeg = -70, double detectorTiltDeg = 90, bool flipLeftRight = false) => Execute(() =>
+        {
+            void check(bool ok, string message) => Check(nameof(SimulatePattern), ok, message);
+            CheckConditions(nameof(SimulatePattern), pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg);
+            check(Math.Min(width, height) >= 32 && Math.Max(width, height) <= 2048, "width and height must be from 32 to 2048 (pixels).");
+            var type = System.IO.Path.GetExtension(filename).ToLowerInvariant();
+            check(type is ".tif" or ".tiff" or ".png" or ".csv", "filename must end with .tif, .png or .csv.");
+            check(System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(filename))), $"the folder of {filename} does not exist.");
+            var d = Geometry(pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, width, height, sampleTiltDeg, detectorTiltDeg, flipLeftRight);
+            check(Mcp.EbsdCalculation.ShadowedPixels(d) < width * height, "the whole detector lies below the plane of the sample surface, so no electron reaches it. Check the pattern center and the tilts.");
+            var (name, rotation) = (main.Crystal.Name, new Matrix3D(main.Crystal.RotationMatrix));
+
+            var (values, flat, used) = Calculate(nameof(SimulatePattern), voltageKv, sampleTiltDeg, (simulation, _, _, _) => (simulation.Pattern(rotation, detector: d),
+                type == ".png" ? simulation.Pattern(rotation, 0.25 * Math.Max(width, height), d) : null, simulation.Conditions)); // ぼかしの幅は、画面の既定 (400 画素に 100 画素)・MCP の図と同じ割合
+            if (!values.All(double.IsFinite)) throw new InvalidOperationException("SimulatePattern: some values of the pattern are not finite.");
+            if (type == ".png")
+            {
+                // 背景を引かないと、帯の変化が 1 階調に満たず、見えない
+                using var bmp = Mcp.EbsdCalculation.Gray([.. flat.Select((v, i) => values[i] == 0 ? float.NaN : (float)v)], width, height); // 電子の届かない画素は黒
+                bmp.Save(filename, System.Drawing.Imaging.ImageFormat.Png);
+            }
+            else if (type == ".csv")
+            {
+                var sb = new StringBuilder(); // 見出しの形は EBSD の画面の CSV に合わせる
+                sb.Append($"# ReciPro EBSD pattern values\n# crystal = {name?.ReplaceLineEndings(" ")}\n");
+                sb.Append(Invariant($"# raster = {width} x {height} (detector pixel grid), detector pixel size = {pixelSizeInMM} mm\n"));
+                sb.Append(Invariant($"# voltage = {voltageKv} kV, detector tilt = {detectorTiltDeg} deg, sample tilt = {sampleTiltDeg} deg\n"));
+                sb.Append(Invariant($"# pattern center X/Y = {patternCenterX} / {patternCenterY} (fractions from the left and the top), distance = {distanceInMM} mm, flip left-right = {flipLeftRight}\n"));
+                sb.Append(Invariant($"# detector X/Y/Z = {d.DetX} / {d.DetY} / {d.DetZ} mm\n"));
+                sb.Append($"# rotation matrix (row by row) = {string.Join(" ", rotation.ToArrayRowMajorOrder().Select(v => Invariant($"{v}")))}\n");
+                sb.Append(Invariant($"# beams = {used.Beams}, master pattern grid = {used.GridSize}, incident electrons = {used.IncidentElectrons}\n"));
+                for (int y = 0; y < height; y++) sb.AppendJoin(',', values.Skip(y * width).Take(width).Select(v => v.ToString(System.Globalization.CultureInfo.InvariantCulture))).Append('\n');
+                System.IO.File.WriteAllText(filename, sb.ToString());
+            }
+            else Tiff.Writer(filename, values, 3, width);
+        });
+
+        [Help("Finds the orientation of the current crystal that best explains a measured EBSD pattern, with the same calculation as the MCP tool fit_ebsd_orientation. filename: the pattern of one grain as a grayscale image (TIFF, PNG, BMP or JPEG, 64 to 2048 pixels on each side); no background correction is needed. " +
+            "pixelSizeInMM: width of the detector / width of the image. patternCenterX, patternCenterY: pattern center from the left and the top edges, as fractions of the image width and height (if your value is counted from the bottom, give 1 - y). distanceInMM: from the beam spot to the detector. " +
+            "voltageKv: 5 to 30. sampleTiltDeg: -80 to 0; the usual tilt of 70 degrees toward the detector is -70. detectorTiltDeg: 90 is vertical. flipLeftRight: False for an image seen from the detector toward the specimen. refineDetector: also refines the detector position, which takes about ten times as long; for several images of the same geometry, refine it on one image and pass the result to the others with False. " +
+            "maskRadius, maskColumn, maskRow: only the pixels inside this circle are used (pixels; radius 0 = the whole image; the center is that of the image if omitted). " +
+            "figureFilename: a PNG file (.png) for a figure of the measured and the fitted image side by side, as they are and without the smooth background; those of the second and later candidates get _2, _3 and so on before the extension. Nothing is saved if no orientation is found, and files left from an earlier call are not deleted: see FigurePaths. The fitted image includes the smooth background of the measured one and is not the image of SimulatePattern(). " +
+            "voltageKv and the arguments after it can be omitted: 20, -70, 90, False, True, the whole image and no figure. " +
+            "Returns an object with Status (\"found\", \"ambiguous\" or \"not_found\"), Warning (codes; empty if there is none) and Candidates (best first; empty if not found). Each candidate has Rotation (nine elements from crystal to specimen frame, in the order of Dir.SetRotationMatrix), Rmse (gray levels), Correlation, " +
+            "PatternCenterX, PatternCenterY and DistanceInMM (refined, in the units of the arguments), and DetectorX, DetectorY and DetectorZ (mm, the detector center in the EBSD window). PatternWidth and PatternHeight are the pixels of the image, FigurePaths the saved figures in the order of the candidates. " +
+            "A wrong phase, tilt or flip can go unnoticed even if Status is \"found\". Atoms without a temperature factor are calculated with B = 0.5 angstrom^2. " +
+            "If the crystal, the voltage or the sample tilt differs from the previous call, the master pattern is calculated first (one or two minutes). Only the latest one is kept (about 1 GB of memory), so put a loop over phases outside a loop over images.",
+            "string filename, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM, double voltageKv, double sampleTiltDeg, double detectorTiltDeg, bool flipLeftRight, bool refineDetector, double maskRadius, double maskColumn, double maskRow, string figureFilename")]
+        public FitResult FitOrientation(string filename, double pixelSizeInMM, double patternCenterX, double patternCenterY, double distanceInMM,
+            double voltageKv = 20, double sampleTiltDeg = -70, double detectorTiltDeg = 90, bool flipLeftRight = false, bool refineDetector = true,
+            double maskRadius = 0, double maskColumn = double.NaN, double maskRow = double.NaN, string figureFilename = "") => Execute(() =>
+        {
+            void check(bool ok, string message) => Check(nameof(FitOrientation), ok, message);
+            figureFilename ??= ""; // マクロの None
+            CheckConditions(nameof(FitOrientation), pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg);
+            check(maskRadius is >= 0 and <= 10000, "maskRadius must be from 0 (the whole image) to 10000 (pixels).");
+            check(maskRadius > 0 || double.IsNaN(maskColumn) && double.IsNaN(maskRow), "maskColumn and maskRow need maskRadius.");
+            check(figureFilename == "" || figureFilename.EndsWith(".png", StringComparison.OrdinalIgnoreCase), "figureFilename must end with .png.");
+
+            var name = System.IO.Path.GetFileName(filename);
+            double[] image;
+            int width, height;
+            check(new System.IO.FileInfo(filename).Length <= EbsdMeasuredPattern.MaxBytes, $"{name}: the file is larger than {EbsdMeasuredPattern.MaxBytes >> 20} MB.");
+            try { (image, width, height) = EbsdMeasuredPattern.Decode(System.IO.File.ReadAllBytes(filename)); }
+            catch (EbsdImageException e) { throw new ArgumentException($"FitOrientation: {name}: {e.Message} {e.Suggestion}".TrimEnd(), e); }
+            var valid = maskRadius == 0 ? null : EbsdMeasuredPattern.Circle(width, height, double.IsNaN(maskColumn) ? (width - 1) / 2.0 : maskColumn, double.IsNaN(maskRow) ? (height - 1) / 2.0 : maskRow, maskRadius);
+            check(maskRadius == 0 || valid != null, $"{name}: less than a tenth of the image lies inside the circle.");
+            if (figureFilename != "")
+            {
+                var (figure, measured) = (System.IO.Path.GetFullPath(figureFilename)[..^4], System.IO.Path.GetFullPath(filename));
+                check(!measured.StartsWith(figure, StringComparison.OrdinalIgnoreCase) || !System.Text.RegularExpressions.Regex.IsMatch(measured[figure.Length..], @"^(_\d+)?\.png$", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
+                    "the figure would overwrite the measured image. Use another figureFilename.");
+                check(System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(figure)), $"the folder of {figureFilename} does not exist."); // 長い計算の前に止める
+            }
+            var detector = Geometry(pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, width, height, sampleTiltDeg, detectorTiltDeg, flipLeftRight);
+
+            EbsdOrientationFit fit;
+            byte[][] figures;
+            try
+            {
+                (fit, figures) = Calculate(nameof(FitOrientation), voltageKv, sampleTiltDeg, (simulation, crystal, token, progress) =>
+                {
+                    var f = EbsdOrientationFit.Run(simulation, crystal, image, valid, refineDetector, token, progress, detector);
+                    if (figureFilename == "" || f.Status == EbsdOrientationFitStatus.NotFound) return (f, Array.Empty<byte[]>());
+                    var title = Invariant($"{crystal.Name?.Trim()}  {voltageKv:0.###} kV  sample tilt {sampleTiltDeg:0.###}°");
+                    return (f, f.Candidates.Select((x, i) => Mcp.EbsdFitCalculation.Comparison(f, image, i, f.Residual.Fitted(f.Simulated(x)), title)).ToArray());
+                });
+            }
+            catch (ArgumentException e) when (e.ParamName is "measured" or "valid")
+            {
+                throw new ArgumentException($"FitOrientation: {name}: the image is uniform, or too few of its pixels can be used. Check the pattern center, the distance, the tilts and the circle.", e);
+            }
+            string[] paths = [.. figures.Select((_, i) => i == 0 ? figureFilename : $"{figureFilename[..^4]}_{i + 1}{figureFilename[^4..]}")];
+            for (int i = 0; i < paths.Length; i++) System.IO.File.WriteAllBytes(paths[i], figures[i]);
+
+            if (fit.Status == EbsdOrientationFitStatus.NotFound) return new FitResult("not_found", string.Join("; ", EbsdMeasuredPattern.Warnings(fit, image)), [], width, height, paths);
             return new FitResult(fit.Status == EbsdOrientationFitStatus.Found ? "found" : "ambiguous", string.Join("; ", EbsdMeasuredPattern.Warnings(fit, image)), [.. fit.Candidates.Select(c =>
             {
                 var (x, y, distance) = EbsdMeasuredPattern.PatternCenter(c.Detector);
                 return new Candidate(c.Rotation.ToArrayRowMajorOrder(), c.Residual.Rmse, c.Residual.Correlation, x, y, distance, c.Detector.DetX, c.Detector.DetY, c.Detector.DetZ);
-            })]);
+            })], width, height, paths);
         });
     }
     #endregion

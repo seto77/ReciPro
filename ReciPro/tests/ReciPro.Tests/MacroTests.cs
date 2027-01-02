@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Xunit;
 
 namespace ReciPro.Tests;
@@ -187,6 +187,159 @@ public class MacroTests
             Assert.Empty(Directory.GetFiles(dir, "stale.*"));
         });
 
+    // 270102Cl 追加: 原子の読み出しと、1 席だけの書き換え。異方性の値・原子の順は残り、B は Å² で入る
+    [Fact]
+    public void AtomsAreReadAndChangedOneByOne() => Run("""
+        import math
+        c = ReciPro.Crystal
+        c.LoadCifText("\n".join([
+            "data_test", "_cell_length_a 4.6", "_cell_length_b 4.6", "_cell_length_c 2.95", "_cell_angle_alpha 90", "_cell_angle_beta 90", "_cell_angle_gamma 90",
+            "_symmetry_space_group_name_H-M 'P 42/m n m'", "loop_", "_atom_site_label", "_atom_site_type_symbol", "_atom_site_fract_x", "_atom_site_fract_y", "_atom_site_fract_z", "_atom_site_U_iso_or_equiv",
+            "Ti1 Ti 0 0 0 0.006", "O1 O 0.305 0.305 0 0.005", "loop_", "_atom_site_aniso_label", "_atom_site_aniso_U_11", "_atom_site_aniso_U_22", "_atom_site_aniso_U_33", "_atom_site_aniso_U_12", "_atom_site_aniso_U_13", "_atom_site_aniso_U_23",
+            "Ti1 0.0070 0.0070 0.0046 -0.0004 0 0", ""]))
+        c.Commit()
+        def near(a, b, tol=1e-12): return abs(a - b) <= tol
+        def reject(action, text):
+            try: action()
+            except Exception as ex:
+                assert text in str(ex), str(ex)
+                return
+            raise Exception("Expected rejection: " + text)
+        A = c.GetAtoms()
+        assert [(a.Label, a.Element, a.WyckoffLetter, a.Multiplicity) for a in A] == [("Ti1", "Ti", "a", 2), ("O1", "O", "f", 4)], str([str(a) for a in A])
+        assert all(near(v, w) for v, w in zip(A[0].UAniso, [0.007, 0.007, 0.0046, -0.0004, 0, 0])), list(A[0].UAniso)
+        assert near(A[0].BIso, 8 * math.pi**2 * (0.007 + 0.007 + 0.0046) / 3, 1e-9)
+        assert A[1].UAniso is None and near(A[1].BIso, 8 * math.pi**2 * 0.005, 1e-9), A[1].BIso
+        assert len(A[1].EquivalentPositions) == 4 and all(0 <= v < 1 for p in A[1].EquivalentPositions for v in p)
+        reject(lambda: setattr(A[0], "Occ", 0.3), "") # 読むだけの値
+        assert A[0].Occ == 1
+        density = c.Density
+
+        # 占有率だけを変える: ほかの値は残る。元の配列は変わらない
+        reject(lambda: c.UpdateAtom(0, occ=0.5), "no pending draft")
+        c.BeginEdit()
+        c.AddAtom("Nb1", "Nb", 0, 0, 0, 0.5, 0.3)
+        c.UpdateAtom(0, occ=0.25)
+        c.UpdateAtom(2, occ=0.75, bIso=0.6)
+        reject(lambda: c.UpdateAtom(3, occ=0.5), "index must be from 0 to 2")
+        reject(lambda: c.UpdateAtom(-1, occ=0.5), "index must be from 0 to 2")
+        reject(lambda: c.UpdateAtom(0, occ=0), "0 < occ <= 1")
+        reject(lambda: c.UpdateAtom(0, x=0.1, bIso=-1), "bIso must be >= 0")
+        reject(lambda: c.UpdateAtom(0, x=float("inf")), "finite")
+        reject(lambda: c.UpdateAtom(0), "at least one")
+        reject(lambda: c.UpdateAtom(0, occ=float("nan")), "0 < occ <= 1")
+        assert len(c.GetAtoms()) == 2
+        c.Commit()
+        B = c.GetAtoms()
+        assert [a.Label for a in B] == ["Ti1", "O1", "Nb1"] and [a.Occ for a in B] == [0.25, 1, 0.75]
+        assert A[0].Occ == 1 and list(B[0].UAniso) == list(A[0].UAniso) and B[0].X == 0
+        assert near(B[2].BIso, 0.6) and B[1].BIso == A[1].BIso and c.Density > density
+
+        # U で与えた席の B を Å² で置き換える (等方性になる)。座標を動かすと多重度と席の対称は作り直される
+        c.BeginEdit()
+        c.UpdateAtom(0, bIso=0.5)
+        c.UpdateAtom(1, bIso=0.7, z=0.1)
+        c.Commit()
+        C = c.GetAtoms()
+        assert near(C[0].BIso, 0.5) and C[0].UAniso is None and near(C[1].BIso, 0.7), str(C[1])
+        assert C[1].Multiplicity == 8 and C[1].X == 0.305 and C[1].Z == 0.1 and A[1].Multiplicity == 4, str(C[1])
+
+        # 一覧の同じ番号を選び直すと、一覧の結晶に戻る (Commit した変更は積み重ならない)。画面では見えない末尾の空白は無視して探す
+        L = ReciPro.CrystalList
+        assert L.SelectByName("Fe (alpha)") and c.Name == "Fe (alpha) ", c.Name
+        i = L.SelectedIndex
+        for occ in [0.5, 0.25]:
+            c.BeginEdit()
+            c.UpdateAtom(0, occ=occ)
+            c.Commit()
+            assert c.GetAtoms()[0].Occ == occ
+            L.SelectedIndex = i
+            assert L.SelectedIndex == i and c.GetAtoms()[0].Occ == 1
+
+        # 変わっていない結晶を選び直しても、結晶が替わったことにしない (EBSD の画面のマスターパターンなどが消えるため)
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        from System.Windows.Forms import Application
+        main = next(f for f in Application.OpenForms if f.GetType().Name == "FormMain")
+        changes = []
+        def changed(sender, e): changes.append(1)
+        main.crystalControl.CrystalChanged += changed
+        L.SelectedIndex = i
+        assert L.SelectByName("Fe (alpha)") and L.SelectedIndex == i and not changes, changes
+        c.BeginEdit()
+        c.UpdateAtom(0, occ=0.5)
+        c.Commit()
+        del changes[:]
+        assert L.SelectByName("Fe (alpha)") and c.GetAtoms()[0].Occ == 1 and len(changes) == 1, changes
+        main.crystalControl.CrystalChanged -= changed
+        """);
+
+    // 270102Cl 追加: CBED の円盤の強度。表の平均・最大は円盤の画素 (円の中) と同じで、今の条件の結果だけを返す
+    [Fact]
+    public void CbedDiskIntensities() => Run("""
+        import math
+        c = ReciPro.Crystal
+        c.BeginCreate("test")
+        c.SetSpaceGroupByNumber(225)
+        c.SetCellInAng(5.43)
+        c.AddAtom("Si1", "Si", 0, 0, 0, 1, 0.4)
+        c.Commit()
+        ReciPro.Dir.SetRotationMatrix(1,0,0,0,1,0,0,0,1)
+        d = ReciPro.DifSim
+        d.Source_Electron()
+        d.Energy = 200
+        def reject(action, text):
+            try: action()
+            except Exception as ex:
+                assert text in str(ex), str(ex)
+                return
+            raise Exception("Expected rejection: " + text)
+        reject(lambda: d.CBEDDiskInfo(), "Run SimulateCBED first")
+        d.SetCBED(4, 1, 10, 20, 30, 20)
+        assert d.SimulateCBED() == 2
+        lines = d.CBEDDiskInfo().strip().split("\n")
+        assert lines[0] == "No.,H,K,L,d(nm),gX(1/nm),gY(1/nm),gZ(1/nm),ThicknessIndex,Thickness(nm),MeanIntensity,MaxIntensity", lines[0]
+        rows = [[float(v) if v != "Infinity" else v for v in l.split(",")] for l in lines[1:]]
+        count = len(rows) // 2
+        assert count > 4 and [r[0] for r in rows] == 2 * list(range(count)) and [r[8:10] for r in rows] == count * [[0, 10]] + count * [[1, 30]]
+        for r in rows:
+            v = d.GetCBEDDiskValues(int(r[1]), int(r[2]), int(r[3]), int(r[8]))
+            n = d.CBEDDiskWidth
+            inside = [x for x in v if not math.isnan(x)]
+            assert n == 8 and len(v) == 64 and len(inside) == 52, len(inside)
+            assert abs(sum(inside) / len(inside) - r[10]) < 1e-12 and max(inside) == r[11]
+            if r[1:4] == [0, 0, 0]: assert r[4] == "Infinity"
+            else: assert abs(r[4] - 0.543 / math.sqrt(r[1]**2 + r[2]**2 + r[3]**2)) < 1e-9
+        for t in [10, 30]: assert 0.9 < sum(r[10] for r in rows if r[9] == t) < 1, t
+        # 左上から右下へ並ぶ: 上 (+Y) の向きの端の画素で、+Y の向きの反射 (0 2 0) と −Y の向きの (0 -2 0) の強さは、上下を入れ替えると入れ替わる
+        p, m = d.GetCBEDDiskValues(0, 2, 0, 1), d.GetCBEDDiskValues(0, -2, 0, 1)
+        flip = [m[(7 - i // 8) * 8 + i % 8] for i in range(64)]
+        assert all(math.isnan(a) and math.isnan(b) or abs(a - b) < 1e-9 for a, b in zip(p, flip))
+        top, bottom = sum(p[i] for i in [3, 4]), sum(p[i] for i in [59, 60])
+        assert bottom > top * 1.01 or top > bottom * 1.01, (top, bottom)
+        reject(lambda: d.GetCBEDDiskValues(1, 0, 0), "not among")
+        reject(lambda: d.GetCBEDDiskValues(0, 0, 0, 2), "from 0 to 1")
+        d.SetCBED(4, 1, 20, 20, lacbed=True)
+        reject(lambda: d.CBEDDiskInfo(), "Run SimulateCBED first")
+        assert d.SimulateCBED() == 1
+        assert len(d.CBEDDiskInfo().strip().split("\n")) == 2
+        assert len(d.GetCBEDDiskValues(0, 0, 0)) == 64
+        reject(lambda: d.GetCBEDDiskValues(0, 2, 0), "not among")
+
+        # 弱い回折波の補正がオンのときに指定した本数は、従来の方式に戻ったときの本数にもなる
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        from System.Windows.Forms import Application
+        from System.Reflection import BindingFlags
+        cbed = next(f for f in Application.OpenForms if f.GetType().Name == "FormDiffractionSimulatorCBED")
+        correction = cbed.GetType().GetField("checkBoxDressedTail", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(cbed)
+        correction.Checked = True
+        d.SetCBED(4, 1, 20, 33)
+        correction.Checked = False
+        assert cbed.MaxNumOfBloch == 33, cbed.MaxNumOfBloch
+        d.Close()
+        """);
+
     // 261212Ch 追加
     [Fact]
     public void CrystalSelection() => Run("""
@@ -365,6 +518,139 @@ public class MacroTests
         assert len(state) == 2 and "in progress" in state[0] and "was changed" in state[1], state
         assert main.Crystal.Name == "other" and main.listBox.Enabled and main.crystalControl.Enabled
         assert field("simulation").GetValue(ReciPro.EBSD) is None
+        """);
+
+    // 270102Cl 追加: 計算した像を保存する。TIFF は FitOrientation で読め、同じ方位とパターン中心が戻る。確認図は候補の順に保存される
+    [NativeExeFact]
+    public void EbsdSimulatePattern() => Run(EbsdSetup + """
+        clr.AddReference("System.Drawing.Common")
+        from System.Drawing import Image
+        ebsd = ReciPro.EBSD
+        geometry = (pixel, 0.55, 0.2, 31, W, H)
+        ebsd.SimulatePattern(r"@DIR@\a.csv", *geometry)
+        kept = field("simulation").GetValue(ebsd)
+        expected = list(kept.Pattern(main.Crystal.RotationMatrix, 0, EbsdDetectorGeometry(math.pi / 2, 2, -31, 9, pixel, W, H, -1, math.radians(-70))))
+        lines = IOFile.ReadAllLines(r"@DIR@\a.csv")
+        values = [float(v) for l in lines if not l.startswith("#") for v in l.split(",")]
+        assert len(values) == W * H and max(abs(a - b) for a, b in zip(values, expected)) <= 1e-9 * max(expected)
+        assert any("rotation matrix" in l and abs(float(l.split("= ")[1].split()[1]) - R[1]) < 1e-7 for l in lines), lines[0]
+        ebsd.SimulatePattern(r"@DIR@\a.tif", *geometry)
+        ebsd.SimulatePattern(r"@DIR@\mirror.PNG", pixel, 0.45, 0.2, 31, W, H, flipLeftRight=True)
+        png = Image.FromFile(r"@DIR@\mirror.PNG")
+        gray = [png.GetPixel(W - 1 - x, y).R for y in range(H) for x in range(W)]
+        flat = list(kept.Pattern(main.Crystal.RotationMatrix, 40, EbsdDetectorGeometry(math.pi / 2, 2, -31, 9, pixel, W, H, -1, math.radians(-70)))) # PNG は背景を引いた像
+        assert (png.Width, png.Height) == (W, H) and gray[flat.index(max(flat))] == 255 and gray[flat.index(min(flat))] == 0
+        png.Dispose()
+        assert Object.ReferenceEquals(kept, field("simulation").GetValue(ebsd)), "the master pattern was not reused"
+        assert max(abs(x - y) for x, y in zip(ReciPro.Dir.GetRotationMatrix(), R)) < 1e-7
+
+        r = ebsd.FitOrientation(r"@DIR@\mirror.PNG", pixel, 0.45, 0.2, 31, flipLeftRight=True, refineDetector=False)
+        assert r.Status == "found" and max(abs(x - y) for x, y in zip(r.Candidates[0].Rotation, R)) < 0.01, r
+        IOFile.WriteAllText(r"@DIR@\fit.png", "old")
+        r = ebsd.FitOrientation(r"@DIR@\a.tif", pixel, 0.54, 0.21, 30.8, figureFilename=r"@DIR@\fit.png")
+        c = r.Candidates[0]
+        assert r.Status == "found" and max(abs(x - y) for x, y in zip(c.Rotation, R)) < 0.003, r
+        assert abs(c.PatternCenterX - 0.55) < 0.003 and abs(c.PatternCenterY - 0.2) < 0.003 and abs(c.DistanceInMM - 31) < 0.1, r
+        assert (r.PatternWidth, r.PatternHeight) == (W, H) and len(r.FigurePaths) == len(r.Candidates)
+        assert list(r.FigurePaths) == [r"@DIR@\fit.png"] + [r"@DIR@\fit_%d.png" % (i + 1) for i in range(1, len(r.Candidates))], list(r.FigurePaths)
+        for f in r.FigurePaths:
+            figure = Image.FromFile(f)
+            assert figure.Width > 400
+            figure.Dispose()
+        noise = tiff("noise.tif", [20000 + gauss(500) for i in range(W * H)])
+        r = ebsd.FitOrientation(noise, pixel, 0.55, 0.2, 31, refineDetector=False, figureFilename=r"@DIR@\fit.png")
+        assert r.Status == "not_found" and len(r.FigurePaths) == 0 and IOFile.Exists(r"@DIR@\fit.png"), r # 前の図は消さない
+
+        def reject(text, call, *args, **more):
+            try: call(*args, **more)
+            except Exception as e: assert text in str(e), e
+            else: assert False, "accepted: " + text
+        reject("must end with", ebsd.SimulatePattern, r"@DIR@\a.jpg", *geometry)
+        reject("does not exist", ebsd.SimulatePattern, r"@DIR@\none\a.tif", *geometry)
+        reject("32 to 2048", ebsd.SimulatePattern, r"@DIR@\b.tif", pixel, 0.5, 0.2, 31, 16, 128)
+        reject("whole detector", ebsd.SimulatePattern, r"@DIR@\b.tif", pixel, 0.5, -5, 5, 64, 64)
+        reject("voltageKv", ebsd.SimulatePattern, r"@DIR@\b.tif", *(geometry + (200,)))
+        reject("must end with .png", ebsd.FitOrientation, noise, pixel, 0.5, 0.2, 31, figureFilename=r"@DIR@\fit.tif")
+        reject("does not exist", ebsd.FitOrientation, noise, pixel, 0.5, 0.2, 31, figureFilename=r"@DIR@\none\fit.png")
+        reject("none.tif", ebsd.FitOrientation, r"@DIR@\none.tif", pixel, 0.5, 0.2, 31, figureFilename=None)
+        IOFile.Copy(r"@DIR@\mirror.PNG", r"@DIR@\img_2.png")
+        reject("overwrite the measured image", ebsd.FitOrientation, r"@DIR@\img_2.png", pixel, 0.5, 0.2, 31, figureFilename=r"@DIR@\IMG.png")
+        assert IOFile.Exists(r"@DIR@\img_2.png")
+        """);
+
+    // 270102Cl 追加: 画面の上に向ける方向・面を指定した方位。格子の軸が直交しない結晶で、面の法線と方向を取り違えない
+    [Fact]
+    public void ProjectAlongPlaneAndAxisWithTheUpDirection() => Run("""
+        import math
+        c = ReciPro.Crystal
+        c.BeginCreate("monoclinic")
+        c.SetSpaceGroupByNumber(14, "b1")
+        c.SetCellInAng(5.0, 7.0, 9.0, 90, 110, 90)
+        c.AddAtom("Si1", "Si", 0.1, 0.2, 0.3)
+        c.Commit()
+        d = ReciPro.Dir
+        # 直交座標 (a* を X、b を Y、c を Z の並びによらない量) で確かめる: 面間・方向間の角度だけを使う
+        def up_and_front():
+            R = d.GetRotationMatrix()
+            return [R[3:6], R[6:9]]
+        def dot(a, b): return sum(x * y for x, y in zip(a, b))
+        d.ProjectAlongPlane(1, 0, 1, upAxis=[1, 0, -1])
+        up, front = up_and_front()
+        d.ProjectAlongPlane(1, 0, 1)
+        assert abs(dot(front, up_and_front()[1]) - 1) < 1e-9, "the plane is not parallel to the screen"
+        d.ProjectAlongAxis(1, 0, -1)
+        assert abs(dot(up, up_and_front()[1]) - 1) < 1e-9, "the direction does not point up"
+        d.ProjectAlongAxis(1, 0, -1, upPlaneNormal=(1, 0, 1))
+        up2, front2 = up_and_front()
+        assert abs(dot(front2, up) - 1) < 1e-9 and abs(dot(up2, front) - 1) < 1e-9
+        # 引数を付けたときも、画面の指数の欄が変わる: 付けずに呼び直しても同じ上の向き
+        before = list(d.GetRotationMatrix())
+        d.ProjectAlongAxis(1, 0, -1)
+        assert all(abs(x - y) < 1e-9 for x, y in zip(before, d.GetRotationMatrix()))
+        d.ProjectAlongPlane(1, 0, 1, upAxis=[-1, 0, 1])
+        down = up_and_front()[0]
+        assert abs(dot(down, up) + 1) < 1e-9
+        d.ProjectAlongPlane(1, 0, 1)
+        assert abs(dot(down, up_and_front()[0]) - 1) < 1e-9
+        before = list(d.GetRotationMatrix())
+        def reject(text, call, *args, **more):
+            try: call(*args, **more)
+            except Exception as e: assert text in str(e), str(e)
+            else: assert False, "accepted: " + text
+        reject("hu+kv+lw", d.ProjectAlongPlane, 1, 0, 1, upAxis=[1, 0, 0])
+        reject("must not be zero", d.ProjectAlongPlane, 1, 0, 1, upAxis=[0, 0, 0])
+        reject("three integers", d.ProjectAlongPlane, 1, 0, 1, upAxis=[1, 0])
+        reject("three integers", d.ProjectAlongPlane, 1, 0, 1, upAxis=[1.5, 0, -1.5])
+        reject("hu+kv+lw", d.ProjectAlongAxis, 1, 0, -1, upPlaneNormal=[1, 0, 0])
+        reject("must not be zero", d.ProjectAlongAxis, 1, 0, -1, upPlaneNormal=[0, 0, 0])
+        reject("must not be zero", d.ProjectAlongAxis, 0, 0, 0, upPlaneNormal=[1, 0, 0])
+        # 画面の指数の欄 (-20〜20) に入らない指数は、黙って切らずに止める。公約数で割って入るものは通す
+        reject("-20 to 20", d.ProjectAlongPlane, 21, 0, 1)
+        reject("-20 to 20", d.ProjectAlongAxis, 0, 0, 1, upPlaneNormal=[31, 10, 0])
+        assert list(d.GetRotationMatrix()) == before
+        d.ProjectAlongPlane(30, 0, 30) # 断られた呼び出しは、画面の指数の欄も変えない: 上の向きは前のまま
+        assert all(abs(x - y) < 1e-9 for x, y in zip(before, d.GetRotationMatrix()))
+
+        # 画面の「固定」がオンでも、指定した軸のまわりに回る
+        import clr
+        clr.AddReference("System.Windows.Forms")
+        from System.Windows.Forms import Application
+        from System.Reflection import BindingFlags
+        main = next(f for f in Application.OpenForms if f.GetType().Name == "FormMain")
+        fix = main.GetType().GetField("checkBoxFixAxis", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(main)
+        fix.Checked = True
+        for rotate in [lambda: d.RotateAroundPlaneInDeg(1, 0, 1, 30), lambda: d.RotateInDeg(0, 0, 1, 30)]:
+            d.ProjectAlongPlane(1, 0, 1, upAxis=[1, 0, -1])
+            up, front = up_and_front()
+            rotate()
+            up2, front2 = up_and_front()
+            assert abs(dot(front, front2) - 1) < 1e-9 and abs(dot(up, up2) - math.cos(math.radians(30))) < 1e-9, (dot(front, front2), dot(up, up2))
+        d.ProjectAlongPlane(1, 0, 1, upAxis=[0, 1, 0])
+        up, front = up_and_front()
+        d.RotateAroundAxisInDeg(1, 0, -1, 30)
+        up2, front2 = up_and_front()
+        assert abs(dot(front, front2) - math.cos(math.radians(30))) < 1e-9 and abs(dot(up, up2) - math.cos(math.radians(30))) < 1e-9
+        fix.Checked = False
         """);
 
     /// <summary>270101Cl 追加: EBSD の試験の共通の準備 (シリコン、小さい計算の条件、16 ビットの TIFF の書き出し)</summary>

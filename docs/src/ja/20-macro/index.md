@@ -109,7 +109,7 @@ ReciPro.StructureViewer.*  # 画像と 3D モデルの出力 (3MF, STL, GLB)
 ReciPro.HRTEM.*        # HRTEM シミュレーション
 ReciPro.STEM.*         # STEM シミュレーション
 ReciPro.Potential.*    # ポテンシャルシミュレーション
-ReciPro.EBSD.*         # 実測の EBSD 像から方位を求める
+ReciPro.EBSD.*         # EBSD: 実測の像から方位を求める、像を計算する
 ReciPro.ApiVersion     # マクロ API の版番号 (int)
 ReciPro.Sleep(ms)      # 実行を一時停止 (ミリ秒)
 ```

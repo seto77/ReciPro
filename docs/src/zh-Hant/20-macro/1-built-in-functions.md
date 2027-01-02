@@ -48,6 +48,7 @@ ReciPro 巨集中可用的類別與函式完整參考。
 | `Crystal.FindZoneAxes(d1, d2, angle, dTolPercent, angleTolDeg, maxResults, d3, includeForbidden)` | 標定實測的斑點花樣：由兩個斑點的晶面間距（Å）及以透射斑為頂點的夾角（度），傳回容差內的候選晶帶軸，依 `score` 從好到差排列，每列為 `[u, v, w, h1, k1, l1, h2, k2, l2, d1, d2, angle, score]`（計算值）。預設 2 %、2°、10 個結果；`d3`（兩個斑點之間的距離換算成的晶面間距）是可省略的核對；除非 `includeForbidden`，否則排除禁止的斑點 |
 | `Crystal.GetPowderPeaks(radiation, wavelengthInAng, twoThetaMaxDeg, dMinInAng, anomalousDispersion)` | 粉末繞射峰，每個反射一列：`[peak, h, k, l, multiplicity, d, twoTheta, peakIntensity, reflectionIntensity]`（d 單位為 Å，2θ 單位為度，最強峰 = 100），依 d 由大到小排列；d 相同的反射共用同一峰號。`radiation` 為 `'xray'`（預設）、`'neutron'` 或 `'electron'`；`wavelengthInAng` 為 0 時 X 射線用 Cu Kα1、電子用 200 kV（中子必須給出）；範圍為 2θ ≤ `twoThetaMaxDeg`（預設 120°）和 d ≥ `dMinInAng`（電子預設 0.8 Å）。強度為運動學強度；X 射線含勞倫茲-偏振因子，若 `anomalousDispersion` 為 `True`（預設）則還包含 f′ 與 f″；省略空間群禁止的反射 |
 | `Crystal.ElectronTrajectoryStatistics(voltageKv, tiltDeg, electrons)` | 對目前晶體的成分和密度的平整厚試樣，以加速電壓 `voltageKv`（5–30 kV，預設 20）、傾斜 `tiltDeg`（0–80°，預設 0）射入 `electrons` 個電子（100–20000，預設 5000）的蒙地卡羅統計（與電子軌跡視窗相同的模型），以 `[穿透深度 p50, p90, p95, 損失深度 p50, p90, p95, 損失半徑 p50, p90, p95, 背散射係數, 其 95% 區間下限, 上限, 背散射電子平均能量 (keV), Kanaya–Okayama 射程]`（長度單位 nm，p50 等為百分位數）傳回。穿透深度為每個電子的最深點；損失的 p90 為沉積在試樣中能量的 90% 所在的深度（半徑為距入射點的距離）。值每次略有不同 |
+| `Crystal.GetAtoms()` | 以陣列傳回目前晶體的原子，順序與原子清單相同。各原子的項目為 `Label`、`Element`、`X`、`Y`、`Z`（分數座標）、`Occ`（佔有率）、`BIso`（B，Å²；異向性原子為等效值；0 = 未給出）、`UAniso`（`[U11, U22, U33, U12, U13, U23]`，Å²；等向性原子為 `None`）、`WyckoffLetter`、`Multiplicity`（多重度）、`SiteSymmetry`（位置對稱性）和 `EquivalentPositions`（晶胞內的全部等效位置 `[x, y, z]`）。B = 8π²U。未給出 B 時，EBSD 和動力學菊池線的計算使用 0.5 Å²，其他計算使用 0 |
 
 ### 建立與編輯（草稿 → Commit）
 
@@ -63,6 +64,7 @@ ReciPro 巨集中可用的類別與函式完整參考。
 | `Crystal.SetSpaceGroup(symbol)` | 按符號設定空間群（HM 短/全符號或 Hall；空格與 `_` 被忽略）。群有多個設定時附加設定（`'Fd-3m:2'`、`'R-3c:H'`、`'P21/c:b1'`）— 有歧義的符號會報錯並列出候選 |
 | `Crystal.SetSpaceGroupByNumber(itNumber, setting)` | 按 IT 編號（1–230）設定空間群；有多個設定時用 `setting`（`'1'`、`'2'`、`'H'`、`'R'`、`'b1'` 等）選擇 |
 | `Crystal.AddAtom(label, element, x, y, z, occ, bIso)` | 新增非對稱單元的原子：元素符號、分數座標、佔有率（0 < occ ≤ 1，預設 1）、等向性 B（Å²，預設 0）。等效位置、Wyckoff 符號與多重度自動導出 |
+| `Crystal.UpdateAtom(index, x, y, z, occ, bIso)` | 變更草稿中的一個原子。`index` 是它在 `BeginEdit()` 之後立即呼叫的 `GetAtoms()` 中的編號（從 0 開始），以 `AddAtom` 新增的原子排在其後。只變更指定的引數，單位和範圍與 `AddAtom` 相同。指定 `bIso` 後，該原子變為等向性。同一位點上的其他原子不會改變，請一併變更，使佔有率之和不超過 1。對於由 `LoadCifText` 建立的草稿，請先呼叫 `Commit()` 和 `BeginEdit()` |
 | `Crystal.ClearAtoms()` | 刪除草稿中的全部原子 |
 | `Crystal.Commit()` | 驗證草稿並套用為目前晶體 |
 | `Crystal.Cancel()` | 捨棄草稿 |
@@ -82,7 +84,7 @@ for k in range(-2, 3):
     ReciPro.Crystal.Commit()
 ```
 
-下一次 `BeginEdit()` 以**更新後的**晶體為起點，因此變更會累積 — 以絕對值掃描時，請像上例那樣在迴圈前讀取基準值。要把 Commit 的晶體登錄到晶體清單，呼叫 `CrystalList.Add()`。
+下一次 `BeginEdit()` 以**更新後的**晶體為起點，因此變更會累積 — 以絕對值掃描時，請像上例那樣在迴圈前讀取基準值。要把 Commit 的晶體登錄到晶體清單，呼叫 `CrystalList.Add()`。重新設定 `CrystalList.SelectedIndex` 即可恢復為清單中的晶體。
 
 ---
 
@@ -91,7 +93,7 @@ for k in range(-2, 3):
 | 函式 / 屬性 | 說明 |
 |---------------------|-------------|
 | `CrystalList.SelectedIndex` | 取得/設定所選晶體的索引 |
-| `CrystalList.SelectByName(name)` | 選取第一個名稱完全相符的晶體（區分大小寫），並傳回 True。名稱空白或找不到時，保留原選取狀態並傳回 False |
+| `CrystalList.SelectByName(name)` | 選取第一個名稱完全相符的晶體（區分大小寫，忽略首尾空格），並傳回 True。名稱空白或找不到時，保留原選取狀態並傳回 False |
 | `CrystalList.Count` | 晶體清單中登錄的晶體數量 |
 | `CrystalList.Add()` | 將目前晶體附加到清單 |
 | `CrystalList.Replace()` | 取代所選晶體 |
@@ -110,8 +112,8 @@ for k in range(-2, 3):
 | `Dir.Rotate(ax, ay, az, angle)` / `Dir.RotateInDeg(ax, ay, az, angle)` | 繞任意軸旋轉（弧度／度） |
 | `Dir.RotateAroundAxis(u, v, w, angle)` / `Dir.RotateAroundAxisInDeg(u, v, w, angle)` | 繞晶帶軸 [uvw] 旋轉（弧度／度） |
 | `Dir.RotateAroundPlane(h, k, l, angle)` / `Dir.RotateAroundPlaneInDeg(h, k, l, angle)` | 繞晶面法線 (hkl) 旋轉（弧度／度） |
-| `Dir.ProjectAlongPlane(h, k, l)` | 將晶面法線設為垂直於螢幕 |
-| `Dir.ProjectAlongAxis(u, v, w)` | 將晶帶軸設為垂直於螢幕 |
+| `Dir.ProjectAlongPlane(h, k, l, upAxis)` | 將晶面法線設為垂直於螢幕（法線指向觀察者）。`upAxis` 是該晶面內指向螢幕上方的方向 `[u, v, w]`。省略時，若主視窗中顯示的軸在該晶面內則使用該軸，否則自動選擇。對於 EBSD 試樣，晶面取試樣表面，`upAxis` 取沿斜面向下的方向 |
+| `Dir.ProjectAlongAxis(u, v, w, upPlaneNormal)` | 將晶帶軸設為垂直於螢幕。`upPlaneNormal` 是法線指向螢幕上方的晶面 `[h, k, l]`。省略時，若主視窗中顯示的晶面包含該軸則使用該晶面，否則自動選擇 |
 | `Dir.GetEuler()` / `Dir.GetEulerInDeg()` | 取得目前取向的 Z-X-Z 尤拉角 `[phi, theta, psi]`（弧度／度） |
 | `Dir.GetRotationMatrix()` | 以 9 元素陣列 `[R11, R12, R13, R21, R22, R23, R31, R32, R33]` 取得目前旋轉矩陣（與 `SpotID.CandidateList()` 相同的約定） |
 | `Dir.SetRotationMatrix(r11, r12, r13, r21, r22, r23, r31, r32, r33)` | 由旋轉矩陣的 9 個元素設定取向（套用前經過驗證與再正交化） |
@@ -181,8 +183,40 @@ for k in range(-2, 3):
 | `SetCBED(convergenceMrad, angularStepMrad, thicknessNm, beams, endNm, stepNm, threads, lacbed, guideCircles)` | 設定會聚半角及角度間距（mrad）、起始厚度（nm）和束數。省略 endNm 時僅計算一個厚度。計算序列時，stepNm 必須能整除厚度區間。 `beams=64`, `stepNm=1`, `threads=1`, `lacbed=False`, `guideCircles=False` |
 | `SimulateCBED()` | 開啟電子繞射視窗並等待 CBED 計算完成。傳回厚度點數並顯示第一個厚度 |
 | `SelectCBEDThickness(index)` | 依從 0 開始的索引顯示厚度並傳回其值（nm） |
+| `CBEDDiskInfo()` | 以 CSV 文字傳回每個厚度下每個圓盤的平均強度和最大強度，並附指數、`d(nm)`（透射束為 `Infinity`）和 **g** 的分量。`ThicknessIndex` 是傳給 `GetCBEDDiskValues` 的編號 |
+| `CBEDDiskWidth` | 圓盤直徑方向的像素數 n（2 × `convergenceMrad` / `angularStepMrad`，無條件進位） |
+| `GetCBEDDiskValues(h, k, l, thicknessIndex)` | 以 n × n 個值的陣列傳回一個圓盤的強度，從最上面一列開始，每列由左到右：`values[row * n + column]`。圓外的像素為 NaN。以 sin θ 計，像素間隔為 2 sin α/(n − 1)（α 為會聚半角），中心位於 (n − 1)/2，因此最外側的像素略微超出 α。 `thicknessIndex=0` |
 
 CBED · `0 < convergenceMrad ≤ 100` · `0.001 ≤ angularStepMrad ≤ 100` · 圓盤直徑方向的像素數 2–600 · `thicknessNm`, `endNm`, `stepNm` 1–1000 nm · `beams` 1–2048 · `threads` 1–128
+
+最後三項傳回 `SimulateCBED()` 的結果，請在 CBED 視窗開啟時呼叫。強度以每個方向的入射波強度為 1，是重疊圓盤相加之前的值。LACBED 時只有 000 圓盤。請先呼叫 `Source_Electron()`，再設定 `Energy`。CBED 視窗的 **弱繞射束修正** 設定也適用於巨集。
+
+下面的巨集把鎂橄欖石 M1 位點上的部分 Mg 取代為 Fe，並儲存每種成分的圓盤強度。
+
+```python
+if not ReciPro.CrystalList.SelectByName("Mg2SiO4 (forsterite)"):
+    raise ValueError("forsterite is not in the crystal list")
+c, d = ReciPro.Crystal, ReciPro.DifSim
+atoms = c.GetAtoms()
+m1 = [a.Label for a in atoms].index("Mg1")
+c.BeginEdit()
+c.UpdateAtom(m1, occ=0.999)
+c.AddAtom("Fe1", "Fe", atoms[m1].X, atoms[m1].Y, atoms[m1].Z, 0.001, atoms[m1].BIso)
+c.Commit()
+ReciPro.Dir.ProjectAlongAxis(0, 0, 1)
+d.Source_Electron()
+d.Energy = 200
+d.SetCBED(3, 0.5, 50, 64)
+text = ""
+for x in [0.1, 0.2, 0.3]:
+    c.BeginEdit()
+    c.UpdateAtom(m1, occ=1 - x)
+    c.UpdateAtom(len(atoms), occ=x)
+    c.Commit()
+    d.SimulateCBED()
+    text += "# Fe on M1 = %g\n" % x + d.CBEDDiskInfo()
+ReciPro.File.SaveText(text)
+```
 
 ### 輸出
 
@@ -369,11 +403,12 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 
 ## EBSD 類別
 
-求出目前晶體與實測 EBSD 圖樣最吻合的取向。計算與[由實測 EBSD 圖樣求取向](4-ai-mcp.md#ebsd-image)相同。可用的影像、判定的意義，以及僅憑一張圖樣不一定能發現的錯誤（物相、傾角、左右翻轉），請參閱該處。巨集不會儲存該處所述的圖。
+求出目前晶體與實測 EBSD 圖樣最吻合的取向，並計算目前取向的圖樣。求取向的方法與[由實測 EBSD 圖樣求取向](4-ai-mcp.md#ebsd-image)相同。可用的影像、判定的意義，以及僅憑一張圖樣不一定能發現的錯誤（物相、傾角、左右翻轉），請參閱該處。
 
 | 函式 | 說明 |
 |----------|-------------|
-| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow)` | 傳回與圖樣吻合的取向。`voltageKv` 及其後的引數可以省略。如果晶體、電壓或試樣傾角與上一次呼叫不同，會先計算主圖樣（1–2 分鐘）；因此以許多影像比較多種物相時，請把物相放在外層迴圈 |
+| `EBSD.FitOrientation(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight, refineDetector, maskRadius, maskColumn, maskRow, figureFilename)` | 傳回與圖樣吻合的取向。`voltageKv` 及其後的引數可以省略。如果晶體、電壓或試樣傾角與上一次呼叫不同，會先計算主圖樣（1–2 分鐘）；因此以許多影像比較多種物相時，請把物相放在外層迴圈 |
+| `EBSD.SimulatePattern(filename, pixelSizeInMM, patternCenterX, patternCenterY, distanceInMM, width, height, voltageKv, sampleTiltDeg, detectorTiltDeg, flipLeftRight)` | 計算目前晶體在目前取向下的圖樣，並儲存為 `.tif`（32 位元計算值）、`.csv`（計算值）或 `.png`（供檢視，已扣除平滑的背景，灰階依每幅影像自動調整）。取向是晶體相對於試樣的取向，不要加上試樣傾角。`width` 和 `height` 是偵測器的像素數（32–2048）。數值包含平滑的背景，單位任意，只能在以相同引數計算的同一晶體的不同取向之間比較。電子到達不了的像素為 0。其他引數以及主圖樣所需的時間與 `FitOrientation` 相同 |
 
 | 引數 | 說明 |
 |----------|-------------|
@@ -387,29 +422,33 @@ ReciPro.StructureViewer.Export3DModel('D:/print/NaCl_edges.stl', maxSizeInMM=60,
 | `flipLeftRight` | 與從偵測器看向試樣的方向相比，影像左右翻轉時為 `True`（預設 `False`） |
 | `refineDetector` | 是否同時調整偵測器位置（預設 `True`）。此時耗時約為原來的 10 倍；若有多張在相同幾何條件下拍攝的影像，可先用一張影像求出偵測器位置，再將所得數值與 `False` 用於其餘影像 |
 | `maskRadius`, `maskColumn`, `maskRow` | 只使用圓內部分時，圓的半徑和中心（像素，左上角像素為 0, 0）。半徑為 0（預設）時使用整幅影像。省略中心時取影像中央 |
+| `figureFilename` | 儲存實測圖樣與擬合圖樣並排圖的 PNG 檔案。從第二個候選起，在副檔名前加上 `_2`、`_3`、…。以前呼叫留下的檔案不會刪除，本次的圖請用 `FigurePaths` 確認。省略時不儲存 |
 
 | 傳回值的項目 | 說明 |
 |----------|-------------|
 | `Status` | 判定：`"found"`、`"ambiguous"` 或 `"not_found"` |
 | `Warning` | 表示注意事項的代碼，有多個時為以 `"; "` 分隔的一個字串（沒有時為空）：`"EBSD_ORIENTATION_AMBIGUOUS"` = 另有取向幾乎同樣吻合，`"EBSD_FIT_NOT_CLEAR"` = 吻合得不夠明顯，`"EBSD_DETECTOR_AT_LIMIT"` = 偵測器位置已達調整範圍的邊界，`"IMAGE_SATURATED"` = 影像可能已飽和 |
+| `PatternWidth`, `PatternHeight` | 影像的寬度和高度（像素） |
+| `FigurePaths` | 已儲存的圖的檔案（依 `Candidates` 的順序） |
 | `Candidates` | 候選取向的陣列（依吻合程度由好到差排列；`"not_found"` 時為空）。每個候選包含下列項目 |
 | `Rotation` | 旋轉矩陣的 9 個元素（晶體座標系 → 試樣座標系）。傳給 `Dir.SetRotationMatrix()` 後，EBSD 模擬器會顯示該取向的圖樣（需先在其中計算該晶體的主圖樣，並設定相同的試樣傾角和偵測器條件）。此時在主視窗中，試樣表面法線指向觀察者 |
 | `Rmse`, `Correlation` | 實測圖樣與計算圖樣的殘差（以影像灰階為單位）和相關係數 |
 | `PatternCenterX`, `PatternCenterY`, `DistanceInMM` | 調整後的圖樣中心和距離（與引數的表示方式相同） |
 | `DetectorX`, `DetectorY`, `DetectorZ` | 調整後的偵測器中心位置（mm），即 EBSD 模擬器的 X、Y、Z |
 
-下面的巨集以目前晶體擬合所選影像，並在每張影像之後儲存結果。
+下面的巨集以目前晶體擬合所選影像，並在每張影像之後儲存結果和計算圖樣。
 
 ```python
-files = ReciPro.File.GetFileNames()
+files = [f for f in ReciPro.File.GetFileNames() if not f.endswith("_calc.tif")]
 csv = "file,status,warning,rmse,R11,R12,R13,R21,R22,R23,R31,R32,R33\n"
 for f in files:
     r = ReciPro.EBSD.FitOrientation(f, pixelSizeInMM=0.05, patternCenterX=0.5, patternCenterY=0.3, distanceInMM=15)
-    row = ['"%s"' % f, r.Status, r.Warning]
+    row = ['"%s"' % f, r.Status, r.Warning] + [""] * 10
     if len(r.Candidates) > 0:
         c = r.Candidates[0]
         ReciPro.Dir.SetRotationMatrix(*c.Rotation)
-        row += [c.Rmse] + list(c.Rotation)
+        ReciPro.EBSD.SimulatePattern(f + "_calc.tif", 0.05, c.PatternCenterX, c.PatternCenterY, c.DistanceInMM, r.PatternWidth, r.PatternHeight)
+        row[3:] = [c.Rmse] + list(c.Rotation)
     csv += ",".join(str(v) for v in row) + "\n"
     ReciPro.File.SaveText(csv, files[0] + ".csv")
 ```
@@ -420,7 +459,7 @@ for f in files:
 
 | 函式 | 說明 |
 |----------|-------------|
-| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 選項，新增 `SpotID.SearchIncomplete`、`DifSim.PrecessionAngle`、`DifSim.PrecessionSteps` 與 `EBSD.FitOrientation` |
+| `ReciPro.ApiVersion` | 巨集 API 版本號 (int). `ReciPro.ApiVersion >= 1` → `CrystalList.SelectByName`. `ReciPro.ApiVersion >= 2` → `DifSim.SimulateCBED`, TIFF, EMF. `ReciPro.ApiVersion >= 3` → `Dir.StereonetPosition`, `Crystal.ElectronTrajectoryStatistics`. `ReciPro.ApiVersion >= 4` → 移除了 `STEM.HolzLayers`、`STEM.ElasticLimit` 以及 `STEM.TdsKernel` 的 `"momentum"` 選項，新增 `SpotID.SearchIncomplete`、`DifSim.PrecessionAngle`、`DifSim.PrecessionSteps`、`Crystal.GetAtoms`、`Crystal.UpdateAtom`、`DifSim.CBEDDiskInfo`、`DifSim.CBEDDiskWidth`、`DifSim.GetCBEDDiskValues`、`upAxis`、`upPlaneNormal`、`EBSD.SimulatePattern` 與 `EBSD.FitOrientation` |
 | `ReciPro.Sleep(ms)` | 等待指定的毫秒數 |
 
 ---

@@ -67,13 +67,6 @@ internal static class CbedCalculation
     sealed record Request(ResolvedCrystal Crystal, int[] ZoneInput, (int U, int V, int W) Axis, (int H, int K, int L) Up, double VoltageKv,
         double ConvergenceMrad, double StepMrad, int Division, int Beams, double[] Thicknesses, JsonNode RawArguments);
 
-    /// <summary>方向の正方格子 (一辺 div) の i 番目が円の中か (<see cref="BetheMethod"/> の CbedInside と同じ式)</summary>
-    static bool Inside(int i, int div)
-    {
-        double r = div / 2.0, x = i % div - r + 0.5, y = i / div - r + 0.5;
-        return x * x + y * y <= r * r;
-    }
-
     /// <summary>入力を確かめ、既定を補って、仕事を始める</summary>
     // static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args) 変更前
     static ModelContextProtocol.Protocol.CallToolResult Start(McpArgs args, CancellationToken requestToken = default) // 261220Ch
@@ -110,7 +103,7 @@ internal static class CbedCalculation
             thicknesses = t.ValueKind == JsonValueKind.Object ? SaedCalculation.ThicknessSeries(t, MaxThicknessPoints, 10000, positive: true) : [McpArgs.NumberOf(t, "thickness_nm", 0, 10000, minExclusive: true, expected: SaedCalculation.NumberOrSeries)];
         }
 
-        var directions = Enumerable.Range(0, division * division).Count(i => Inside(i, division));
+        var directions = Enumerable.Range(0, division * division).Count(i => CbedGrid.Inside(i, division));
         // var bytes = 3L * 16 * beams * directions * thicknesses.Length; // 261211Cl 変更前 (codex2 査読 #6: 円盤の 2 組は正方形の全画素で持つ)
         // 261211Cl 変更: 方向ごとの振幅 (円の中) + 円盤の生の振幅と重なりを足した振幅 (正方形の全画素) + disks.npy の float32
         // var bytes = 16L * beams * thicknesses.Length * (directions + 2L * division * division) + 4L * beams * thicknesses.Length * division * division; // 261212Ch 変更前
@@ -182,8 +175,7 @@ internal static class CbedCalculation
         var nT = q.Thicknesses.Length;
         var nB = r.Beams.Length;
         int nPix = div * div;
-        var inside = Enumerable.Range(0, nPix).Select(i => Inside(i, div)).ToArray();
-        var nIn = inside.Count(x => x);
+        var nIn = Enumerable.Range(0, nPix).Count(i => CbedGrid.Inside(i, div));
         var hkl = r.Beams.Select(b => b.Index).ToArray();
         var gxy = r.Beams.Select(b => new[] { b.Vec.X, b.Vec.Y }).ToArray();
         var dNm = r.Beams.Select(b => b.Vec.Length > 0 ? 1 / b.Vec.Length : (double?)null).ToArray();
@@ -196,17 +188,9 @@ internal static class CbedCalculation
         Parallel.For(0, nT * nB, new ParallelOptions { MaxDegreeOfParallelism = threads }, tg =>
         {
             int t = tg / nB, g = tg % nB;
-            var raw = r.Disks[t][g].RawAmplitudes;
-            double sum = 0, max = 0;
+            (var values, mean[g][t], peak[g][t]) = CbedGrid.Intensity(r.Disks[t][g], div); // 270102Cl 変更: マクロ (DifSim) と共通
             long o = ((long)t * nB + g) * nPix;
-            for (int i = 0; i < nPix; i++)
-            {
-                if (!inside[i]) { cube[o + i] = float.NaN; continue; }
-                var v = raw[i].MagnitudeSquared();
-                cube[o + i] = (float)v;
-                sum += v; if (v > max) max = v;
-            }
-            mean[g][t] = sum / nIn; peak[g][t] = max;
+            for (int i = 0; i < nPix; i++) cube[o + i] = (float)values[i];
         });
         if (cube.Any(v => float.IsInfinity(v)) || mean.Any(m => m.Any(v => !double.IsFinite(v))))
             throw new McpToolException(new McpError("NUMERIC_FAILURE", "CBED: some disk intensities are not finite."));
@@ -426,7 +410,7 @@ internal static class CbedCalculation
                     double dx = px + 0.5 - ux, dy = py + 0.5 - uy;
                     if (dx * dx + dy * dy > R * R) continue;
                     int w = (int)Math.Round(dx / R * (rr - 0.5) + rr - 0.5), h = (int)Math.Round(dy / R * (rr - 0.5) + rr - 0.5);
-                    if (w < 0 || w >= div || h < 0 || h >= div || !Inside(h * div + w, div)) continue;
+                    if (w < 0 || w >= div || h < 0 || h >= div || !CbedGrid.Inside(h * div + w, div)) continue;
                     var a = amp[h * div + w];
                     if (a == System.Numerics.Complex.Zero) continue;
                     canvas[(py - y0) * side + (px - x0)] = a.MagnitudeSquared();
@@ -493,7 +477,7 @@ internal static class CbedCalculation
         var H = top + rows * (tile + caption + pad) + 14;
         var S = SaedCalculation.Scale;
         int bw = (int)(W * S), bh = (int)(H * S);
-        var I = disks.Select(t => t[zero].RawAmplitudes.Select((a, i) => Inside(i, div) ? a.MagnitudeSquared() : double.NaN).ToArray()).ToArray();
+        var I = disks.Select(t => CbedGrid.Intensity(t[zero], div).Values).ToArray();
         var max = I.SelectMany(x => x).Where(double.IsFinite).DefaultIfEmpty(0).Max();
         using var bmp = new Bitmap(bw, bh, PixelFormat.Format32bppArgb);
         var px32 = new int[bw * bh];
